@@ -4,6 +4,7 @@ services:
     build: .
     volumes:
       - .:/app
+      - /app/node_modules  # <-- Prevents local overwrite of installed modules
     ports:
       - "5000:5000"
     working_dir: /app
