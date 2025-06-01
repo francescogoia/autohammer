@@ -1,0 +1,17 @@
+stages:
+  - lint
+  - build
+
+lint:
+  stage: lint
+  image: node:18
+  script:
+    - npm ci
+    - npm run lint
+
+build:
+  stage: build
+  image: node:18
+  script:
+    - npm ci
+    - npm run build
