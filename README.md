@@ -3,6 +3,7 @@ First you have to clone the repositories for backend and frontend.
 After that do a docker-compose up --build on your machine. It has to be started within the Backend folder as the docker-compose.yaml file is in there.
 
 
+
 # auto generated entries:
 ## React + Vite 
 
