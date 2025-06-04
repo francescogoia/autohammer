@@ -1,10 +1,24 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import reactLogo from './assets/react.svg';
+import viteLogo from '/vite.svg';
+import './App.css';
+import UserForm from './LoginForm'; // neu importiert LoginForm
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
+  const [showForm, setShowForm] = useState(false); // zustand ob Formular angezigt werden soll
+
+  const handleLoginClick = () => setShowForm(true); // Anzeigen des Formulas
+  const handleBackClick = () => setShowForm(false); //Zurückgehhren zur Startseite
+
+  if (showForm) {
+    return (
+      <div className="App">
+        <button onClick={handleBackClick} style={{ margin: '1rem' }}>← Zurück</button>
+        <UserForm /> 
+      </div>
+    );
+  } //UseForm wird hier in der IF schleife aufgerufen
 
   return (
     <>
@@ -21,15 +35,16 @@ function App() {
         <button onClick={() => setCount((count) => count + 1)}>
           count is {count}
         </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
+        <button onClick={handleLoginClick} style={{ marginTop: '1rem' }}>
+          Login 
+        </button> 
+        <p>Edit <code>src/App.jsx</code> and save to test HMR</p>
       </div>
       <p className="read-the-docs">
         Click on the Vite and React logos to learn more
       </p>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
