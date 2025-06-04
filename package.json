@@ -7,7 +7,7 @@
     "start": "node index.js"
   },
   "dependencies": {
-    "backend": "file:",
+    "cors": "^2.8.5",
     "express": "^4.17.1"
   }
 }
