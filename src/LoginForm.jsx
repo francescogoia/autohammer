@@ -1,26 +1,36 @@
 import { useState } from 'react';
 
-function LoginForm() {
+function LoginForm({ onSwitchToRegister }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setMessage('');
 
-    const res = await fetch('http://localhost:5000/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
+    try {
+      const res = await fetch('http://localhost:5000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
 
-    const data = await res.json();
+      const data = await res.json();
 
-    if (res.ok) {
-      setMessage('✅ Login erfolgreich');
-      // TODO: Speichere Token oder leite weiter
-    } else {
-      setMessage(`❌ Fehler: ${data.error}`);
+      if (res.ok) {
+        setMessage('✅ Login erfolgreich');
+        // Optional: Token speichern oder Weiterleitung
+        // localStorage.setItem('token', data.token);
+      } else {
+        setMessage(`❌ Fehler: ${data.error}`);
+      }
+    } catch (err) {
+      setMessage('❌ Serverfehler – bitte später versuchen');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -34,7 +44,7 @@ function LoginForm() {
           <label>Email</label>
           <input
             type="email"
-            placeholder="Placeholder"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -52,7 +62,7 @@ function LoginForm() {
           <label>Password</label>
           <input
             type="password"
-            placeholder="Placeholder"
+            placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -68,10 +78,11 @@ function LoginForm() {
 
         <button
           type="submit"
+          disabled={loading}
           style={{
             width: '100%',
             padding: '0.75rem',
-            backgroundColor: 'red',
+            backgroundColor: loading ? '#ccc' : 'red',
             color: 'white',
             fontWeight: 'bold',
             border: 'none',
@@ -79,11 +90,28 @@ function LoginForm() {
             cursor: 'pointer'
           }}
         >
-          Log In
+          {loading ? 'Wird gesendet...' : 'Log In'}
         </button>
-
-        {message && <p style={{ marginTop: '1rem' }}>{message}</p>}
       </form>
+
+      {message && <p style={{ marginTop: '1rem' }}>{message}</p>}
+
+      {onSwitchToRegister && (
+        <button
+          type="button"
+          onClick={onSwitchToRegister}
+          style={{
+            marginTop: '1.5rem',
+            background: 'none',
+            border: 'none',
+            color: '#007bff',
+            textDecoration: 'underline',
+            cursor: 'pointer'
+          }}
+        >
+          Noch kein Konto? Registrieren
+        </button>
+      )}
     </div>
   );
 }

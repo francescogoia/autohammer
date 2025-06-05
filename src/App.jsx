@@ -2,23 +2,34 @@ import { useState } from 'react';
 import reactLogo from './assets/react.svg';
 import viteLogo from '/vite.svg';
 import './App.css';
-import UserForm from './LoginForm'; // neu importiert LoginForm
+import LoginForm from './LoginForm';
+import RegisterForm from './RegisterForm.jsx';
 
 function App() {
   const [count, setCount] = useState(0);
-  const [showForm, setShowForm] = useState(false); // zustand ob Formular angezigt werden soll
+  const [currentView, setCurrentView] = useState('home'); // 'home' | 'login' | 'register'
 
-  const handleLoginClick = () => setShowForm(true); // Anzeigen des Formulas
-  const handleBackClick = () => setShowForm(false); //Zurückgehhren zur Startseite
+  const goHome = () => setCurrentView('home');
+  const goLogin = () => setCurrentView('login');
+  const goRegister = () => setCurrentView('register');
 
-  if (showForm) {
+  if (currentView === 'login') {
     return (
       <div className="App">
-        <button onClick={handleBackClick} style={{ margin: '1rem' }}>← Zurück</button>
-        <UserForm /> 
+        <button onClick={goHome} style={{ margin: '1rem' }}>← Zurück</button>
+        <LoginForm onSwitchToRegister={goRegister} />
       </div>
     );
-  } //UseForm wird hier in der IF schleife aufgerufen
+  }
+
+  if (currentView === 'register') {
+    return (
+      <div className="App">
+        <button onClick={goHome} style={{ margin: '1rem' }}>← Zurück</button>
+        <RegisterForm />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -35,10 +46,9 @@ function App() {
         <button onClick={() => setCount((count) => count + 1)}>
           count is {count}
         </button>
-        <button onClick={handleLoginClick} style={{ marginTop: '1rem' }}>
-          Login 
-        </button> 
-        <p>Edit <code>src/App.jsx</code> and save to test HMR</p>
+        <button onClick={goLogin} style={{ marginTop: '1rem' }}>
+          Login
+        </button>
       </div>
       <p className="read-the-docs">
         Click on the Vite and React logos to learn more
