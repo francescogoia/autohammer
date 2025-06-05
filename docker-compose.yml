@@ -6,9 +6,11 @@ services:
       - .:/app
       - /app/node_modules  # <-- Prevents local overwrite of installed modules
     ports:
-      - "5001:5000"
+      - "5001:5001"
     working_dir: /app
     command: npm start
+    env_file:
+      - .env
 
   frontend:
     build:

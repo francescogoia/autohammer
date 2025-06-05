@@ -7,8 +7,8 @@ const app = express();
 const PORT = process.env.PORT || 5001;
 
 app.use('/api/listings', listingRoutes);
+mongoose.connect(process.env.MONGO_URI)
 
-mongoose.connect(process.env["Mongo_URI"])
     .then(() => {
         app.get('/', (req, res) => {
             res.send('Hello from backend!');

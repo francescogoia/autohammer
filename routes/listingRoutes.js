@@ -1,9 +1,10 @@
 import express from 'express';
 
 const router = express.Router();
-import getAllListings from "../controlers/listingControler";
+import {getAllListings} from "../controllers/listingController.js";
 
 // GET /api/listings
 router.get('/', getAllListings);
 
-module.exports = router;
+export default router;
+
