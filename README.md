@@ -1,6 +1,7 @@
 # SEBA Backend
 
-This is the backend service for the SEBA project. It is built using Node.js and Express and serves as the API layer for the application.
+This is the backend service for the SEBA project. It is built using Node.js and Express and serves as the API layer for
+the application.
 
 ## Table of Contents
 
@@ -29,34 +30,48 @@ Follow these instructions to set up and run the backend locally.
    ```bash
    git clone https://<repository-url>
    cd Backend
-   
+
 2. Install dependencies:
    ```bash
     npm install
     ```
-   
+
 ## Usage
+
 To start the backend server, run:
 
 ```bash
 npm start
 ```
+
 This will start the server on `http://localhost:5001` by default.
 
 ## Development
+
 ### Linting
+
 To ensure code quality, we use ESLint. You can run the linter with:
 
 ```bash
 npm run lint
 ```
 
+### Code Formatting
+
+#### IntelliJ IDEA
+
+To format the code, you can use automatically format upon saving (Settings > Tools > Actions on Save > Reformat Code).
+
 ## Docker
-To run the backend in a Docker container, you can use the provided `docker-compose.yaml` file. Make sure you have Docker and Docker Compose installed.
+
+To run the backend in a Docker container, you can use the provided `docker-compose.yaml` file. Make sure you have Docker
+and Docker Compose installed.
+
 1. Navigate to the `Backend` directory:
    ```bash
    cd Backend
    ```
+
 2. Build and start the container:
    ```bash
     docker-compose up --build -d
@@ -66,8 +81,11 @@ To run the backend in a Docker container, you can use the provided `docker-compo
    ```bash
    docker-compose down
    ```
+
 ## Contributing
+
 TBD
 
 ## License
+
 TBD
