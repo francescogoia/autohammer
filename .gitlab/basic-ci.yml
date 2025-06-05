@@ -1,0 +1,32 @@
+stages:
+  - lint-backend
+  - compose
+
+lint_backend:
+  stage: lint-backend
+  image: node:18
+  script:
+    - npm run lint
+  only:
+    - branches
+
+compose:
+  stage: compose
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_TLS_CERTDIR: ""
+
+  before_script:
+    - apk add --no-cache docker-compose
+    - git clone https://$FRONTEND_REPO_USER:$FRONTEND_REPO_TOKEN@gitlab.lrz.de/seba-master-2025/team-3/Frontend.git ../Frontend
+
+  script:
+    - docker-compose up --build -d
+    - sleep 10
+    - docker-compose down
+
+  only:
+    - branches
