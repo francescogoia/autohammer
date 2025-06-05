@@ -1,18 +1,17 @@
 stages:
   - lint-backend
-  - start-backend
+  - compose
 
 lint_backend:
   stage: lint-backend
   image: node:18
   script:
-    - npm ci
     - npm run lint
   only:
     - branches
 
-start_backend:
-  stage: start-backend
+compose:
+  stage: compose
   image: docker:latest
   services:
     - docker:dind
@@ -22,11 +21,12 @@ start_backend:
 
   before_script:
     - apk add --no-cache docker-compose
+    - git clone https://$FRONTEND_REPO_USER:$FRONTEND_REPO_TOKEN@gitlab.lrz.de/seba-master-2025/team-3/Frontend.git ../Frontend
 
   script:
-    - npm run start &
+    - docker-compose up --build -d
     - sleep 10
-    - kill $(jobs -p)
+    - docker-compose down
 
   only:
     - branches
