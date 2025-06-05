@@ -1,0 +1,32 @@
+stages:
+  - lint-backend
+  - start-backend
+
+lint_backend:
+  stage: lint-backend
+  image: node:18
+  script:
+    - npm ci
+    - npm run lint
+  only:
+    - branches
+
+start_backend:
+  stage: start-backend
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_TLS_CERTDIR: ""
+
+  before_script:
+    - apk add --no-cache docker-compose
+
+  script:
+    - npm run start &
+    - sleep 10
+    - kill $(jobs -p)
+
+  only:
+    - branches
