@@ -38,10 +38,13 @@ Follow these instructions to set up and run the backend locally.
 
 ## Usage
 
-To start the backend server, run:
+To start both backend and frontend servers, go to [Docker](#docker) section.
+
+To only start the backend server, run:
 
 ```bash
-npm start
+cd Backend
+npm dev
 ```
 
 This will start the server on `http://localhost:5001` by default.
