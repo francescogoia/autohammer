@@ -1,0 +1,36 @@
+// theme.js (optional but recommended)
+import { createTheme } from '@mui/material/styles';
+
+const theme = createTheme({
+    palette: {
+        company: {
+            main: '#FA2223', // red
+        },
+        background: {
+            main: '#ffffff',
+            secondary: '#F2F4F8', // light gray for secondary background
+        },
+        search: {
+            background: '#F2F4F8', // light gray for search background
+            text: '#697077', // dark gray for search text
+        },
+        text: {
+            primary: '#000000', // black for primary text
+            secondary: '#21272A', // dark gray for secondary text
+        },
+    },
+    typography: {
+        fontFamily: '"Rethink Sans", Arial, sans-serif',
+        button: {
+            fontFamily: '"Rethink Sans", Arial, sans-serif',
+        },
+        body1: {
+            fontFamily: '"Rethink Sans", Arial, sans-serif',
+        },
+        body2: {
+            fontFamily: '"Rethink Sans", Arial, sans-serif',
+        },
+    }
+});
+
+export default theme;
