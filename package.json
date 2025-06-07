@@ -1,13 +1,28 @@
 {
+  "type": "module",
   "name": "backend",
   "version": "1.0.0",
   "description": "Backend for the application",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    // .env variables are loaded in the docker-compose file
+    "start": "node index.js",
+    // needed to load .env variables locally
+    "dev": "node --env-file=.env index.js",
+    "lint": "npx eslint ."
   },
   "dependencies": {
     "backend": "file:",
-    "express": "^4.17.1"
+    "express": "^4.17.1",
+    "mongodb": "^6.17.0",
+    "mongoose": "^8.15.1",
+    "package.json": "^2.0.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.28.0",
+    "eslint": "^9.28.0",
+    "eslint-plugin-react": "^7.37.5",
+    "globals": "^16.2.0",
+    "typescript-eslint": "^8.33.1"
   }
 }
