@@ -8,7 +8,30 @@ import Footer from './components/Footer'
 import {Container, Box} from '@mui/material'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
+  const [currentView, setCurrentView] = useState('home'); // 'home' | 'login' | 'register'
+
+  const goHome = () => setCurrentView('home');
+  const goLogin = () => setCurrentView('login');
+  const goRegister = () => setCurrentView('register');
+
+  if (currentView === 'login') {
+    return (
+      <div className="App">
+        <button onClick={goHome} style={{ margin: '1rem' }}>← Zurück</button>
+        <LoginForm onSwitchToRegister={goRegister} />
+      </div>
+    );
+  }
+
+  if (currentView === 'register') {
+    return (
+      <div className="App">
+        <button onClick={goHome} style={{ margin: '1rem' }}>← Zurück</button>
+        <RegisterForm />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -39,7 +62,7 @@ function App() {
         <Footer />
       </Box>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
