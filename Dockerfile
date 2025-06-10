@@ -6,6 +6,10 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 
+# Install MUI
+RUN npm install @mui/material @emotion/react @emotion/styled @mui/icons-material
+
+
 COPY . .
 
 EXPOSE 5173
