@@ -1,10 +1,35 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import reactLogo from './assets/react.svg';
+import viteLogo from '/vite.svg';
+import './App.css';
+import LoginForm from './LoginForm';
+import RegisterForm from './RegisterForm.jsx';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(0);
+  const [currentView, setCurrentView] = useState('home'); // 'home' | 'login' | 'register'
+
+  const goHome = () => setCurrentView('home');
+  const goLogin = () => setCurrentView('login');
+  const goRegister = () => setCurrentView('register');
+
+  if (currentView === 'login') {
+    return (
+      <div className="App">
+        <button onClick={goHome} style={{ margin: '1rem' }}>← Zurück</button>
+        <LoginForm onSwitchToRegister={goRegister} />
+      </div>
+    );
+  }
+
+  if (currentView === 'register') {
+    return (
+      <div className="App">
+        <button onClick={goHome} style={{ margin: '1rem' }}>← Zurück</button>
+        <RegisterForm />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -21,15 +46,15 @@ function App() {
         <button onClick={() => setCount((count) => count + 1)}>
           count is {count}
         </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
+        <button onClick={goLogin} style={{ marginTop: '1rem' }}>
+          Login
+        </button>
       </div>
       <p className="read-the-docs">
         Click on the Vite and React logos to learn more
       </p>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
