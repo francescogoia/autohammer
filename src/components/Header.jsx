@@ -44,7 +44,7 @@ const SearchIconWrapper = styled('div')(({ theme }) => ({
     justifyContent: 'center',
 }));
 
-const Header = () => {
+const Header = ( { onLoginClick } ) => {
     return (
         <AppBar
             elevation={4}
@@ -103,14 +103,20 @@ const Header = () => {
                     >
                         Sell your car
                     </Button>
-                    <Button sx={{
-                            bgcolor: '#000',
-                            color: '#ffffff',
-                            ml: 1,
-                            '&:hover': {
-                                bgcolor: alpha('#000', 0.85),
-                            },
-                        }}>Login</Button>
+                    <Button
+  onClick={onLoginClick}
+  sx={{
+    bgcolor: '#000',
+    color: '#ffffff',
+    ml: 1,
+    '&:hover': {
+      bgcolor: alpha('#000', 0.85),
+    },
+  }}
+>
+  Login
+</Button>
+
 
                     <Button
                         sx={{

@@ -12,12 +12,12 @@ function LoginForm({ onSwitchToRegister }) {
     setMessage('');
 
     try {
-      const res = await fetch('http://localhost:5000/api/login', {
+      const res = await fetch('http://localhost:5001/api/login', { //von 0 auf 1 geändert
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-
+console.log(res);
       const data = await res.json();
 
       if (res.ok) {

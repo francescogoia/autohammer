@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
-
+import LoginForm from './LoginForm';
+import RegisterForm from './RegisterForm';
 
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -36,7 +37,7 @@ function App() {
   return (
     <>
       <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-        <Header />
+        <Header onLoginClick={goLogin} />
         <Container sx={{ flexGrow: 1, py: 4 }}>
           <div>
             <a href="https://vite.dev" target="_blank" rel="noopener noreferrer">
