@@ -3,7 +3,11 @@ import { styled, alpha } from '@mui/material/styles';
 import SearchIcon from '@mui/icons-material/Search';
 import AutoHammerIcon from '../assets/autoHammerIcon';
 import UserIcon from '../assets/userIcon';
+import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom';
 
+
+//TODO: fix go home bug
+const goHome = () => setCurrentView('home');
 // Styled InputBase for the search input
 const StyledInputBase = styled(InputBase)(({ theme }) => ({
     '& .MuiInputBase-input': {
@@ -50,30 +54,29 @@ const Header = () => {
             elevation={4}
             sx={{
                 position: 'sticky',
-                top: '16px',
                 zIndex: 1100,
                 bgcolor: 'background.main',
                 color: 'text.secondary',
             }}
         >
             <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                
-                <Button
-                        sx={{
-                            bgcolor: '#fff',
-                            color: 'company.main',
-                            textTransform: 'none',
-                            fontWeight: 'bold',
-                            
-                            fontSize: 24,
-                            '&:hover': {
-                                bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
-                            },
-                        }}
-                    >
-                        <AutoHammerIcon sx={{ fontSize: 32, mr: 1.75 }} />
-                        AutoHammer
-                    </Button>
+            {               /*TODO: Refactor and beautify the button structure below; this is barely readable*/}
+                <Button onClick={goHome}
+                    sx={{
+                        bgcolor: '#fff',
+                        color: 'company.main',
+                        textTransform: 'none',
+                        fontWeight: 'bold',
+
+                        fontSize: 24,
+                        '&:hover': {
+                            bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
+                        },
+                    }}
+                >
+                    <AutoHammerIcon sx={{ fontSize: 32, mr: 1.75 }} />
+                    AutoHammer
+                </Button>
                 <Button color="inherit">Auctions</Button>
                 <Search>
                     <SearchIconWrapper>
@@ -89,9 +92,9 @@ const Header = () => {
                     />
                 </Search>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    
+
                     <Button color="inherit">FAQ</Button>
-                    <Button
+                    <Button component={Link} to="/ListingWizard" variant="contained"
                         sx={{
                             bgcolor: 'company.main',
                             color: '#ffffff',
@@ -103,14 +106,19 @@ const Header = () => {
                     >
                         Sell your car
                     </Button>
-                    <Button sx={{
+
+                    <Button component={Link} to="/LoginForm" variant="contained"
+                        sx={{
                             bgcolor: '#000',
                             color: '#ffffff',
                             ml: 1,
                             '&:hover': {
                                 bgcolor: alpha('#000', 0.85),
                             },
-                        }}>Login</Button>
+                        }}
+                    >
+                        Login
+                    </Button>
 
                     <Button
                         sx={{
@@ -119,13 +127,13 @@ const Header = () => {
                             minWidth: 'auto',
                             ml: 1,
                             '&:hover': {
-                            bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
+                                bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
                             },
                         }}
-                        >
-                            <UserIcon sx={{ width: 40, height: 40 }} />
-                        </Button>
-   
+                    >
+                        <UserIcon sx={{ width: 40, height: 40 }} />
+                    </Button>
+
                 </Box>
             </Toolbar>
         </AppBar>
