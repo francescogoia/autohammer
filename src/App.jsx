@@ -6,9 +6,10 @@ import RegisterForm from './RegisterForm';
 
 import Header from './components/Header'
 import Footer from './components/Footer'
-import LoginForm from './LoginForm'
 import ListingWizard from './ListingWizard'
 import { Container, Box } from '@mui/material'
+import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react-router-dom';
+
 
 function App() {
   const [count, setCount] = useState(0);
@@ -40,17 +41,18 @@ function App() {
     <>
       <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         <Router>
-          <Header />
+          <Header onLoginClick={goLogin} />
           <Routes>
             {/*<Route path="/" element={<Home />} />*/}
             <Route path="/ListingWizard" element={<ListingWizard />} />
-            <Route path="/LoginForm" element={<LoginForm />} />
-            
+            <Route path="/LoginForm" element={<LoginForm  onSwitchToRegister={() => setCurrentView('register')}/>} />
+            <Route path="/RegisterForm" element={<RegisterForm />} />
           </Routes>
-        </Router>
+          <Footer />
 
+        </Router>
+      
         
-        <Footer />
       </Box>
     </>
   );
