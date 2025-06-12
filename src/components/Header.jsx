@@ -48,7 +48,7 @@ const SearchIconWrapper = styled('div')(({ theme }) => ({
     justifyContent: 'center',
 }));
 
-const Header = () => {
+const Header = ( { onLoginClick } ) => {
     return (
         <AppBar
             elevation={4}
