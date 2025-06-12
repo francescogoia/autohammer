@@ -5,9 +5,7 @@
   "description": "Backend for the application",
   "main": "index.js",
   "scripts": {
-    // .env variables are loaded in the docker-compose file
     "start": "node index.js",
-    // needed to load .env variables locally
     "dev": "node --env-file=.env index.js",
     "lint": "npx eslint ."
   },
