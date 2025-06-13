@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
-function LoginForm({ onSwitchToRegister }) {
+function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -96,22 +97,18 @@ console.log(res);
 
       {message && <p style={{ marginTop: '1rem' }}>{message}</p>}
 
-      {onSwitchToRegister && (
-        <button
-          type="button"
-          onClick={onSwitchToRegister}
-          style={{
-            marginTop: '1.5rem',
-            background: 'none',
-            border: 'none',
-            color: '#007bff',
-            textDecoration: 'underline',
-            cursor: 'pointer'
+      <p style={{ marginTop: '1.5rem' }}>
+        Noch kein Konto?{' '}
+        <Link 
+          to="/register" 
+          style={{ 
+            color: '#007bff', 
+            textDecoration: 'underline' 
           }}
         >
-          Noch kein Konto? Registrieren
-        </button>
-      )}
+          Registrieren
+        </Link>
+      </p>
     </div>
   );
 }
