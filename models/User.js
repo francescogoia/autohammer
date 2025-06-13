@@ -5,14 +5,13 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true },
   username: { type: String, required: true, unique: true },
   stripe_account_id: { type: String },
-  joinDate: { type: Date, default: Date.now }, // Automatisch aktuelles Datum beim Erstellen
-  verified: { type: Boolean, default: false }, // Standardmäßig "false"
-  listing_history: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Listing' }], // Array von Listing-Referenzen
-  bidding_history: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Bid' }], // Array von Bid-Referenzen
-  profile_picture: { type: String }, // Pfad oder URL zum Bild (als String speichern)
+  joinDate: { type: Date, default: Date.now }, // Automatically set current date on creation
+  verified: { type: Boolean, default: false }, // Default is "false"
+  listing_history: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Listing' }], // Array of Listing references
+  bidding_history: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Bid' }], // Array of Bid references
+  profile_picture: { type: String }, // Path or URL to image (stored as string)
   first_name: { type: String },
   last_name: { type: String }
-
 });
 
 const User = mongoose.model('User', userSchema);
