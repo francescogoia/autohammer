@@ -3,6 +3,7 @@ import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import LoginForm from './LoginForm';
 import RegisterForm from './RegisterForm';
+import UserInfo from './UserInfo'
 
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -12,7 +13,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react
 
 
 function App() {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(0); //can be removed
   const [currentView, setCurrentView] = useState('home'); // 'home' | 'login' | 'register'
 
   const goHome = () => setCurrentView('home');
@@ -42,11 +43,13 @@ function App() {
       <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
         <Router>
           <Header onLoginClick={goLogin} />
+          
           <Routes>
             {/*<Route path="/" element={<Home />} />*/}
             <Route path="/ListingWizard" element={<ListingWizard />} />
             <Route path="/LoginForm" element={<LoginForm  onSwitchToRegister={() => setCurrentView('register')}/>} />
             <Route path="/RegisterForm" element={<RegisterForm />} />
+            <Route path="/user-info" element={<UserInfo />} />
           </Routes>
           <Footer />
 
