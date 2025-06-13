@@ -21,6 +21,8 @@ console.log(res);
       const data = await res.json();
 
       if (res.ok) {
+        //const data = await res.json(); 
+        localStorage.setItem('token', data.token); //HIER WIrd der Token gespeichert
         setMessage('✅ Login erfolgreich');
         // Optional: Token speichern oder Weiterleitung
         // localStorage.setItem('token', data.token);

@@ -121,6 +121,8 @@ const Header = ( { onLoginClick } ) => {
                     </Button>
 
                     <Button
+                        component={Link}
+                        to="/user-info"
                         sx={{
                             bgcolor: '#fff',
                             p: 1,
