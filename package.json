@@ -5,14 +5,14 @@
   "description": "Backend for the application",
   "main": "index.js",
   "scripts": {
-    // .env variables are loaded in the docker-compose file
     "start": "node index.js",
-    // needed to load .env variables locally
     "dev": "node --env-file=.env index.js",
     "lint": "npx eslint ."
   },
   "dependencies": {
+    "@mui/material": "^5.15.0",
     "backend": "file:",
+    "cors": "^2.8.5",
     "express": "^4.17.1",
     "mongodb": "^6.17.0",
     "mongoose": "^8.15.1",
