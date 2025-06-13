@@ -1,10 +1,15 @@
 import { useState } from 'react';
+import { Box, Button, TextField, Typography, CircularProgress } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { alpha } from '@mui/material/styles';
+
 
 function LoginForm({ onSwitchToRegister }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const theme = useTheme();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -15,107 +20,139 @@ function LoginForm({ onSwitchToRegister }) {
       const res = await fetch('http://localhost:5001/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password }),
       });
-console.log(res);
+
       const data = await res.json();
 
       if (res.ok) {
-        //const data = await res.json(); 
-        localStorage.setItem('token', data.token); //HIER WIrd der Token gespeichert
-        setMessage('✅ Login erfolgreich');
-        // Optional: Token speichern oder Weiterleitung
+        setMessage('✅ Login successful');
         // localStorage.setItem('token', data.token);
       } else {
-        setMessage(`❌ Fehler: ${data.error}`);
+        setMessage(`❌ Error: ${data.error}`);
       }
     } catch (err) {
-      setMessage('❌ Serverfehler – bitte später versuchen');
+      setMessage('❌ Server error – please try again later');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{ maxWidth: '400px', margin: '2rem auto', textAlign: 'center' }}>
-      <h2 style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>Welcome Back</h2>
-      <p style={{ color: '#666', marginBottom: '2rem' }}>Please log in to continue</p>
-
-      <form onSubmit={handleLogin}>
-        <div style={{ marginBottom: '1rem', textAlign: 'left' }}>
-          <label>Email</label>
-          <input
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={{
-              width: '100%',
-              padding: '0.75rem',
-              backgroundColor: '#f4f6fa',
-              border: '1px solid #ddd',
-              borderRadius: '4px'
-            }}
-          />
-        </div>
-
-        <div style={{ marginBottom: '1rem', textAlign: 'left' }}>
-          <label>Password</label>
-          <input
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            style={{
-              width: '100%',
-              padding: '0.75rem',
-              backgroundColor: '#f4f6fa',
-              border: '1px solid #ddd',
-              borderRadius: '4px'
-            }}
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            width: '100%',
-            padding: '0.75rem',
-            backgroundColor: loading ? '#ccc' : 'red',
-            color: 'white',
+    <Box
+      sx={{
+        minHeight: '100vh',
+        bgcolor: 'background.main',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        px: 2,
+      }}
+    >
+      <Box
+        component="form"
+        onSubmit={handleLogin}
+        sx={{
+          maxWidth: 400,
+          width: '100%',
+          textAlign: 'center'
+        }}
+      >
+        <Typography
+          variant="h4"
+          sx={{
+            mb: 1,
             fontWeight: 'bold',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer'
+            ...theme.typography.title,
+            color: theme.palette.text.primary,
+            fontWeight: 'bold',
           }}
         >
-          {loading ? 'Wird gesendet...' : 'Log In'}
-        </button>
-      </form>
+          Welcome Back
+        </Typography>
 
-      {message && <p style={{ marginTop: '1rem' }}>{message}</p>}
-
-      {onSwitchToRegister && (
-        <button
-          type="button"
-          onClick={onSwitchToRegister}
-          style={{
-            marginTop: '1.5rem',
-            background: 'none',
-            border: 'none',
-            color: '#007bff',
-            textDecoration: 'underline',
-            cursor: 'pointer'
+        <Typography
+          sx={{
+            color: theme.palette.text.secondary,
+            mb: 4,
+            ...theme.typography.body2,
           }}
         >
-          Noch kein Konto? Registrieren
-        </button>
-      )}
-    </div>
+          Please log in to continue
+        </Typography>
+
+        <TextField
+          fullWidth
+          label="Email"
+          type="email"
+          variant="outlined"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          sx={{ mb: 2, backgroundColor: '#f4f6fa' }}
+        />
+
+        <TextField
+          fullWidth
+          label="Password"
+          type="password"
+          variant="outlined"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          sx={{ mb: 3, backgroundColor: '#f4f6fa' }}
+        />
+
+        <Button
+          type="submit"
+          fullWidth
+          variant="contained"
+          sx={{
+            bgcolor: 'company.main',
+            color: '#text.primary',
+            
+            fontSize: '1.1rem',
+            py: 1.2,
+           '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85) } 
+          }}
+          disabled={loading}
+        >
+          {loading ? <CircularProgress size={24} sx={{ color: '#fff' }} /> : 'Log In'}
+        </Button>
+
+        {message && (
+          <Typography
+            sx={{
+              mt: 2,
+              ...theme.typography,
+              color: theme.palette.text.secondary,
+            }}
+          >
+            {message}
+          </Typography>
+        )}
+
+        {onSwitchToRegister && (
+          <Button
+            onClick={onSwitchToRegister}
+            variant="text"
+            sx={{
+              mt: 3,
+              textTransform: 'none',
+              color: theme.palette.text.primary,
+              ...theme.typography.button,
+            }}
+          >
+            No account yet? Register
+          </Button>
+        )}
+      </Box>
+    </Box>
   );
 }
 
 export default LoginForm;
+
+// ...theme.typography.button for consistent typography (default button typography)
+// ...theme.typography.body1 for consistent body text styling
+// ...theme.typography.body2 for consistent secondary text styling

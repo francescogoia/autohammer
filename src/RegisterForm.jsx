@@ -31,13 +31,13 @@ function RegisterForm() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage({ type: 'success', text: '✅ Registrierung erfolgreich!' });
+        setMessage({ type: 'success', text: '✅ Registration successful!' });
         setFormData(initialState);
       } else {
-        setMessage({ type: 'error', text: `❌ Fehler: ${data.error || 'Unbekannter Fehler'}` });
+        setMessage({ type: 'error', text: `❌ Error: ${data.error || 'Unknown error'}` });
       }
     } catch (err) {
-      setMessage({ type: 'error', text: '❌ Serverfehler – bitte später versuchen' });
+      setMessage({ type: 'error', text: '❌ Server error – please try again later' });
     }
   };
 
@@ -108,7 +108,7 @@ function RegisterForm() {
   );
 }
 
-// 🔹 Wiederverwendbare Eingabekomponente
+// 🔹 Reusable input component
 function InputField({ label, name, value, onChange, type = 'text' }) {
   return (
     <div style={styles.inputContainer}>
@@ -127,7 +127,7 @@ function InputField({ label, name, value, onChange, type = 'text' }) {
   );
 }
 
-// 🎨 Styleobjekt
+// 🎨 Style object
 const styles = {
   container: {
     maxWidth: '460px',
@@ -184,5 +184,3 @@ const styles = {
 };
 
 export default RegisterForm;
-
-

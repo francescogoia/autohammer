@@ -23,7 +23,7 @@ function App() {
   if (currentView === 'login') {
     return (
       <div className="App">
-        <button onClick={goHome} style={{ margin: '1rem' }}>← Zurück</button>
+        <button onClick={goHome} style={{ margin: '1rem' }}>← Back</button>
         <LoginForm onSwitchToRegister={goRegister} />
       </div>
     );
@@ -32,7 +32,7 @@ function App() {
   if (currentView === 'register') {
     return (
       <div className="App">
-        <button onClick={goHome} style={{ margin: '1rem' }}>← Zurück</button>
+        <button onClick={goHome} style={{ margin: '1rem' }}>← Back</button>
         <RegisterForm />
       </div>
     );

@@ -9,7 +9,7 @@ function UserInfo() {
     const token = localStorage.getItem('token');
 
     if (!token) {
-      setError('Kein Token gefunden. Bitte einloggen.');
+      setError('No token found. Please log in.');
       return;
     }
 
@@ -24,23 +24,23 @@ function UserInfo() {
         if (data.user) {
           setUser(data.user);
         } else {
-          setError(data.error || 'Unbekannter Fehler');
+          setError(data.error || 'Unknown error');
         }
       })
       .catch(() => {
-        setError('Serverfehler bei der Anfrage');
+        setError('Server error during request');
       });
   }, []);
 
   if (error) return <p>❌ {error}</p>;
-  if (!user) return <p>🔄 Lade Benutzerdaten...</p>;
+  if (!user) return <p>🔄 Loading user data...</p>;
 
   return (
     <div style={{ padding: '1rem', border: '1px solid #ccc', margin: '2rem' }}>
-      <h2>👤 Benutzerinfo</h2>
+      <h2>👤 User Info</h2>
       <p><strong>Email:</strong> {user.email}</p>
       <p><strong>Username:</strong> {user.username}</p>
-      <p><strong>Verifiziert:</strong> {user.verified ? 'Ja' : 'Nein'}</p>
+      <p><strong>Verified:</strong> {user.verified ? 'Yes' : 'No'}</p>
     </div>
   );
 }

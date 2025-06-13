@@ -8,6 +8,8 @@ import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-do
 
 //TODO: fix go home bug
 const goHome = () => setCurrentView('home');
+
+
 // Styled InputBase for the search input
 const StyledInputBase = styled(InputBase)(({ theme }) => ({
     '& .MuiInputBase-input': {
@@ -50,30 +52,11 @@ const SearchIconWrapper = styled('div')(({ theme }) => ({
 
 const Header = ( { onLoginClick } ) => {
     return (
-        <AppBar
-            elevation={4}
-            sx={{
-                position: 'sticky',
-                zIndex: 1100,
-                bgcolor: 'background.main',
-                color: 'text.secondary',
-            }}
-        >
+        <AppBar elevation={4} sx={{ position: 'sticky', zIndex: 1100, bgcolor: 'background.main', color: 'text.secondary' }}>
             <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
-            {               /*TODO: Refactor and beautify the button structure below; this is barely readable*/}
-                <Button onClick={goHome}
-                    sx={{
-                        bgcolor: '#fff',
-                        color: 'company.main',
-                        textTransform: 'none',
-                        fontWeight: 'bold',
-
-                        fontSize: 24,
-                        '&:hover': {
-                            bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
-                        },
-                    }}
-                >
+                <Button onClick={goHome} 
+                    sx={{ bgcolor: '#fff', color: 'company.main', textTransform: 'none', fontWeight: 'bold', fontSize: 24, 
+                        '&:hover': { bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85) } }}>
                     <AutoHammerIcon sx={{ fontSize: 32, mr: 1.75 }} />
                     AutoHammer
                 </Button>
@@ -82,60 +65,26 @@ const Header = ( { onLoginClick } ) => {
                     <SearchIconWrapper>
                         <SearchIcon sx={{ color: 'search.text' }} />
                     </SearchIconWrapper>
-                    <StyledInputBase
-                        placeholder="Search…"
-                        inputProps={{ 'aria-label': 'search' }}
-                        sx={{
-                            color: 'search.text',
-                            '& .MuiInputBase-input': { color: 'search.text' },
-                        }}
-                    />
+                    <StyledInputBase placeholder="Search…" inputProps={{ 'aria-label': 'search' }} 
+                        sx={{ color: 'search.text', '& .MuiInputBase-input': { color: 'search.text' } }} />
                 </Search>
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-
                     <Button color="inherit">FAQ</Button>
-                    <Button component={Link} to="/ListingWizard" variant="contained"
-                        sx={{
-                            bgcolor: 'company.main',
-                            color: '#ffffff',
-                            ml: 1,
-                            '&:hover': {
-                                bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),
-                            },
-                        }}
-                    >
+                    <Button component={Link} to="/ListingWizard" variant="contained" 
+                        sx={{ bgcolor: 'company.main', color: '#ffffff', ml: 1, 
+                            '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85) } }}>
                         Sell your car
                     </Button>
-
-                    <Button component={Link} to="/LoginForm" variant="contained"
-                        sx={{
-                            bgcolor: '#000',
-                            color: '#ffffff',
-                            ml: 1,
-                            '&:hover': {
-                                bgcolor: alpha('#000', 0.85),
-                            },
-                        }}
-                    >
+                    <Button component={Link} to="/LoginForm" variant="contained" 
+                        sx={{ bgcolor: '#000', color: '#ffffff', ml: 1, 
+                            '&:hover': { bgcolor: alpha('#000', 0.85) } }}>
                         Login
                     </Button>
-
-                    <Button
-                        component={Link}
-                        to="/user-info"
-                        sx={{
-                            bgcolor: '#fff',
-                            p: 1,
-                            minWidth: 'auto',
-                            ml: 1,
-                            '&:hover': {
-                                bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
-                            },
-                        }}
-                    >
+                    <Button component={Link} to="/user-info" 
+                        sx={{ bgcolor: '#fff', p: 1, minWidth: 'auto', ml: 1, 
+                            '&:hover': { bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85) } }}>
                         <UserIcon sx={{ width: 40, height: 40 }} />
                     </Button>
-
                 </Box>
             </Toolbar>
         </AppBar>
@@ -143,5 +92,3 @@ const Header = ( { onLoginClick } ) => {
 };
 
 export default Header;
-
-// Material UI’s Button component uppercases text by default
