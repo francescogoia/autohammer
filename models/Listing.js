@@ -1,31 +1,188 @@
 import mongoose from 'mongoose';
 
 const listingSchema = new mongoose.Schema({
-    status: [{
-        type: String, // or a separate ListingStatus schema or enum, if you define it elsewhere
-        required: true
-    }],
-    vote_count: {
-        type: Number,
-        default: 0,
+    // Car Reference
+    car: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Car',
         required: true
     },
-    endDate: {
-        type: Date,
+
+    // Location
+    location: {
+        city: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        state: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        coordinates: {
+            latitude: Number,
+            longitude: Number
+        }
+    },
+
+    // TODO
+    // Auction Status
+    status: {
+        type: String,
+        enum: ['active', 'ended', 'draft', 'cancelled'],
+        default: 'active',
         required: true
     },
+
+    // Auction Timing
     startDate: {
         type: Date,
         required: true
     },
-    currentPrice: {
+    endDate: {
+        type: Date,
+        required: true,
+        validate: {
+            validator: function (v) {
+                return v > this.startDate;
+            },
+            message: 'End date must be after start date'
+        }
+    },
+
+    // Pricing
+    starting_bid: {
         type: Number,
-        required: true
+        required: true,
+        min: 0
+    },
+    current_high_bid: {
+        type: Number,
+        default: function () {
+            return this.starting_bid;
+        }
     },
     reserve_price: {
         type: Number,
-        required: false
+        min: 0
+    },
+    reserve_met: {
+        type: Boolean,
+        default: false
+    },
+
+    // Engagement Metrics
+    vote_count: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+    view_count: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+
+    // Seller Information
+    seller: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
+
+    // Featured Status
+    is_featured: {
+        type: Boolean,
+        default: false
+    },
+    featured_until: Date,
+
+    // Timestamps
+    created_at: {
+        type: Date,
+        default: Date.now
+    },
+    updated_at: {
+        type: Date,
+        default: Date.now
     }
+}, {
+    timestamps: {createdAt: 'created_at', updatedAt: 'updated_at'}
 });
+
+// Indexes for optimal performance: MongoDB indexes automatically uses best index for filtering and sorting
+listingSchema.index({status: 1, endDate: 1}); // first index for active listings sorted by end date
+listingSchema.index({current_high_bid: -1});
+listingSchema.index({vote_count: -1});
+listingSchema.index({starting_bid: 1});
+listingSchema.index({created_at: -1});
+listingSchema.index({is_featured: 1, featured_until: -1});
+listingSchema.index({'location.coordinates': '2dsphere'});
+listingSchema.index({seller: 1});
+listingSchema.index({car: 1});
+
+// Virtual for time remaining
+listingSchema.virtual('time_remaining').get(function () {
+    if (this.status !== 'active') return 0;
+    const now = new Date();
+    const remaining = this.endDate - now;
+    return Math.max(0, remaining);
+});
+
+// Virtual for end_time (alias for endDate for frontend compatibility)
+listingSchema.virtual('end_time').get(function () {
+    return this.endDate;
+});
+
+// STATIC METHODS AKA PREBUILT QUERIES
+// Static method to get card data with populated car fields
+listingSchema.statics.getCardData = function (sortBy = 'time_remaining', page = 1, limit = 20) {
+    const skip = (page - 1) * limit;
+
+    // Define sort options
+    const sortOptions = {
+        'time_remaining': {endDate: 1},
+        'current_bid': {current_high_bid: -1},
+        'year': {'car.year': -1},
+        'alphabetical': {'car.make': 1, 'car.model': 1},
+        'popular': {vote_count: -1},
+        'mileage': {'car.kilometers': 1},
+        'starting_bid': {starting_bid: 1},
+        'recently_added': {created_at: -1},
+        'reserve_status': {reserve_met: -1}
+    };
+
+    const sort = sortOptions[sortBy] || sortOptions['time_remaining'];
+
+    return this.find({status: 'active'})
+        .populate({
+            path: 'car',
+            select: 'make model year kilometers images' // only select necessary fields for displaying cards //TODO: change depending on frontend needs
+        })
+        .select('current_high_bid endDate location vote_count is_featured starting_bid reserve_price reserve_met')
+        .sort(sort)
+        .skip(skip) // paginates results according to page
+        .limit(limit) // and limit
+        .lean();
+};
+
+// Static method to get featured listing data
+listingSchema.statics.getFeaturedData = function () {
+    return this.findOne({
+        status: 'active',
+        is_featured: true,
+        $or: [
+            {featured_until: {$gte: new Date()}},
+            {featured_until: {$exists: false}}
+        ]
+    })
+        .populate({
+            path: 'car',
+            select: 'make model year kilometers images description color price' // TODO: change according to car schema
+        })
+        .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met seller')
+        .lean();
+};
 
 export default mongoose.model('Listing', listingSchema);

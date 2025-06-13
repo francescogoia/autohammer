@@ -1,13 +1,176 @@
 import Listing from '../models/Listing.js';
+import { buildCarFilter, buildListingFilter, buildAggregationMatchConditions, buildCarMatchConditions } from '../utils/filterBuilder.js';
+import { transformListingCard, transformNearbyListingCard, transformFeaturedListing } from '../utils/dataTransformer.js';
+import { buildPagination, createEmptyResponse } from '../utils/pagination.js';
+import { handleError, handleNotFound, handleBadRequest } from '../utils/errorHandler.js';
+import { getMatchingCarIds } from '../utils/carHelpers.js';
 
-// Get all listings
+// TODO - delete this function once frontend is updated to use new endpoints
 export async function getAllListings(req, res) {
     try {
         const listings = await Listing.find();
         res.json(listings);
     } catch (err) {
-        console.error('Error fetching listings:', err);
-        res.status(500).json({error: 'Failed to fetch listings'});
+        handleError(res, err, 'Failed to fetch listings');
     }
 }
 
+// Get listing cards with filtering support (frontend handles sorting)
+export async function getListingCards(req, res) {
+    try {
+        const carFilter = buildCarFilter(req.query);
+        const listingFilter = buildListingFilter(req.query);
+        const { pageNum, limitNum, skip } = buildPagination(req.query.page, req.query.limit);
+
+        // Handle car filtering if needed
+        if (Object.keys(carFilter).length > 0) {
+            const carIds = await getMatchingCarIds(carFilter);
+            
+            if (carIds.length === 0) {
+                return res.json(createEmptyResponse(req.query, { pageNum, limitNum }));
+            }
+            
+            listingFilter.car = { $in: carIds };
+        }
+
+        // Execute queries in parallel for better performance
+        const [cards, totalCount] = await Promise.all([
+            Listing.find(listingFilter)
+                .populate({
+                    path: 'car',
+                    select: 'make model year kilometers images'
+                })
+                .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
+                .skip(skip)
+                .limit(limitNum)
+                .lean(),
+            Listing.countDocuments(listingFilter)
+        ]);
+
+        const transformedCards = cards.map(transformListingCard);
+        const finalPagination = buildPagination(req.query.page, req.query.limit, totalCount);
+
+        res.json({
+            cards: transformedCards,
+            pagination: finalPagination.pagination,
+            filters_applied: {
+                ...req.query,
+                total_results: totalCount
+            }
+        });
+
+    } catch (err) {
+        handleError(res, err, 'Failed to fetch listing cards');
+    }
+}
+
+// Get listing cards sorted by geographic distance (with filtering)
+export async function getNearbyListingCards(req, res) {
+    try {
+        const { lat, lng, limit = '50' } = req.query;
+
+        // Validate coordinates
+        if (!lat || !lng) {
+            return handleBadRequest(res, 'Location required. Provide lat and lng query parameters');
+        }
+
+        const latitude = parseFloat(lat);
+        const longitude = parseFloat(lng);
+
+        if (isNaN(latitude) || isNaN(longitude)) {
+            return handleBadRequest(res, 'Invalid coordinates. Lat and lng must be valid numbers');
+        }
+
+        const limitNum = Math.min(100, Math.max(1, parseInt(limit) || 50));
+
+        // Build aggregation pipeline - $geoNear MUST be first stage
+        const matchConditions = buildAggregationMatchConditions(req.query);
+        const carMatchConditions = buildCarMatchConditions(req.query);
+
+        const pipeline = [
+            {
+                $geoNear: {
+                    near: {
+                        type: "Point",
+                        coordinates: [longitude, latitude]
+                    },
+                    distanceField: "distance",
+                    spherical: true,
+                    maxDistance: 1000000, // 1000km in meters
+                    query: matchConditions // Apply listing filters here
+                }
+            },
+            {
+                $lookup: {
+                    from: 'cars',
+                    localField: 'car',
+                    foreignField: '_id',
+                    as: 'car'
+                }
+            },
+            { $unwind: '$car' }
+        ];
+
+        // Add car filtering if needed
+        if (Object.keys(carMatchConditions).length > 0) {
+            pipeline.push({ $match: carMatchConditions });
+        }
+
+        // Add projection and limit
+        pipeline.push(
+            {
+                $project: {
+                    'car.make': 1,
+                    'car.model': 1,
+                    'car.year': 1,
+                    'car.kilometers': 1,
+                    'car.images': { $slice: ['$car.images', 1] },
+                    current_high_bid: 1,
+                    endDate: 1,
+                    'location.city': 1,
+                    'location.state': 1,
+                    vote_count: 1,
+                    distance: 1,
+                    starting_bid: 1,
+                    reserve_price: 1,
+                    reserve_met: 1,
+                    created_at: 1
+                }
+            },
+            { $limit: limitNum }
+        );
+
+        const cards = await Listing.aggregate(pipeline);
+        const transformedCards = cards.map(transformNearbyListingCard);
+
+        res.json({
+            cards: transformedCards,
+            total_count: transformedCards.length,
+            user_location: { lat: latitude, lng: longitude },
+            filters_applied: {
+                ...req.query,
+                sorted_by: 'geographic_distance'
+            }
+        });
+
+    } catch (err) {
+        handleError(res, err, 'Failed to fetch nearby listing cards');
+    }
+}
+
+// Get featured listing with extended data
+export async function getFeaturedListing(req, res) {
+    try {
+        const featured = await Listing.getFeaturedData();
+
+        if (!featured) {
+            return handleNotFound(res, 'No active featured listings available at this time');
+        }
+
+        const transformedFeatured = transformFeaturedListing(featured);
+        res.json(transformedFeatured);
+
+    } catch (err) {
+        handleError(res, err, 'Failed to fetch featured listing');
+    }
+}
