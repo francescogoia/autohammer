@@ -9,7 +9,7 @@ import Footer from './components/layout/Footer.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import LoginForm from './pages/LoginForm.jsx';
 import RegisterForm from './pages/RegisterForm.jsx';
-import ListingWizard from './pages/ListingWizard.jsx';
+import ListingWizard from './components/features/listings/ListingWizard.jsx';
 
 function App() {
     return (
