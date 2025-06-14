@@ -36,7 +36,9 @@ function RegisterForm() {
       } else {
         setMessage({ type: 'error', text: `❌ Error: ${data.error || 'Unknown error'}` });
       }
+      // eslint-disable-next-line no-unused-vars
     } catch (err) {
+      // avoid client side information leak
       setMessage({ type: 'error', text: '❌ Server error – please try again later' });
     }
   };
