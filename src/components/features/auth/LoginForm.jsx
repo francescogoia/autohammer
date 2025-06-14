@@ -31,7 +31,9 @@ function LoginForm({onSwitchToRegister}) {
             } else {
                 setMessage(`❌ Error: ${data.error}`);
             }
-        } catch (err) {
+            // eslint-disable-next-line no-unused-vars
+        } catch (_error) {
+            // we need to handle the error but don't want information leakage to client
             setMessage('❌ Server error – please try again later');
         } finally {
             setLoading(false);
