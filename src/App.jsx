@@ -1,61 +1,46 @@
-import {useState} from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import LoginForm from './pages/LoginForm.jsx';
-import RegisterForm from './pages/RegisterForm.jsx';
+import {BrowserRouter as Router, Routes, Route} from 'react-router-dom';
+import {Box} from '@mui/material';
 
-import Header from './components/Header'
-import Footer from './components/Footer'
-import ListingWizard from './pages/ListingWizard.jsx'
-import {Container, Box} from '@mui/material'
-import {BrowserRouter as Router, Routes, Route, Link, useNavigate} from 'react-router-dom';
+// Layout Components
+import Header from './components/layout/Header.jsx';
+import Footer from './components/layout/Footer.jsx';
 
+// Page Components
+import LandingPage from './pages/LandingPage.jsx';
+
+// Feature Components
+import LoginForm from './components/features/auth/LoginForm.jsx';
+import RegisterForm from './components/features/auth/RegisterForm.jsx';
+import ListingWizard from './components/features/listings/ListingWizard.jsx';
 
 function App() {
-    const [count, setCount] = useState(0);
-    const [currentView, setCurrentView] = useState('home'); // 'home' | 'login' | 'register'
-
-    const goHome = () => setCurrentView('home');
-    const goLogin = () => setCurrentView('login');
-    const goRegister = () => setCurrentView('register');
-
-    if (currentView === 'login') {
-        return (
-            <div className="App">
-                <button onClick={goHome} style={{margin: '1rem'}}>← Zurück</button>
-                <LoginForm onSwitchToRegister={goRegister}/>
-            </div>
-        );
-    }
-
-    if (currentView === 'register') {
-        return (
-            <div className="App">
-                <button onClick={goHome} style={{margin: '1rem'}}>← Zurück</button>
-                <RegisterForm/>
-            </div>
-        );
-    }
-
     return (
-        <>
+        <Router>
             <Box sx={{display: 'flex', flexDirection: 'column', minHeight: '100vh'}}>
-                <Router>
-                    <Header onLoginClick={goLogin}/>
+                <Header/>
+
+                <Box component="main" sx={{flexGrow: 1}}>
                     <Routes>
-                        {/*<Route path="/" element={<Home />} />*/}
-                        <Route path="/ListingWizard" element={<ListingWizard/>}/>
-                        <Route path="/LoginForm"
-                               element={<LoginForm onSwitchToRegister={() => setCurrentView('register')}/>}/>
+                        <Route path="/" element={<LandingPage/>}/>
+                        <Route path="/listings" element={<div>Listings Page - Coming Soon</div>}/>
+                        <Route path="/login" element={<LoginForm/>}/>
+                        <Route path="/register" element={<RegisterForm/>}/>
+                        <Route path="/sell" element={<ListingWizard/>}/>
+                        <Route path="/faq" element={<div>FAQ Page - Coming Soon</div>}/>
+
+                        {/* Legacy routes for backward compatibility */}
+                        <Route path="/LoginForm" element={<LoginForm/>}/>
                         <Route path="/RegisterForm" element={<RegisterForm/>}/>
+                        <Route path="/ListingWizard" element={<ListingWizard/>}/>
+
+                        {/* 404 Not Found */}
+                        <Route path="*" element={<div>404 - Page Not Found</div>}/>
                     </Routes>
-                    <Footer/>
+                </Box>
 
-                </Router>
-
-
+                <Footer/>
             </Box>
-        </>
+        </Router>
     );
 }
 
