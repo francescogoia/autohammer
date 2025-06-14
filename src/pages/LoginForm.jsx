@@ -28,7 +28,9 @@ console.log(res);
       } else {
         setMessage(`❌ Fehler: ${data.error}`);
       }
+      // eslint-disable-next-line no-unused-vars
     } catch (err) {
+        // avoid client side information leak
       setMessage('❌ Serverfehler – bitte später versuchen');
     } finally {
       setLoading(false);
