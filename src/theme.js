@@ -30,6 +30,11 @@ const theme = createTheme({
         body2: {
             fontFamily: '"Rethink Sans", Arial, sans-serif',
         },
+        title: {
+            fontFamily: '"Rethink Sans", Arial, sans-serif',
+            fontWeight: 700,
+            fontSize: '2.3rem',
+        },
     }
 });
 
