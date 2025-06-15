@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
+import {
+  Box,
+  Button,
+  CircularProgress,
+  TextField,
+  Typography,
+  Link,
+  Alert,
+  Paper
+} from '@mui/material';
+import {alpha} from '@mui/material/styles';
 
 function LoginForm() {
   const [email, setEmail] = useState('');
@@ -18,100 +29,97 @@ function LoginForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-console.log(res);
+      console.log(res);
       const data = await res.json();
 
       if (res.ok) {
-        setMessage('✅ Login erfolgreich');
-        // Optional: Token speichern oder Weiterleitung
+        setMessage('Login successful');
+        // Optional: Save token or redirect
         // localStorage.setItem('token', data.token);
       } else {
-        setMessage(`❌ Fehler: ${data.error}`);
+        setMessage(`Error: ${data.error}`);
       }
-      // eslint-disable-next-line no-unused-vars
     } catch (err) {
-        // avoid client side information leak
-      setMessage('❌ Serverfehler – bitte später versuchen');
+      setMessage('Server error – please try again later');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{ maxWidth: '400px', margin: '2rem auto', textAlign: 'center' }}>
-      <h2 style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>Welcome Back</h2>
-      <p style={{ color: '#666', marginBottom: '2rem' }}>Please log in to continue</p>
+    <Box
+      component={Paper}
+      elevation={3}
+      sx={{
+        maxWidth: 400,
+        mx: 'auto',
+        my: '5rem',
+        mt: 8,
+        p: 4,
+        textAlign: 'center'
+      }}
+    >
+      <Typography variant="title" gutterBottom>
+        Welcome Back
+      </Typography>
+      <Typography variant="subtitle" sx={{ mb: 3 }}>
+        Please log in to continue
+      </Typography>
 
-      <form onSubmit={handleLogin}>
-        <div style={{ marginBottom: '1rem', textAlign: 'left' }}>
-          <label>Email</label>
-          <input
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={{
-              width: '100%',
-              padding: '0.75rem',
-              backgroundColor: '#f4f6fa',
-              border: '1px solid #ddd',
-              borderRadius: '4px'
-            }}
-          />
-        </div>
-
-        <div style={{ marginBottom: '1rem', textAlign: 'left' }}>
-          <label>Password</label>
-          <input
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            style={{
-              width: '100%',
-              padding: '0.75rem',
-              backgroundColor: '#f4f6fa',
-              border: '1px solid #ddd',
-              borderRadius: '4px'
-            }}
-          />
-        </div>
-
-        <button
+      <Box component="form" onSubmit={handleLogin} noValidate>
+        <TextField
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          fullWidth
+          margin="normal"
+          autoComplete="email"
+        />
+        <TextField
+          label="Password"
+          type="password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          fullWidth
+          margin="normal"
+          autoComplete="current-password"
+        />
+        <Button
           type="submit"
+          variant="contained"
+          color="company"
+          fullWidth
           disabled={loading}
-          style={{
-            width: '100%',
-            padding: '0.75rem',
-            backgroundColor: loading ? '#ccc' : 'red',
-            color: 'white',
-            fontWeight: 'bold',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer'
-          }}
+          sx={{ mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff', '&:hover': {
+                                bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),
+                            }, }}
         >
-          {loading ? 'Wird gesendet...' : 'Log In'}
-        </button>
-      </form>
+          {loading ? <CircularProgress size={24} /> : 'LOGIN'}
+        </Button>
+      </Box>
 
-      {message && <p style={{ marginTop: '1rem' }}>{message}</p>}
+      {message && (
+        <Alert severity={message.startsWith('✅') ? 'success' : 'error'} sx={{ mt: 2 }}>
+          {message}
+        </Alert>
+      )}
 
-      <p style={{ marginTop: '1.5rem' }}>
-        Noch kein Konto?{' '}
-        <Link 
-          to="/register" 
-          style={{ 
-            color: '#007bff', 
-            textDecoration: 'underline' 
-          }}
+      <Typography sx={{ mt: 3 }}>
+        No account yet?{' '}
+        <Link
+          component={RouterLink}
+          to="/register"
+          underline="hover"
         >
-          Registrieren
+          Register
         </Link>
-      </p>
-    </div>
+      </Typography>
+    </Box>
   );
 }
 

@@ -34,6 +34,15 @@ const theme = createTheme({
             fontFamily: '"Rethink Sans", Arial, sans-serif',
             fontWeight: 700,
             fontSize: '2.3rem',
+            color: '#000000', // black for title
+            display: 'block',
+        },
+        subtitle: {
+            fontFamily: '"Rethink Sans", Arial, sans-serif',
+            fontWeight: 500,
+            fontSize: '1.5rem',
+            color: '#21272A', // dark gray for subtitle
+            display: 'block',
         },
     }
 });

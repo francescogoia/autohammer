@@ -1,14 +1,31 @@
 import { useState } from 'react';
+import {
+  Box,
+  Button,
+  TextField,
+  Typography,
+  Alert,
+  Paper
+} from '@mui/material';
+import { alpha } from '@mui/material/styles';
+
+
+/*Add username field, use the same style as email  */
+
+
 
 function RegisterForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setMessage('');
 
-    const res = await fetch('http://localhost:5001/api/register', { //Hier auch port angepasst
+    const res = await fetch('http://localhost:5001/api/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
@@ -17,75 +34,87 @@ function RegisterForm() {
     const data = await res.json();
 
     if (res.ok) {
-      setMessage('✅ Registrierung erfolgreich!');
+      setMessage('Registration successful!');
       setEmail('');
       setPassword('');
     } else {
-      setMessage(`❌ Fehler: ${data.error}`);
+      setMessage(`Error: ${data.error}`);
     }
+    setLoading(false);
   };
 
   return (
-    <div style={{ maxWidth: '400px', margin: '2rem auto', textAlign: 'center' }}>
-      <h2 style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>Create Account</h2>
-      <p style={{ color: '#666', marginBottom: '2rem' }}>Register a new user</p>
+    <Box
+      component={Paper}
+      elevation={3}
+      sx={{
+        maxWidth: 400,
+        mx: 'auto',
+        my: '5rem',
+        mt: 8,
+        p: 4,
+        textAlign: 'center'
+      }}
+    >
+      <Typography variant="title" gutterBottom>
+        Create Account
+      </Typography>
+      <Typography variant="subtitle" sx={{ mb: 3 }}>
+        Register a new user
+      </Typography>
 
-      <form onSubmit={handleRegister}>
-        <div style={{ marginBottom: '1rem', textAlign: 'left' }}>
-          <label>Email</label>
-          <input
-            type="email"
-            placeholder="Placeholder"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={{
-              width: '100%',
-              padding: '0.75rem',
-              backgroundColor: '#f4f6fa',
-              border: '1px solid #ddd',
-              borderRadius: '4px'
-            }}
-          />
-        </div>
-
-        <div style={{ marginBottom: '1rem', textAlign: 'left' }}>
-          <label>Password</label>
-          <input
-            type="password"
-            placeholder="Placeholder"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            style={{
-              width: '100%',
-              padding: '0.75rem',
-              backgroundColor: '#f4f6fa',
-              border: '1px solid #ddd',
-              borderRadius: '4px'
-            }}
-          />
-        </div>
-
-        <button
+      <Box component="form" onSubmit={handleRegister} noValidate>
+        <TextField
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          fullWidth
+          margin="normal"
+          autoComplete="email"
+        />
+        <TextField
+          label="Password"
+          type="password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          fullWidth
+          margin="normal"
+        />
+        <Button
           type="submit"
-          style={{
-            width: '100%',
-            padding: '0.75rem',
-            backgroundColor: 'green',
-            color: 'white',
+          variant="contained"
+          color="company"
+          fullWidth
+          disabled={loading}
+          sx={{
+            mt: 2,
+            mb: 1,
+            py: 1.5,
             fontWeight: 'bold',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer'
+            color: '#fff',
+            '&:hover': {
+              bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),
+            },
           }}
         >
-          Register
-        </button>
+          REGISTER
+        </Button>
+      </Box>
 
-        {message && <p style={{ marginTop: '1rem' }}>{message}</p>}
-      </form>
-    </div>
+      {message && (
+        <Alert
+          severity={message.startsWith('Registration successful') ? 'success' : 'error'}
+          sx={{ mt: 2 }}
+        >
+          {message}
+        </Alert>
+      )}
+    </Box>
   );
 }
 
