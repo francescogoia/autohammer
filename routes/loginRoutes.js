@@ -27,7 +27,7 @@ router.post('/login', async (req, res) => {
       expiresIn: process.env.JWT_EXPIRES_IN || '1d'
     });
     const userInfo = {
-      id: user._ipd,
+      id: user._id,
       email: user.email,
       username: user.username,
       verified: user.verified,

@@ -2,5 +2,5 @@ import express from 'express';
 import { createCar } from '../controllers/carController.js';
 
 const router = express.Router();
-router
+router.post('/', createCar);
 export default router;

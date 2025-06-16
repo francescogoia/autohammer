@@ -192,6 +192,13 @@ const carSchema = new mongoose.Schema({
       title: 'User ID',
       description: 'The ID of the user listing the car',
       minLength: 1
+    },
+    verficationStatus: {
+      type: String,
+      title: 'Verification Status',
+      description: 'The verification status of the listing',
+      enum: ['pending', 'verified', 'rejected'],
+      default: 'pending'
     }
   });
 
