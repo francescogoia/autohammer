@@ -8,9 +8,9 @@ import Footer from './components/layout/Footer.jsx';
 // Page Components
 import LandingPage from './pages/LandingPage.jsx';
 import LoginForm from './pages/LoginForm.jsx';
-import RegisterForm from './pages/RegisterForm.jsx';
+import RegisterForm from './components/features/auth/RegisterForm.jsx';
 import ListingWizard from './components/features/listings/ListingWizard.jsx';
-import Userinfo from './components/features/auth/Userinfo.jsx';
+import Userinfo from './pages/Userinfo.jsx';
 
 function App() {
     return (
