@@ -150,5 +150,3 @@ const Header = () => {
 };
 
 export default Header;
-
-// Material UI’s Button component uppercases text by default

@@ -1,4 +1,18 @@
 import { useState } from 'react';
+import {
+  Box,
+  Button,
+  TextField,
+  Typography,
+  Alert,
+  Paper
+} from '@mui/material';
+import { alpha } from '@mui/material/styles';
+
+
+/*Add username field, use the same style as email  */
+
+
 
 const initialState = {
   first_name: '',
@@ -41,6 +55,7 @@ function RegisterForm() {
       // avoid client side information leak
       setMessage({ type: 'error', text: '❌ Server error – please try again later' });
     }
+    setLoading(false);
   };
 
   return (
