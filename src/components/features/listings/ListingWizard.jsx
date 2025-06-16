@@ -26,27 +26,11 @@ function ListingWizard() {
     userID: ''
   });
   const [message, setMessage] = useState('');
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const localUser = localStorage.getItem('user');
+    return localUser ? JSON.parse(localUser) : null;
+  });
   //load user date from localStorage
-  useEffect(() => {
-  const localUser = localStorage.getItem('user');
-  if (localUser && localUser !== 'undefined' && localUser !== '') {
-    try {
-      const parsedUser = JSON.parse(localUser);
-      if (parsedUser && (parsedUser.id || parsedUser._id)) {
-        setUser(parsedUser);
-        setFormData((prev) => ({
-          ...prev,
-          userID: parsedUser.id || parsedUser._id
-        }));
-      }
-    } catch (e) {
-      localStorage.removeItem('user');
-      setUser(null);
-    }
-  }
-}, []);
-
 
   const handleChange = (e) => {
     setFormData({
@@ -61,12 +45,16 @@ function ListingWizard() {
       return;
     }
     try {
-      const response = await fetch('/api/cars', {
+      const token = localStorage.getItem('token');
+      const payload = { ...formData, userID: user._id, verififactionStatus: 'pending' }; 
+      const response = await fetch('http://localhost:5001/api/cars', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          ...(token && { Authorization: `Bearer ${token}` })
+
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(payload)
       });
       const data = await response.json();
       if (response.ok) {
@@ -91,7 +79,8 @@ function ListingWizard() {
           otherImages: [],
           thresholdPrice: '',
           endDate: '',
-          userID: user.id
+          userID: '',
+          verififactionStatus: 'pending'
         });
       } else {
         setMessage(`Error: ${data.message}`);
@@ -101,7 +90,7 @@ function ListingWizard() {
       setMessage('Failed to create car listing');
     }
   };
-  if (!user) {
+  if (!user || !user.email) {
     return (
       <div style={{ textAlign: 'center', marginTop: '2rem' }}>
         <h1>Please log in to create a car listing.</h1>
@@ -136,7 +125,6 @@ function ListingWizard() {
         <input name="power" placeholder="Power (in HP)" type="number" value={formData.power} onChange={handleChange} required />
         <input name="thresholdPrice" placeholder="Threshold Price" type="number" value={formData.thresholdPrice} onChange={handleChange} required />
         <input name="endDate" placeholder="End Date" type="date" value={formData.endDate} onChange={handleChange} required />
-        <input name="userID" placeholder="User ID" value={formData.userID} onChange={handleChange} required />
         <button type="submit">Submit Listing</button>
         {message && <p>{message}</p>}
       </form>
