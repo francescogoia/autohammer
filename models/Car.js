@@ -2,63 +2,63 @@ import mongoose from "mongoose";
 
 const carSchema = new mongoose.Schema({
    title: {
-      type: string,
+      type: String,
       title: 'Title',
       description: 'A short title for your listing',
       minLength: 5,
       maxLength: 100
     },
     description: {
-      type: string,
+      type: String,
       title: 'Description',
       description: 'A detailed description of your listing',
       minLength: 20,
       maxLength: 1000
     },
     make: {
-      type: string,
+      type: String,
       title: 'Make',
       description: 'The make of your car (e.g. Audi, VW, BMW)',
       minLength: 2,
       maxLength: 50
     },
     model: {
-      type: string,
+      type: String,
       title: 'Model',
       description: 'The model of your car (e.g. A4, Focus, Meriva)',
       minLength: 2,
       maxLength: 50
     },
     kilometers: {
-      type: number,
+      type: Number,
       title: 'Kilometers Driven',
       description: 'The total kilometers driven by the car',
       minimum: 0,
       maximum: 10000000
     },
     modelyear: {
-      type: number,
+      type: Number,
       title: 'Model Year',
       description: 'The year the car model was manufactured',
       minimum: 1886,
       maximum: new Date().getFullYear() 
     },
     transmission: {
-      type: string,
+      type: String,
       title: 'Transmission',
       description: 'The transmission type of your car (e.g. petrol, diesel, electric)',
-      enum: ['petrol', 'diesel', 'electric', ' hybrid'],
+      enum: ['manual', 'automatic', 'other'],
       default: 'petrol'
     },
     fueltype: {
-      type: string,
+      type: String,
       title: 'Fuel Type',
       description: 'The type of fuel your car uses (e.g. petrol, diesel, electric)',
       enum: ['petrol', 'diesel', 'electric', 'hybrid'],
       default: 'petrol'
     },
     power: {
-      type: number,
+      type: Number,
       title: 'Power (in HP)',
       description: 'The power of your car in horsepower',
       minimum: 0,
@@ -70,7 +70,7 @@ const carSchema = new mongoose.Schema({
       title: 'Options',
       description: 'Additional features or options for your car',
       items: {
-        type: string,
+        type: String,
         minLength: 2,
         maxLength: 50
       },
@@ -84,12 +84,12 @@ const carSchema = new mongoose.Schema({
         type: 'object',
         properties: {
           date: {
-            type: string,
+            type: String,
             format: 'date',
             title: 'Date of Maintenance'
           },
           description: {
-            type: string,
+            type: String,
             title: 'Description of Work Done',
             minLength: 5,
             maxLength: 200
@@ -104,7 +104,7 @@ const carSchema = new mongoose.Schema({
       title: 'Issues and Wear',
       description: 'List of known issues or wear and tear on the car',
       items: {
-        type: string,
+        type: String,
         minLength: 5,
         maxLength: 200
       },
@@ -116,7 +116,7 @@ const carSchema = new mongoose.Schema({
       title: 'Exterior Images',
       description: 'Images of the car\'s exterior',
       items: {
-        type: string,
+        type: String,
         format: 'uri',
         title: 'Image URL'
       },
@@ -128,7 +128,7 @@ const carSchema = new mongoose.Schema({
       title: 'Interior Images',
       description: 'Images of the car\'s interior',
       items: {
-        type: string,
+        type: String,
         format: 'uri',
         title: 'Image URL'
       },
@@ -136,12 +136,12 @@ const carSchema = new mongoose.Schema({
       maxItems: 20
     },
 
-    serviceDoxuments: {
+    serviceDocuments: {
       type: 'array',
       title: 'Service Documents',
       description: 'Documents related to the car\'s service history',
       items: {
-        type: string,
+        type: String,
         format: 'uri',
         title: 'Document URL'
       },
@@ -153,7 +153,7 @@ const carSchema = new mongoose.Schema({
       title: 'Mechanical Images',
       description: 'Images of the car\'s mechanical components',
       items: {
-        type: string,
+        type: String,
         format: 'uri',
         title: 'Image URL'
       },
@@ -165,7 +165,7 @@ const carSchema = new mongoose.Schema({
       title: 'Other Images',
       description: 'Any other images related to the car',
       items: {
-        type: string,
+        type: String,
         format: 'uri',
         title: 'Image URL'
       },
@@ -174,21 +174,21 @@ const carSchema = new mongoose.Schema({
     },
     //Auction settings
     thresholdPrice: {
-      type: number,
+      type: Number,
       title: 'Threshold Price',
       description: 'The minimum price the auction has to reach',
       minimum: 1,
       maximum: 1000000
     },
     endDate: {
-      type: string,
+      type: String,
       title: 'End Date',
       description: 'The date and time when the auction ends',
       format: 'date-time'
     },
     //Seller information
     userID: {
-      type: id,
+      type: String,
       title: 'User ID',
       description: 'The ID of the user listing the car',
       minLength: 1
