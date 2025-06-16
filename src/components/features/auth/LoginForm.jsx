@@ -26,6 +26,8 @@ function LoginForm({onSwitchToRegister}) {
             const data = await res.json();
 
             if (res.ok) {
+                localStorage.setItem('token', data.token); //HIER WIrd der Token gespeichert
+                localStorage.setItem('user', JSON.stringify(data.user)); // Save user info
                 setMessage('✅ LoginForm successful');
                 // localStorage.setItem('token', data.token);
             } else {

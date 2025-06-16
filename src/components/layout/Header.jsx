@@ -130,6 +130,8 @@ const Header = () => {
                     </Button>
 
                     <Button
+                        component={Link}
+                        to="/user-info"
                         aria-label="User profile"
                         sx={{
                             bgcolor: 'background.paper',
