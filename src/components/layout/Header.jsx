@@ -31,7 +31,7 @@ const Header = () => {
                         },
                     }}
                 >
-                    <AutoHammerIcon sx={{fontSize: 32, mr: 1.75}}/>
+                    <AutoHammerIcon sx={{width: 60, height:32, mr: 1.75}}/>
                     AutoHammer
                 </Button>
                 <Button 

@@ -1,13 +1,16 @@
 import { useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import {
   Box,
   Button,
   TextField,
   Typography,
+  Link,
   Alert,
   Paper
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import {alpha} from '@mui/material/styles';
+
 
 
 /*Add username field, use the same style as email  */
@@ -55,149 +58,99 @@ function RegisterForm() {
       // avoid client side information leak
       setMessage({ type: 'error', text: '❌ Server error – please try again later' });
     }
-    setLoading(false);
+    setLoading(false);    // had an error here in console
   };
 
   return (
-    <main style={styles.container}>
-      <h1 style={styles.title}>Register for free</h1>
 
-      <form onSubmit={handleRegister} noValidate>
-        <div style={styles.row}>
-          <InputField
-            label="First Name"
-            name="first_name"
-            value={formData.first_name}
-            onChange={handleChange}
-          />
-          <InputField
-            label="Last Name"
-            name="last_name"
-            value={formData.last_name}
-            onChange={handleChange}
-          />
-        </div>
+        <Box
+      component={Paper}
+      elevation={3}
+      sx={{
+        maxWidth: 400,
+        mx: 'auto',
+        my: '5rem',
+        mt: 8,
+        p: 4,
+        textAlign: 'center'
+      }}
+    >
+      <Typography variant="title" sx={{ mb: 3 }}>
+        Register for free
+      </Typography>
+      <Box component="form" onSubmit={handleRegister} noValidate>
 
-        <InputField
+        <TextField
+          label="First Name"
+          name="first_name"
+          value={formData.first_name}
+          onChange={handleChange}
+          margin="normal"
+          />
+        <TextField
+          label="Last Name"
+          name="last_name"
+          value={formData.last_name}
+          onChange={handleChange}
+          margin="normal"
+          />
+        <TextField
           label="Username"
           name="username"
           value={formData.username}
           onChange={handleChange}
-        />
-
-        <InputField
+          margin="normal"
+          />
+        <TextField
           label="Email"
           name="email"
           type="email"
           value={formData.email}
           onChange={handleChange}
-        />
-
-        <InputField
+          margin="normal"
+          />
+        <TextField
           label="Password"
           name="password"
           type="password"
           value={formData.password}
           onChange={handleChange}
-        />
-
-        <button type="submit" style={styles.button}>
+          margin="normal"
+          />
+        <Button
+          type="submit"
+          variant="contained"
+          color="company"
+          fullWidth
+          sx={{ mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff', '&:hover': {
+                                bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),
+                            }, }}
+          >
           Register
-        </button>
-
+        </Button>
         {message && (
-          <p
-            style={{
-              marginTop: '1rem',
-              color: message.type === 'success' ? 'green' : 'red',
-              fontWeight: 500
-            }}
+          <Alert
+            severity={message.type === 'success' ? 'success' : 'error'}
+            sx={{ mt: 2, color: message.type === 'success' ? 'green' : 'red', fontWeight: 500 }}
           >
             {message.text}
-          </p>
+          </Alert>
         )}
-      </form>
+        <Typography sx={{ mt: 3 }}>
+        Already have an account?{' '}
+        <Link
+          component={RouterLink}
+          to="/login"
+          underline="hover"
+        >
+          Login
+        </Link>
+      </Typography>
+      </Box>
 
-      <p style={styles.footerText}>
-        Already have an account?
-      </p>
-    </main>
+      </Box>
   );
 }
 
-// 🔹 Reusable input component
-function InputField({ label, name, value, onChange, type = 'text' }) {
-  return (
-    <div style={styles.inputContainer}>
-      <label htmlFor={name} style={styles.label}>{label}</label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        value={value}
-        onChange={onChange}
-        placeholder="Placeholder"
-        required
-        style={styles.input}
-      />
-    </div>
-  );
-}
-
-// 🎨 Style object
-const styles = {
-  container: {
-    maxWidth: '460px',
-    margin: '3rem auto',
-    padding: '0 1rem',
-    fontFamily: 'system-ui, sans-serif',
-    textAlign: 'center'
-  },
-  title: {
-    fontSize: '2.25rem',
-    fontWeight: 600,
-    marginBottom: '2rem'
-  },
-  row: {
-    display: 'flex',
-    gap: '1rem',
-    marginBottom: '1rem'
-  },
-  inputContainer: {
-    flex: 1,
-    textAlign: 'left'
-  },
-  label: {
-    display: 'block',
-    marginBottom: '0.5rem',
-    fontWeight: 500
-  },
-  input: {
-    width: '100%',
-    padding: '0.75rem',
-    backgroundColor: '#f4f6fa',
-    border: '1px solid #ddd',
-    borderRadius: '4px',
-    fontSize: '1rem'
-  },
-  button: {
-    width: '100%',
-    padding: '0.75rem',
-    backgroundColor: '#e50914',
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: '1rem',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    marginTop: '0.5rem',
-    boxShadow: '0 2px 4px rgba(0,0,0,0.15)'
-  },
-  footerText: {
-    marginTop: '2rem',
-    fontSize: '0.9rem',
-    color: '#666'
-  }
-};
 
 export default RegisterForm;

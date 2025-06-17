@@ -36,7 +36,7 @@ const Footer = () => {
 
                         }}
                     >
-                        <AutoHammerIcon sx={{fontSize: 32, mr: 1.75}}/>
+                        <AutoHammerIcon sx={{width: 60, heigth: 32, mr: 1.75}}/>
                         AutoHammer
                     </Button>
                 </Box>
