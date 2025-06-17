@@ -33,8 +33,10 @@ function LoginForm() {
       const data = await res.json();
 
       if (res.ok) {
-        setMessage('Login successful');
-        // Optional: Save token or redirect
+        localStorage.setItem('token', data.token); //HIER WIrd der Token gespeichert
+        localStorage.setItem('user', JSON.stringify(data.user));
+        setMessage('✅ Login erfolgreich');
+        // Optional: Token speichern oder Weiterleitung
         // localStorage.setItem('token', data.token);
       } else {
         setMessage(`Error: ${data.error}`);

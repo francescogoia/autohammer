@@ -6,8 +6,17 @@ function UserInfo() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    const localUser = localStorage.getItem('user');
+    if (localUser && localUser !== 'undefined' && localUser !== '') {
+      try {
+        setUser(JSON.parse(localUser));
+      } catch (e) {
+        // If parsing fails, clear the corrupted value
+        localStorage.removeItem('user');
+        setUser(null);
+    }
+  }
     const token = localStorage.getItem('token');
-
     if (!token) {
       setError('No token found. Please log in.');
       return;
@@ -16,7 +25,7 @@ function UserInfo() {
     fetch('http://localhost:5001/api/me', {
       method: 'GET',
       headers: {
-        Authorization: `Bearer ${token}`
+        Authorization: `Bearer ${localStorage.getItem('token')}`
       }
     })
       .then(res => res.json())

@@ -129,8 +129,7 @@ const Header = () => {
                         Login
                     </Button>
 
-                    <Button
-                        aria-label="User profile"
+                    <Button component={Link} to="/user-info" aria-label="User profile"
                         sx={{
                             bgcolor: 'background.paper',
                             p: 1,
