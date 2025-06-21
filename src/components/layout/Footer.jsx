@@ -1,5 +1,7 @@
-import {Box, Typography, Link, Button} from '@mui/material';
+import {Box, Typography, Button, Link} from '@mui/material';
 import AutoHammerIcon from '../../assets/autoHammerIcon.jsx';
+import {alpha} from '@mui/material/styles';
+import {Link as RouterLink} from 'react-router-dom';
 
 const Footer = () => {
     return (
@@ -11,6 +13,7 @@ const Footer = () => {
                 px: 4,
                 py: 3,
                 mt: 'auto',
+                mt: 4,
             }}
         >
             <Box
@@ -21,22 +24,23 @@ const Footer = () => {
                     gap: 4,
                 }}
             >
+                {/* Column 0: Logo */}
                 <Box>
-                    <Button
+                    <Button 
+                        component={RouterLink} 
+                        to="/"
                         sx={{
                             bgcolor: 'transparent',
                             color: 'company.main',
                             textTransform: 'none',
                             fontWeight: 'bold',
-
-                            fontSize: 24,
+                            fontSize: {xs: 18, sm: 24},
                             '&:hover': {
-                                bgcolor: "transparent",
+                                bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
                             },
-
                         }}
                     >
-                        <AutoHammerIcon sx={{width: 60, heigth: 32, mr: 1.75}}/>
+                        <AutoHammerIcon sx={{width: 60, height:32, mr: 1.75}}/>
                         AutoHammer
                     </Button>
                 </Box>
@@ -45,8 +49,8 @@ const Footer = () => {
                     <Typography variant="subtitle1" sx={{fontWeight: 'bold', mb: 1}}>
                         About the platform
                     </Typography>
-                    <Link href="#" underline="hover" color="inherit">FAQ</Link><br/>
-                    <Link href="#" underline="hover" color="inherit">Imprint</Link>
+                    <Link component={RouterLink} to="/faq" underline="hover" color="inherit">FAQ</Link><br/>
+                    <Link component={RouterLink} to="#" underline="hover" color="inherit">Imprint</Link>
                 </Box>
 
                 {/* Column 2: General Info */}
@@ -54,8 +58,8 @@ const Footer = () => {
                     <Typography variant="subtitle1" sx={{fontWeight: 'bold', mb: 1}}>
                         Information
                     </Typography>
-                    <Link href="#" underline="hover" color="inherit">Picture Guide</Link><br/>
-                    <Link href="#" underline="hover" color="inherit">Auction Settings</Link>
+                    <Link component={RouterLink} to="#" underline="hover" color="inherit">Picture Guide</Link><br/>
+                    <Link component={RouterLink} to="#" underline="hover" color="inherit">Auction Settings</Link>
                 </Box>
 
                 {/* Column 3: Account Info */}
@@ -63,8 +67,8 @@ const Footer = () => {
                     <Typography variant="subtitle1" sx={{fontWeight: 'bold', mb: 1}}>
                         Account
                     </Typography>
-                    <Link href="#" underline="hover" color="inherit">My Account</Link><br/>
-                    <Link href="#" underline="hover" color="inherit">My Payment Info</Link>
+                    <Link component={RouterLink} to="/user-info" underline="hover" color="inherit">My Account</Link><br/>
+                    <Link component={RouterLink} to="#" underline="hover" color="inherit">My Payment Info</Link>
                 </Box>
             </Box>
 

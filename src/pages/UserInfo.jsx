@@ -1,5 +1,6 @@
 // src/UserInfo.jsx
 import { useEffect, useState } from 'react';
+import { Box, Typography } from '@mui/material';
 
 function UserInfo() {
   const [user, setUser] = useState(null);
@@ -45,12 +46,20 @@ function UserInfo() {
   if (!user) return <p>🔄 Loading user data...</p>;
 
   return (
-    <div style={{ padding: '1rem', border: '1px solid #ccc', margin: '2rem' }}>
-      <h2>👤 User Info</h2>
-      <p><strong>Email:</strong> {user.email}</p>
-      <p><strong>Username:</strong> {user.username}</p>
-      <p><strong>Verified:</strong> {user.verified ? 'Yes' : 'No'}</p>
-    </div>
+    <Box sx={{ p: 3, border: '1px solid', borderColor: 'divider', m: 4, borderRadius: 2 }}>
+      <Typography variant="h5" gutterBottom>
+        👤 User Info
+      </Typography>
+      <Typography>
+        <strong>Email:</strong> {user.email}
+      </Typography>
+      <Typography>
+        <strong>Username:</strong> {user.username}
+      </Typography>
+      <Typography>
+        <strong>Verified:</strong> {user.verified ? 'Yes' : 'No'}
+      </Typography>
+    </Box>
   );
 }
 

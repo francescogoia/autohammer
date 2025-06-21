@@ -3,7 +3,7 @@ import {alpha} from '@mui/material/styles';
 import SearchIcon from '@mui/icons-material/Search';
 import AutoHammerIcon from '../../assets/autoHammerIcon.jsx';
 import UserIcon from '../../assets/userIcon.jsx';
-import {Link} from 'react-router-dom';
+import {Link as RouterLink} from 'react-router-dom';
 
 const Header = () => {
     return (
@@ -20,7 +20,7 @@ const Header = () => {
                 {/* Left side: Logo and Auctions button*/}
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 2, flex: 1}}>
                     <Button 
-                        component={Link} 
+                        component={RouterLink} 
                         to="/"
                         sx={{
                             bgcolor: 'background.paper',
@@ -37,7 +37,7 @@ const Header = () => {
                         AutoHammer
                     </Button>
                     <Button 
-                        component={Link} 
+                        component={RouterLink} 
                         to="/listings" 
                         color="inherit"
                         sx={{display: {xs: 'none', sm: 'inline-flex'}}}
@@ -98,7 +98,7 @@ const Header = () => {
                 {/* Right side: FAQ, Sell, Login, User */}
                 <Box sx={{display: 'flex', alignItems: 'center', gap: 1, flex: 1, justifyContent: 'flex-end'}}>
                     <Button 
-                        component={Link} 
+                        component={RouterLink} 
                         to="/faq" 
                         color="inherit"
                         sx={{display: {md: 'inline-flex'}}}
@@ -106,7 +106,7 @@ const Header = () => {
                         FAQ
                     </Button>
                     <Button 
-                        component={Link} 
+                        component={RouterLink} 
                         to="/sell" 
                         sx={{
                             bgcolor: 'company.main',
@@ -122,7 +122,7 @@ const Header = () => {
                     </Button>
 
                     <Button 
-                        component={Link} 
+                        component={RouterLink} 
                         to="/login" 
                         variant="contained"
                         sx={{
@@ -138,7 +138,7 @@ const Header = () => {
                         Login
                     </Button>
 
-                    <Button component={Link} to="/user-info" aria-label="User profile"
+                    <Button component={RouterLink} to="/user-info" aria-label="User profile"
                         sx={{
                             bgcolor: 'background.paper',
                             minWidth: 'auto',
