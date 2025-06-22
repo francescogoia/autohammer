@@ -10,7 +10,7 @@ import LandingPage from './pages/LandingPage.jsx';
 import LoginForm from './pages/LoginForm.jsx';
 import RegisterForm from './pages/RegisterForm.jsx';
 import ListingWizard from './components/features/listings/ListingWizard.jsx';
-import Userinfo from './pages/Userinfo.jsx';
+import Userinfo from './pages/UserInfo.jsx';
 
 function App() {
     return (
