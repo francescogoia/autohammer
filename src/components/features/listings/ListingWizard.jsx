@@ -5,7 +5,7 @@ import { alpha } from '@mui/material/styles';
 
 function ListingWizard() {
   //this listing scheme includes all fields needed for a listing
-  const [formData, setFormData] = useState({  
+  const [formData, setFormData] = useState({
     title: '',
     description: '',
     make: '',
@@ -54,127 +54,148 @@ function ListingWizard() {
     if (!formData.description || formData.description.length < 20) {
       errors.description = 'Description must be at least 20 characters long.';
     }
+    if (!formData.make || formData.make.length < 2) {
+      errors.make = 'Make must be at least 2 characters long.';
+    }
+    if (!formData.model || formData.model.length < 2) {
+      errors.model = 'Model must be at least 2 characters long.';
+    }
+    if (!formData.kilometers || isNaN(formData.kilometers) ||formData.kilometers <= 0) {
+      errors.kilometers = 'Kilometers must be a positive number.';
+    }
+    if (!formData.modelyear || isNaN(formData.modelyear) || formData.modelyear < 1886 || formData.modelyear > new Date().getFullYear()) {
+      errors.modelyear = 'Model year must be a valid year.';
+    }
+    if (!formData.power || isNaN(formData.power) || formData.power <= 0) {
+      errors.power = 'Power must be a positive number.';
+    }
+    if (isNaN(formData.thresholdPrice)  ) {
+      errors.thresholdPrice = 'Threshold price must be a positive number.';
+    }
     return errors;
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
-     if (Object.keys(errors).length > 0) {
+    const errors = validate();
+    if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
     }
     //TODO: validate the token and its age instead of an user
-    if(!user) {
+    if (!user) {
       setMessage('You must be logged in to create a listing.');
       return;
     }
-    try {
-      const token = localStorage.getItem('token');
-      const payload = { ...formData, userID: user._id, verififactionStatus: 'pending' }; 
-      const response = await fetch('http://localhost:5001/api/cars', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token && { Authorization: `Bearer ${token}` })
+  
 
-        },
-        body: JSON.stringify(payload)
+  try {
+    const token = localStorage.getItem('token');
+    const payload = { ...formData, userID: user._id, verififactionStatus: 'pending' };
+    const response = await fetch('http://localhost:5001/api/cars', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token && { Authorization: `Bearer ${token}` })
+
+      },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json();
+    if (response.ok) {
+      setMessage('Car listing submitted successfully!');
+      setFormData({
+        title: '',
+        description: '',
+        make: '',
+        model: '',
+        kilometers: '',
+        modelyear: '',
+        transmission: 'manual',
+        fueltype: 'petrol',
+        power: '',
+        options: [],
+        maintenanceHistory: [],
+        issuesAndWear: [],
+        exteriorImages: [],
+        interiorImages: [],
+        serviceDocuments: [],
+        mechanicalImages: [],
+        otherImages: [],
+        thresholdPrice: '',
+        endDate: '',
+        userID: '',
+        verififactionStatus: 'pending'
       });
-      const data = await response.json();
-      if (response.ok) {
-        setMessage('Car listing submitted successfully!');
-        setFormData({
-          title: '',
-          description: '',
-          make: '',
-          model: '',
-          kilometers: '',
-          modelyear: '',
-          transmission: 'manual',
-          fueltype: 'petrol',
-          power: '',
-          options: [],
-          maintenanceHistory: [],
-          issuesAndWear: [],
-          exteriorImages: [],
-          interiorImages: [],
-          serviceDocuments: [],
-          mechanicalImages: [],
-          otherImages: [],
-          thresholdPrice: '',
-          endDate: '',
-          userID: '',
-          verififactionStatus: 'pending'
-        });
-      } else {
-        setMessage(`Error: ${data.message}`);
-      }
-    } catch (error) {
-      console.error('Error creating car listing:', error);
-      setMessage('Failed to create car listing');
+    } else {
+      setMessage(`Error: ${data.message}`);
     }
-  };
-  if (!user || !user.email) {
-    return (
-      <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-        <h1>Please log in to create a car listing.</h1>
-      </div>
-    );
+  } catch (error) {
+    console.error('Error creating car listing:', error);
+    setMessage('Failed to create car listing');
   }
+};
+if (!user || !user.email) {
   return (
-    <>
-      <h1 style={{ textAlign: 'center', marginTop: '2rem' }}>
-        Ready to sell your car? List it now!
-      </h1>
+    <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+      <h1>Please log in to create a car listing.</h1>
+    </div>
+  );
+}
+return (
+  <>
+    <h1 style={{ textAlign: 'center', marginTop: '2rem' }}>
+      Ready to sell your car? List it now!
+    </h1>
 
-      
-      <div>
-        <h2 style={{ textAlign: 'center' }}>Create a Car Listing</h2>
-        <form onSubmit={handleSubmit} style={{ maxWidth: '600px', margin: '0 auto' }}>
-          {/* Box for Basic Information */}
-           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
-            <Typography variant="h6" mb={2}>Basic Information</Typography>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">A short, catchy title for your listing.</Typography>
-              </Box>
-              <TextField
-                name="title"
-                label="Title"
-                value={formData.title}
-                onChange={handleChange}
-                required
-                error={!!formErrors.title}
-                helperText={formErrors.title}
-                fullWidth
-                sx={{ ml: 2 }}
-              />
+
+    <div>
+      <h2 style={{ textAlign: 'center' }}>Create a Car Listing</h2>
+      <form onSubmit={handleSubmit} style={{ maxWidth: '600px', margin: '0 auto' }}>
+        {/* Box for Basic Information */}
+        <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+          <Typography variant="h6" mb={2}>Basic Information</Typography>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">A short, catchy title for your listing.</Typography>
             </Box>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">Describe your car in detail.</Typography>
-              </Box>
-              <TextField
-                name="description"
-                label="Description"
-                value={formData.description}
-                onChange={handleChange}
-                required
-                multiline
-                rows={3}
-                error={!!formErrors.description}
-                helperText={formErrors.description}
-                fullWidth
-                sx={{ ml: 2 }}
-              />
-            </Box>
+            <TextField
+              name="title"
+              label="Title"
+              value={formData.title}
+              onChange={handleChange}
+              required
+              error={!!formErrors.title}
+              helperText={formErrors.title}
+              fullWidth
+              sx={{ ml: 2 }}
+            />
           </Box>
-          <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
-            <Typography variant="h5" mb={0}>Car Details</Typography>
-            <Typography variant="h7" mb={4}>Add all facts and features of your car.</Typography>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">Make</Typography>
-              </Box>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">Describe your car in detail.</Typography>
+            </Box>
+            <TextField
+              name="description"
+              label="Description"
+              value={formData.description}
+              onChange={handleChange}
+              required
+              multiline
+              rows={3}
+              error={!!formErrors.description}
+              helperText={formErrors.description}
+              fullWidth
+              sx={{ ml: 2 }}
+            />
+          </Box>
+        </Box>
+        <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+          <Typography variant="h5" mb={0}>Car Details</Typography>
+          <Typography variant="h7" mb={4}>Add all facts and features of your car.</Typography>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">Make</Typography>
+            </Box>
             <TextField
               name="make"
               label="Make"
@@ -183,11 +204,11 @@ function ListingWizard() {
               required
               fullWidth
             />
+          </Box>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">Model</Typography>
             </Box>
-             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">Model</Typography>
-              </Box>
             <TextField
               name="model"
               label="Model"
@@ -196,11 +217,11 @@ function ListingWizard() {
               required
               fullWidth
             />
+          </Box>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">How many kilometers has your car run?</Typography>
             </Box>
-             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">How many kilometers has your car run?</Typography>
-              </Box>
             <TextField
               name="kilometers"
               label="Kilometers"
@@ -210,11 +231,11 @@ function ListingWizard() {
               required
               fullWidth
             />
+          </Box>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">In what year was your car built?</Typography>
             </Box>
-             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">In what year was your car built?</Typography>
-              </Box>
             <TextField
               name="modelyear"
               label="Model Year"
@@ -224,11 +245,11 @@ function ListingWizard() {
               required
               fullWidth
             />
+          </Box>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">Describe your car in detail.</Typography>
             </Box>
-             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">Describe your car in detail.</Typography>
-              </Box>
             <FormControl fullWidth>
               <InputLabel id="transmission-label">Transmission</InputLabel>
               <Select
@@ -243,11 +264,11 @@ function ListingWizard() {
                 <MenuItem value="other">Other</MenuItem>
               </Select>
             </FormControl>
+          </Box>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">Describe your car in detail.</Typography>
             </Box>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">Describe your car in detail.</Typography>
-              </Box>
             <FormControl fullWidth>
               <InputLabel id="fueltype-label">Fuel Type</InputLabel>
               <Select
@@ -263,11 +284,11 @@ function ListingWizard() {
                 <MenuItem value="hybrid">Hybrid</MenuItem>
               </Select>
             </FormControl>
+          </Box>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">Describe your car in detail.</Typography>
             </Box>
-             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">Describe your car in detail.</Typography>
-              </Box>
             <TextField
               name="power"
               label="Power (in HP)"
@@ -277,25 +298,27 @@ function ListingWizard() {
               required
               fullWidth
             />
-            </Box>
-            </Box>
-            {/*Upload pictures of your car */}
-            <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
-            <Typography variant="h5" mb={0}>Upload Pictures</Typography>
-            <Typography variant="caption" mb={2}>Here you can upload images from your car. They represent your listing and have to meet CarHammer’s quality standards.If they don’t meet our standards the listing won’t be accepted. You have to take pictures from exterior, interior and pictures of certificates.
-For each of those categories a certain amount of pictures is required. For further information see:
-CarHammer image guide</Typography>
-           
-            </Box>
+          </Box>
+        </Box>
+        {/*Upload pictures of your car */}
+        <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+          <Typography variant="h5" mb={0}>Upload Pictures</Typography>
+          <Typography variant="caption" mb={2}>
+            Here you can upload images from your car. They represent your listing and have to meet CarHammer’s quality standards.If they don’t meet our standards the listing won’t be accepted. You have to take pictures from exterior, interior and pictures of certificates.
+            For each of those categories a certain amount of pictures is required. For further information see:
+            CarHammer image guide
+          </Typography>
 
-            <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
-            <Typography variant="h5" mb={1}>Auction Details</Typography>
-            <Typography variant="h7" mb={2}>Configure your English Auction</Typography>
-           
-             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">Describe your car in detail.</Typography>
-              </Box>
+        </Box>
+
+        <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+          <Typography variant="h5" mb={1}>Auction Details</Typography>
+          <Typography variant="h7" mb={2}>Configure your English Auction</Typography>
+
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">Describe your car in detail.</Typography>
+            </Box>
             <TextField
               name="thresholdPrice"
               label="Threshold Price"
@@ -305,11 +328,11 @@ CarHammer image guide</Typography>
               required
               fullWidth
             />
+          </Box>
+          <Box display="flex" alignItems="center" mb={2}>
+            <Box minWidth={120}>
+              <Typography variant="caption">Describe your car in detail.</Typography>
             </Box>
-             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">Describe your car in detail.</Typography>
-              </Box>
             <TextField
               name="endDate"
               label="End Date"
@@ -320,21 +343,22 @@ CarHammer image guide</Typography>
               InputLabelProps={{ shrink: true }}
               fullWidth
             />
-            </Box>
-            </Box>
-            <Button
-                type="submit"
-                variant="contained"
-                color="company"
-                sx={{ mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff', 
-                '&:hover': {bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),}, 
-              }}>
-                Submit Listing
-              </Button>
-            {message && <Alert severity={message.startsWith('Error') ? 'error' : 'success'}>{message}</Alert>}
-        </form>
-      </div>
-    </>
-  );
+          </Box>
+        </Box>
+        <Button
+          type="submit"
+          variant="contained"
+          color="company"
+          sx={{
+            mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
+            '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
+          }}>
+          Submit Listing
+        </Button>
+        {message && <Alert severity={message.startsWith('Error') ? 'error' : 'success'}>{message}</Alert>}
+      </form>
+    </div>
+  </>
+);
 }
 export default ListingWizard;
