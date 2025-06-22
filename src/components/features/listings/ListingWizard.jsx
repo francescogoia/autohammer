@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem } from '@mui/material';
+import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 
 function ListingWizard() {
@@ -28,6 +28,7 @@ function ListingWizard() {
     userID: ''
   });
   const [message, setMessage] = useState('');
+  const [formErrors, setFormErrors] = useState({});
   const [user, setUser] = useState(() => {
     const localUser = localStorage.getItem('user');
     return localUser ? JSON.parse(localUser) : null;
@@ -39,9 +40,29 @@ function ListingWizard() {
       ...formData,
       [e.target.name]: e.target.value
     });
+    setFormErrors({
+      ...formErrors,
+      [e.target.name]: ''
+    }
+    )
+  };
+  const validate = () => {
+    const errors = {};
+    if (!formData.title || formData.title.length < 5) {
+      errors.title = 'Title must be at least 5 characters long.';
+    }
+    if (!formData.description || formData.description.length < 20) {
+      errors.description = 'Description must be at least 20 characters long.';
+    }
+    return errors;
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
+     if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+    //TODO: validate the token and its age instead of an user
     if(!user) {
       setMessage('You must be logged in to create a listing.');
       return;
@@ -102,32 +123,58 @@ function ListingWizard() {
   return (
     <>
       <h1 style={{ textAlign: 'center', marginTop: '2rem' }}>
-        Hi from the ListingWizard! More things to come soon! Like this!
+        Ready to sell your car? List it now!
       </h1>
 
       
       <div>
         <h2 style={{ textAlign: 'center' }}>Create a Car Listing</h2>
         <form onSubmit={handleSubmit} style={{ maxWidth: '600px', margin: '0 auto' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <TextField
-              name="title"
-              label="Title"
-              value={formData.title}
-              onChange={handleChange}
-              required
-              fullWidth
-            />
-            <TextField
-              name="description"
-              label="Description"
-              value={formData.description}
-              onChange={handleChange}
-              required
-              multiline
-              rows={3}
-              fullWidth
-            />
+          {/* Box for Basic Information */}
+           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+            <Typography variant="h6" mb={2}>Basic Information</Typography>
+            <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">A short, catchy title for your listing.</Typography>
+              </Box>
+              <TextField
+                name="title"
+                label="Title"
+                value={formData.title}
+                onChange={handleChange}
+                required
+                error={!!formErrors.title}
+                helperText={formErrors.title}
+                fullWidth
+                sx={{ ml: 2 }}
+              />
+            </Box>
+            <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">Describe your car in detail.</Typography>
+              </Box>
+              <TextField
+                name="description"
+                label="Description"
+                value={formData.description}
+                onChange={handleChange}
+                required
+                multiline
+                rows={3}
+                error={!!formErrors.description}
+                helperText={formErrors.description}
+                fullWidth
+                sx={{ ml: 2 }}
+              />
+            </Box>
+          </Box>
+          <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+            <Typography variant="h5" mb={0}>Car Details</Typography>
+            <Typography variant="h7" mb={4}>Add all facts and features of your car.</Typography>
+            <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">Make</Typography>
+              </Box>
             <TextField
               name="make"
               label="Make"
@@ -136,6 +183,11 @@ function ListingWizard() {
               required
               fullWidth
             />
+            </Box>
+             <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">Model</Typography>
+              </Box>
             <TextField
               name="model"
               label="Model"
@@ -144,6 +196,11 @@ function ListingWizard() {
               required
               fullWidth
             />
+            </Box>
+             <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">How many kilometers has your car run?</Typography>
+              </Box>
             <TextField
               name="kilometers"
               label="Kilometers"
@@ -153,6 +210,11 @@ function ListingWizard() {
               required
               fullWidth
             />
+            </Box>
+             <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">In what year was your car built?</Typography>
+              </Box>
             <TextField
               name="modelyear"
               label="Model Year"
@@ -162,6 +224,11 @@ function ListingWizard() {
               required
               fullWidth
             />
+            </Box>
+             <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">Describe your car in detail.</Typography>
+              </Box>
             <FormControl fullWidth>
               <InputLabel id="transmission-label">Transmission</InputLabel>
               <Select
@@ -176,6 +243,11 @@ function ListingWizard() {
                 <MenuItem value="other">Other</MenuItem>
               </Select>
             </FormControl>
+            </Box>
+            <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">Describe your car in detail.</Typography>
+              </Box>
             <FormControl fullWidth>
               <InputLabel id="fueltype-label">Fuel Type</InputLabel>
               <Select
@@ -191,6 +263,11 @@ function ListingWizard() {
                 <MenuItem value="hybrid">Hybrid</MenuItem>
               </Select>
             </FormControl>
+            </Box>
+             <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">Describe your car in detail.</Typography>
+              </Box>
             <TextField
               name="power"
               label="Power (in HP)"
@@ -200,6 +277,25 @@ function ListingWizard() {
               required
               fullWidth
             />
+            </Box>
+            </Box>
+            {/*Upload pictures of your car */}
+            <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+            <Typography variant="h5" mb={0}>Upload Pictures</Typography>
+            <Typography variant="caption" mb={2}>Here you can upload images from your car. They represent your listing and have to meet CarHammer’s quality standards.If they don’t meet our standards the listing won’t be accepted. You have to take pictures from exterior, interior and pictures of certificates.
+For each of those categories a certain amount of pictures is required. For further information see:
+CarHammer image guide</Typography>
+           
+            </Box>
+
+            <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+            <Typography variant="h5" mb={1}>Auction Details</Typography>
+            <Typography variant="h7" mb={2}>Configure your English Auction</Typography>
+           
+             <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">Describe your car in detail.</Typography>
+              </Box>
             <TextField
               name="thresholdPrice"
               label="Threshold Price"
@@ -209,6 +305,11 @@ function ListingWizard() {
               required
               fullWidth
             />
+            </Box>
+             <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption">Describe your car in detail.</Typography>
+              </Box>
             <TextField
               name="endDate"
               label="End Date"
@@ -219,17 +320,18 @@ function ListingWizard() {
               InputLabelProps={{ shrink: true }}
               fullWidth
             />
+            </Box>
+            </Box>
             <Button
-              type="submit"
-              variant="contained"
-              color="company"
-              sx={{ mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff', 
-              '&:hover': {bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),}, 
-            }}>
-              Submit Listing
-            </Button>
+                type="submit"
+                variant="contained"
+                color="company"
+                sx={{ mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff', 
+                '&:hover': {bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),}, 
+              }}>
+                Submit Listing
+              </Button>
             {message && <Alert severity={message.startsWith('Error') ? 'error' : 'success'}>{message}</Alert>}
-          </div>
         </form>
       </div>
     </>
