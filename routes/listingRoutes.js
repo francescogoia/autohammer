@@ -1,4 +1,5 @@
 import express from 'express';
+import Listing from '../models/Listing.js';
 
 const router = express.Router();
 import { 
@@ -19,6 +20,83 @@ router.get('/cards/nearby', getNearbyListingCards);
 
 // GET /api/listings/featured - Get featured listing
 router.get('/featured', getFeaturedListing);
+
+// POST /api/listings - Create a new listing
+router.post('/', async (req, res) => {
+    try {
+        const newListing = new Listing(req.body);
+        await newListing.save();
+        res.status(201).json(newListing);
+    } catch (error) {
+        console.error('Error creating listing:', error);
+        res.status(500).json({ message: 'Failed to create listing' });
+    }
+});
+
+// PUT /api/listings/:id - Update a listing by ID
+router.put('/:id', async (req, res) => {
+    try {
+        const updatedListing = await Listing.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        if (!updatedListing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+        res.status(200).json(updatedListing);
+    } catch (error) {
+        console.error('Error updating listing:', error);
+        res.status(500).json({ message: 'Failed to update listing' });
+    }
+});
+
+// DELETE /api/listings/:id - Delete a listing by ID
+router.delete('/:id', async (req, res) => {
+    try {
+        const deletedListing = await Listing.findByIdAndDelete(req.params.id);
+        if (!deletedListing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+        res.status(200).json({ message: 'Listing deleted successfully' });
+    } catch (error) {
+        console.error('Error deleting listing:', error);
+        res.status(500).json({ message: 'Failed to delete listing' });
+    }
+});
+
+// Add a Q&A entry to a listing
+router.post('/:id/qa', async (req, res) => {
+    try {
+        const listing = await Listing.findById(req.params.id);
+        if (!listing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+        listing.qa.push(req.body);
+        await listing.save();
+        res.status(201).json(listing.qa);
+    } catch (error) {
+        console.error('Error adding Q&A:', error);
+        res.status(500).json({ message: 'Failed to add Q&A' });
+    }
+});
+
+// Update a Q&A entry in a listing --> answering a question
+router.put('/:id/qa/:qaId', async (req, res) => {
+    try {
+        const listing = await Listing.findById(req.params.id);
+        if (!listing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+        const qaEntry = listing.qa.id(req.params.qaId);
+        if (!qaEntry) {
+            return res.status(404).json({ message: 'Q&A entry not found' });
+        }
+        qaEntry.answer = req.body.answer;
+        qaEntry.answered_at = new Date();
+        await listing.save();
+        res.status(200).json(qaEntry);
+    } catch (error) {
+        console.error('Error updating Q&A:', error);
+        res.status(500).json({ message: 'Failed to update Q&A' });
+    }
+});
 
 export default router;
 
