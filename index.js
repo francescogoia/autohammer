@@ -20,7 +20,7 @@ app.use('/api', loginRoutes);
 app.use('/api', registerRoutes);
 app.use('/api', userInfo);
 app.use('/api/cars', carRoutes);
-mongoose.connect(process.env.MONGO_URI)
+mongoose.connect(process.env.MONGO_URI) //TODO maybe use await instead of 
 
     .then(() => {
         app.get('/', (req, res) => {
