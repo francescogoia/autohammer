@@ -2,7 +2,7 @@
 
 export function buildPagination(page, limit, totalCount = 0) {
     const pageNum = Math.max(1, parseInt(page) || 1);
-    const limitNum = Math.min(100, Math.max(1, parseInt(limit) || 50));
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit) || 20));
     const skip = (pageNum - 1) * limitNum;
     const totalPages = Math.ceil(totalCount / limitNum);
     

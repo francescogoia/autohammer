@@ -24,7 +24,7 @@ export function buildCarFilter(query) {
 
 export function buildListingFilter(query) {
     const filter = { status: 'active' };
-    const { minPrice, maxPrice, reserveStatus } = query;
+    const { minPrice, maxPrice, reserveStatus, isFeatured } = query;
     
     if (minPrice || maxPrice) {
         filter.current_high_bid = {};
@@ -34,6 +34,8 @@ export function buildListingFilter(query) {
     
     if (reserveStatus === 'met') filter.reserve_met = true;
     if (reserveStatus === 'not_met') filter.reserve_met = false;
+
+    if (isFeatured === 'true') filter.is_featured = true;
     
     return filter;
 }

@@ -161,14 +161,31 @@ export async function getNearbyListingCards(req, res) {
 // Get featured listing with extended data
 export async function getFeaturedListing(req, res) {
     try {
-        const featured = await Listing.getFeaturedData();
+        let listingFilter = {is_featured: 'true'}
+        const [featured, totalCount] = await Promise.all([
+            Listing.find(listingFilter)
+                .populate({
+                    path: 'car',
+                    select: 'make model year kilometers images'
+                })
+                .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
+                .lean(),
+            Listing.countDocuments(listingFilter)
+        ]);
 
-        if (!featured) {
+        if (!featured || featured.length === 0) {
             return handleNotFound(res, 'No active featured listings available at this time');
         }
 
-        const transformedFeatured = transformFeaturedListing(featured);
-        res.json(transformedFeatured);
+        const transformedCards = transformFeaturedListing(featured);
+
+        res.json({
+            cards: transformedCards,
+            filters_applied: {
+                ...req.query,
+                total_results: totalCount
+            }
+        });
 
     } catch (err) {
         handleError(res, err, 'Failed to fetch featured listing');
