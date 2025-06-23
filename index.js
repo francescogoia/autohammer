@@ -7,8 +7,10 @@ import userInfo from './routes/userInfo.js';
 import express from 'express';
 import cors from 'cors';
 import carRoutes from './routes/carRoutes.js'; 
+//import dotenv from 'dotenv';
+import imageRoutes from './routes/imageRoutes.js';
 
-
+//dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5001;
 
@@ -20,6 +22,7 @@ app.use('/api', loginRoutes);
 app.use('/api', registerRoutes);
 app.use('/api', userInfo);
 app.use('/api/cars', carRoutes);
+app.use('/api/upload', imageRoutes);
 mongoose.connect(process.env.MONGO_URI)
 
     .then(() => {
