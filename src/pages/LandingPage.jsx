@@ -17,9 +17,6 @@ function LandingPage() {
 
                 {/* Featured Listings */}
                 <Box sx={{ mb: 4 }}>
-                    <Typography variant="h4" component="h2" gutterBottom>
-                        Current Auctions
-                    </Typography>
                     <ListingGrid />
                 </Box>
             </Box>
