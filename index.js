@@ -6,7 +6,8 @@ import registerRoutes from './routes/registerRoutes.js';
 import userInfo from './routes/userInfo.js';
 import express from 'express';
 import cors from 'cors';
-import carRoutes from './routes/carRoutes.js'; 
+import carRoutes from './routes/carRoutes.js';
+import Car from './models/Car.js'; // Import the Car model if needed (not sure)
 
 
 const app = express();
