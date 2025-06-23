@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {Avatar,Box,Button,Divider,List,ListItemButton,ListItemIcon,ListItemText,TextField,Typography,Link,
+import {Avatar,Box,Button,Divider,List,ListItemButton,ListItemIcon,ListItemText,TextField,Typography,Link,Dialog,DialogContent,DialogTitle,DialogActions 
 } from '@mui/material';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import HistoryIcon from '@mui/icons-material/History';
@@ -18,6 +18,7 @@ export default function UserInfo() {
   });
   const [error, setError] = useState('');
 
+  const [confirmOpen, setConfirmOpen] = useState(false); // Delete Conformation
 //get Data 
 
   useEffect(() => {
@@ -74,11 +75,37 @@ export default function UserInfo() {
   fetchUser();
 }, []);
 
-
   if (error) return <Typography color="error">{error}</Typography>;
   if (!user) return <Typography>Loading...</Typography>;
 
+const handleDeleteAccount = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      alert('No token found.');
+      return;
+    }
 
+    try {
+      const res = await fetch('http://localhost:5001/api/me', {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (res.ok) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login'; // 🆕 weiterleitung
+      } else {
+        const data = await res.json();
+        alert(data.message || 'Account deletion failed.');
+      }
+    } catch (error) {
+      console.error('Delete failed:', error);
+      alert('Server error. Please try again later.');
+    }
+  };
 
 
 //Design 
@@ -249,6 +276,7 @@ export default function UserInfo() {
           flexWrap="wrap"
         >
           <Button
+            onClick={() => setConfirmOpen(true)}
             sx={{
               textTransform: 'none',
               color: '#E51C23',
@@ -282,6 +310,20 @@ export default function UserInfo() {
             Save changes
           </Button>
         </Box>
+        <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}> {/* 🆕 */}
+          <DialogTitle>Delete Account</DialogTitle> {/* 🆕 */}
+          <DialogContent> {/* 🆕 */}
+            <Typography>Are you sure you want to delete your account? This cannot be undone.</Typography>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setConfirmOpen(false)} color="inherit">
+              Cancel
+            </Button>
+            <Button onClick={handleDeleteAccount} color="error" variant="contained">
+              Delete
+            </Button>
+          </DialogActions>
+        </Dialog>
       </Box>
     </Box>
   );
