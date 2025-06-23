@@ -367,31 +367,107 @@ function ListingWizard() {
           {/*Upload pictures of your car */}
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
             <Typography variant="h5" mb={0}>Upload Pictures</Typography>
-            <Typography variant="caption" mb={2}>
+            <Typography variant="caption" mb={8}>
               Here you can upload images from your car. They represent your listing and have to meet CarHammer’s quality standards.If they don’t meet our standards the listing won’t be accepted. You have to take pictures from exterior, interior and pictures of certificates.
               For each of those categories a certain amount of pictures is required. For further information see:
               CarHammer image guide
             </Typography>
-            <Box mb={2}>
-              <Typography variant="subtitle1" mb={1}>Exterior Images (min. 5)</Typography>
+            <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
+              <Typography variant="subtitle1" mb={1}>Exterior Images (min. 10)</Typography>
               <input
                 type="file"
                 accept="image/*"
                 multiple
                 onChange={(e) => handleImageChange(e, 'exteriorImages')}
                 />
-            <Box display="flex" flexWrap="wrap" mt={1}>
-              {imageFiles.exteriorImages.map((file, idx) => (
-                <img
-                  key={idx}
-                  src={URL.createObjectURL(file)}
-                  alt="preview"
-                  style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                />
-              ))}
+              <Box display="flex" flexWrap="wrap" mt={1}>
+                {imageFiles.exteriorImages.map((file, idx) => (
+                  <img
+                    key={idx}
+                    src={URL.createObjectURL(file)}
+                    alt="preview"
+                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
+                  />
+                ))}
               </Box>
-      </Box>
             </Box>
+            <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
+              <Typography variant="subtitle1" mb={1}>Interior Images (min. 10)</Typography>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => handleImageChange(e, 'interiorImages')}
+                />
+              <Box display="flex" flexWrap="wrap" mt={1}>
+                {imageFiles.exteriorImages.map((file, idx) => (
+                  <img
+                    key={idx}
+                    src={URL.createObjectURL(file)}
+                    alt="preview"
+                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
+                  />
+                ))}
+              </Box>
+            </Box>
+            <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
+              <Typography variant="subtitle1" mb={1}>Service Documents (min. 1)</Typography>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => handleImageChange(e, 'serviceDocuments')}
+                />
+              <Box display="flex" flexWrap="wrap" mt={1}>
+                {imageFiles.exteriorImages.map((file, idx) => (
+                  <img
+                    key={idx}
+                    src={URL.createObjectURL(file)}
+                    alt="preview"
+                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
+                  />
+                ))}
+              </Box>
+            </Box>
+            <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
+              <Typography variant="subtitle1" mb={1}>Mechanical Images (optional)</Typography>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => handleImageChange(e, 'mechanicalImages')}
+                />
+              <Box display="flex" flexWrap="wrap" mt={1}>
+                {imageFiles.exteriorImages.map((file, idx) => (
+                  <img
+                    key={idx}
+                    src={URL.createObjectURL(file)}
+                    alt="preview"
+                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
+                  />
+                ))}
+              </Box>
+            </Box>
+            <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
+              <Typography variant="subtitle1" mb={1}>other Images (optional)</Typography>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => handleImageChange(e, 'otherImages')}
+                />
+              <Box display="flex" flexWrap="wrap" mt={1}>
+                {imageFiles.exteriorImages.map((file, idx) => (
+                  <img
+                    key={idx}
+                    src={URL.createObjectURL(file)}
+                    alt="preview"
+                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
+                  />
+                ))}
+              </Box>
+            </Box>
+          </Box>
             <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
               <Typography variant="h5" mb={1}>Auction Details</Typography>
               <Typography variant="h7" mb={2}>Configure your English Auction</Typography>
