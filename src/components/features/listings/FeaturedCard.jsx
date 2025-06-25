@@ -15,7 +15,7 @@ import {
 } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
 
-function HighlightCard({ listing }) {
+function FeaturedCard({ listing }) {
     const [timeRemaining, setTimeRemaining] = useState('');
 
     // Format price to EUR
@@ -218,4 +218,4 @@ function HighlightCard({ listing }) {
     );
 }
 
-export default HighlightCard;
+export default FeaturedCard;
