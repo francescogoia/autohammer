@@ -175,30 +175,6 @@ function FeaturedCard({ listing }) {
                                     borderRadius: index === 0 ? '0 4px 0 0' : index === 2 ? '0 0 4px 0' : '0'
                                 }}
                             />
-                            {/* Time Remaining Badge on last image */}
-                            {index === 2 && (
-                                <Box
-                                    sx={{
-                                        position: 'absolute',
-                                        top: 8,
-                                        right: 8,
-                                        bgcolor: timeRemaining === 'Ended' ? 'grey.500' : 'error.main',
-                                        color: 'white',
-                                        px: 1,
-                                        py: 0.25,
-                                        borderRadius: 1,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: 0.25,
-                                        fontSize: '0.75rem'
-                                    }}
-                                >
-                                    <Timer sx={{ fontSize: 12 }} />
-                                    <Typography variant="caption" sx={{ fontWeight: 'bold', fontSize: '0.7rem' }}>
-                                        {timeRemaining}
-                                    </Typography>
-                                </Box>
-                            )}
                         </Box>
                     ))}
                 </Box>
@@ -274,6 +250,28 @@ function FeaturedCard({ listing }) {
                     {/* Right Side - Bidding Info */}
                     <Grid item xs={12} md={4}>
                         <Box sx={{ textAlign: { xs: 'left', md: 'right' } }}>
+                            {/* Time Remaining */}
+                            <Box sx={{ mb: 2 }}>
+                                <Box
+                                    sx={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 0.5,
+                                        bgcolor: timeRemaining === 'Ended' ? 'grey.500' : 'error.main',
+                                        color: 'white',
+                                        px: 1.5,
+                                        py: 0.5,
+                                        borderRadius: 1,
+                                        fontSize: '0.875rem'
+                                    }}
+                                >
+                                    <Timer sx={{ fontSize: 16 }} />
+                                    <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
+                                        {timeRemaining}
+                                    </Typography>
+                                </Box>
+                            </Box>
+
                             {/* Current Bid */}
                             <Box sx={{ mb: 1 }}>
                                 <Typography 

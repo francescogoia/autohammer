@@ -9,6 +9,10 @@ function LandingPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
+    /**
+     * Fetches both regular listings and featured from backend API
+     * @returns {Promise<void>}
+     */
     const fetchListingCards = async () => {
         try {
             setLoading(true);
