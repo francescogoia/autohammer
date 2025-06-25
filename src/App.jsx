@@ -10,7 +10,8 @@ import LandingPage from './pages/LandingPage.jsx';
 import LoginForm from './pages/LoginForm.jsx';
 import RegisterForm from './pages/RegisterForm.jsx';
 import ListingWizard from './components/features/listings/ListingWizard.jsx';
-import Userinfo from './pages/UserInfo.jsx';
+import Userinfo from './components/features/user/userInfo.jsx';
+import AuctionHistory from './pages/AuctionHistory.jsx';
 
 function App() {
     return (
@@ -26,12 +27,14 @@ function App() {
                         <Route path="/register" element={<RegisterForm />} />
                         <Route path="/sell" element={<ListingWizard />} />
                         <Route path="/faq" element={<div>FAQ Page - Coming Soon</div>} />
+                        <Route path="/auction-history" element={<AuctionHistory />} />
                         
                         {/* Legacy routes for backward compatibility */}
                         <Route path="/LoginForm" element={<LoginForm />} />
                         <Route path="/RegisterForm" element={<RegisterForm />} />
                         <Route path="/ListingWizard" element={<ListingWizard />} />
                         <Route path="/user-info" element={<Userinfo />} />
+
                         
                         {/* 404 Not Found */}
                         <Route path="*" element={<div>404 - Page Not Found</div>} />
