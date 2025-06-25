@@ -12,7 +12,8 @@ import ListAltIcon from '@mui/icons-material/ListAlt';
 import PaymentIcon from '@mui/icons-material/Payment';
 
 const sidebarWidth = 240;
-
+import UserNavigation from './userNavigation'; //react components need to be uppercase 
+//import UserLayout from '../components/features/user/userNavigation';
 export default function UserInfo() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pwDialogOpen, setPwDialogOpen] = useState(false);
@@ -47,29 +48,7 @@ export default function UserInfo() {
 
   
   return (
-    <Box sx={{ display: 'flex', width: '100%', backgroundColor: '#F7F7F7' }}>
-      <Box
-        sx={{
-          width: sidebarWidth,
-          backgroundColor: '#F7F7F7',
-          p: 2,
-          borderRight: '1px solid #e0e0e0',
-        }}
-      >
-        <List disablePadding>
-          {menuItems.map(([text, icon, path], i) => (
-        <ListItemButton
-          key={text}
-          selected={i === 0} // Optional: Auswahlzustand
-          onClick={() => navigate(path)} // 👈 Navigation einbauen
-        >
-          <ListItemIcon>{icon}</ListItemIcon>
-          <ListItemText primary={text} />
-        </ListItemButton>
-      ))}
-    </List>
-      </Box>
-
+    <UserNavigation>
       <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff' }}>
         <Typography fontWeight={600} fontSize="16px">Profile Photo</Typography>
         <Box mt={3} display="flex" flexWrap="wrap" alignItems="flex-start">
@@ -158,32 +137,32 @@ export default function UserInfo() {
           </Button>
           {saveMessage && <Typography color="success.main" mt={2}>{saveMessage}</Typography>}
         </Box>
-
-        <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-          <DialogTitle>Delete Account</DialogTitle>
-          <DialogContent>
-            <Typography>Are you sure you want to delete your account? This cannot be undone.</Typography>
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setConfirmOpen(false)} color="inherit">Cancel</Button>
-            <Button onClick={handleDeleteAccount} color="error" variant="contained">Delete</Button>
-          </DialogActions>
-        </Dialog>
-
-        <Dialog open={pwDialogOpen} onClose={() => setPwDialogOpen(false)}>
-          <DialogTitle>Change Password</DialogTitle>
-          <DialogContent>
-            <TextField margin="dense" label="Old Password" type="password" fullWidth value={pwForm.oldPassword} onChange={e => setPwForm({ ...pwForm, oldPassword: e.target.value })} />
-            <TextField margin="dense" label="New Password" type="password" fullWidth value={pwForm.newPassword} onChange={e => setPwForm({ ...pwForm, newPassword: e.target.value })} />
-            {pwError && <Typography color="error">{pwError}</Typography>}
-            {pwSuccess && <Typography color="success.main">{pwSuccess}</Typography>}
-          </DialogContent>
-          <DialogActions>
-            <Button onClick={() => setPwDialogOpen(false)} color="inherit">Cancel</Button>
-            <Button onClick={handleChangePassword} color="primary" variant="contained">Change</Button>
-          </DialogActions>
-        </Dialog>
       </Box>
-    </Box>
+
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <DialogTitle>Delete Account</DialogTitle>
+        <DialogContent>
+          <Typography>Are you sure you want to delete your account? This cannot be undone.</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)} color="inherit">Cancel</Button>
+          <Button onClick={handleDeleteAccount} color="error" variant="contained">Delete</Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={pwDialogOpen} onClose={() => setPwDialogOpen(false)}>
+        <DialogTitle>Change Password</DialogTitle>
+        <DialogContent>
+          <TextField margin="dense" label="Old Password" type="password" fullWidth value={pwForm.oldPassword} onChange={e => setPwForm({ ...pwForm, oldPassword: e.target.value })} />
+          <TextField margin="dense" label="New Password" type="password" fullWidth value={pwForm.newPassword} onChange={e => setPwForm({ ...pwForm, newPassword: e.target.value })} />
+          {pwError && <Typography color="error">{pwError}</Typography>}
+          {pwSuccess && <Typography color="success.main">{pwSuccess}</Typography>}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPwDialogOpen(false)} color="inherit">Cancel</Button>
+          <Button onClick={handleChangePassword} color="primary" variant="contained">Change</Button>
+        </DialogActions>
+      </Dialog>
+    </UserNavigation>
   );
 }

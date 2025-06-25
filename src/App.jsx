@@ -11,7 +11,11 @@ import LoginForm from './pages/LoginForm.jsx';
 import RegisterForm from './pages/RegisterForm.jsx';
 import ListingWizard from './components/features/listings/ListingWizard.jsx';
 import Userinfo from './components/features/user/userInfo.jsx';
+
 import AuctionHistory from './pages/AuctionHistory.jsx';
+import ListingHistory from './pages/ListingHistory.jsx';
+import PaymentData from './pages/PaymentData.jsx';
+
 
 function App() {
     return (
@@ -29,6 +33,8 @@ function App() {
                         <Route path="/faq" element={<div>FAQ Page - Coming Soon</div>} />
                         <Route path="/auction-history" element={<AuctionHistory />} />
                         
+                        <Route path="/listing-history" element={<ListingHistory />} />
+                        <Route path="/payment-data" element={<PaymentData />} />
                         {/* Legacy routes for backward compatibility */}
                         <Route path="/LoginForm" element={<LoginForm />} />
                         <Route path="/RegisterForm" element={<RegisterForm />} />
