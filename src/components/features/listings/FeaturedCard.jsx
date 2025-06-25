@@ -3,13 +3,11 @@ import {
     CardContent,
     Typography,
     Box,
-    Grid,
-    Chip
+    Grid
 } from '@mui/material';
 import {
     LocationOn,
     Timer,
-    LocalOffer,
     ThumbUp,
     Speed
 } from '@mui/icons-material';
@@ -81,135 +79,229 @@ function FeaturedCard({ listing }) {
         <Card
             sx={{
                 maxWidth: '100%',
+                height: 'auto',
                 cursor: 'pointer',
                 transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
+                borderRadius: 2,
+                overflow: 'hidden',
+                boxShadow: 3,
+                border: '1px solid',
+                borderColor: 'divider',
+                p: 2,
                 '&:hover': {
-                    transform: 'translateY(-2px)',
-                    boxShadow: 8,
+                    transform: 'translateY(-4px)',
+                    boxShadow: 12,
                 },
                 mb: 4
             }}
             onClick={handleCardClick}
         >
-            {/* Image Section */}
-            <Grid container spacing={1} sx={{ height: 300 }}>
-                {/* Large Image */}
-                <Grid item xs={12} md={8}>
+            {/* Image Gallery Section */}
+            <Box sx={{ display: 'flex', height: 200, gap: 1 }}>
+                {/* Main Hero Image */}
+                <Box sx={{ position: 'relative', flex: '2', minWidth: 0 }}>
                     <Box
                         component="img"
                         src={mainImage}
-                        alt={`${listing.make} ${listing.model}`}
+                        alt={`${listing.year} ${listing.make} ${listing.model}`}
                         sx={{
                             width: '100%',
                             height: '100%',
                             objectFit: 'cover',
-                            borderRadius: '4px 0 0 0'
+                            borderRadius: '4px 0 0 4px'
                         }}
                     />
-                </Grid>
-                
-                {/* Three Small Images */}
-                <Grid item xs={12} md={4}>
-                    <Grid container direction="column" spacing={1} sx={{ height: '100%' }}>
-                        {smallImages.map((image, index) => (
-                            <Grid item key={index} xs={4}>
+                    
+                    {/* Featured Badge */}
+                    <Box
+                        sx={{
+                            position: 'absolute',
+                            top: 12,
+                            left: 12,
+                            bgcolor: 'primary.main',
+                            color: 'white',
+                            px: 1.5,
+                            py: 0.5,
+                            borderRadius: 1,
+                            fontSize: '0.75rem',
+                            fontWeight: 'bold',
+                            textTransform: 'uppercase',
+                            letterSpacing: 0.5
+                        }}
+                    >
+                        Featured
+                    </Box>
+
+                    {/* Reserve Status */}
+                    {listing.reserve_met && (
+                        <Box
+                            sx={{
+                                position: 'absolute',
+                                bottom: 12,
+                                left: 12,
+                                bgcolor: 'success.main',
+                                color: 'white',
+                                px: 1.5,
+                                py: 0.5,
+                                borderRadius: 1,
+                                fontSize: '0.75rem',
+                                fontWeight: 'bold'
+                            }}
+                        >
+                            Reserve Met
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Side Images */}
+                <Box sx={{ flex: '1', display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
+                    {smallImages.map((image, index) => (
+                        <Box 
+                            key={index}
+                            sx={{ 
+                                flex: 1, 
+                                position: 'relative',
+                                minHeight: 0
+                            }}
+                        >
+                            <Box
+                                component="img"
+                                src={image}
+                                alt={`${listing.make} ${listing.model} detail ${index + 1}`}
+                                sx={{
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'cover',
+                                    borderRadius: index === 0 ? '0 4px 0 0' : index === 2 ? '0 0 4px 0' : '0'
+                                }}
+                            />
+                            {/* Time Remaining Badge on last image */}
+                            {index === 2 && (
                                 <Box
-                                    component="img"
-                                    src={image}
-                                    alt={`${listing.make} ${listing.model} detail ${index + 1}`}
                                     sx={{
-                                        width: '100%',
-                                        height: '98px',
-                                        objectFit: 'cover',
-                                        borderRadius: index === 0 ? '0 4px 0 0' : '0'
+                                        position: 'absolute',
+                                        top: 8,
+                                        right: 8,
+                                        bgcolor: timeRemaining === 'Ended' ? 'grey.500' : 'error.main',
+                                        color: 'white',
+                                        px: 1,
+                                        py: 0.25,
+                                        borderRadius: 1,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 0.25,
+                                        fontSize: '0.75rem'
                                     }}
-                                />
-                            </Grid>
-                        ))}
-                    </Grid>
-                </Grid>
-            </Grid>
+                                >
+                                    <Timer sx={{ fontSize: 12 }} />
+                                    <Typography variant="caption" sx={{ fontWeight: 'bold', fontSize: '0.7rem' }}>
+                                        {timeRemaining}
+                                    </Typography>
+                                </Box>
+                            )}
+                        </Box>
+                    ))}
+                </Box>
+            </Box>
 
             {/* Content Section */}
-            <CardContent sx={{ p: 3 }}>
-                <Grid container spacing={3}>
-                    {/* Left Side - Car Info */}
-                    <Grid item xs={12} md={6}>
-                        {/* Car Title */}
-                        <Typography variant="h4" component="h2" sx={{ fontWeight: 'bold', mb: 1 }}>
-                            {listing.year} {listing.make} {listing.model}
-                        </Typography>
+            <CardContent sx={{ p: 2, minHeight: 200, maxHeight: 200 }}>
+                {/* Car Title */}
+                <Typography 
+                    variant="h4" 
+                    component="h2" 
+                    sx={{ 
+                        fontWeight: 'bold', 
+                        mb: 2, 
+                        lineHeight: 1.2,
+                        fontSize: { xs: '1.75rem', md: '2rem' }
+                    }}
+                >
+                    {listing.year} {listing.make} {listing.model}
+                </Typography>
 
-                        {/* Basic Info */}
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 2 }}>
+                {/* Three Column Layout */}
+                <Grid container spacing={3}>
+                    {/* Left Side - Basic Car Details */}
+                    <Grid item xs={12} md={4}>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                <Speed sx={{ fontSize: 18, color: 'text.secondary', mr: 0.5 }} />
-                                <Typography variant="body1" color="text.secondary">
+                                <Speed sx={{ fontSize: 20, color: 'text.secondary', mr: 1 }} />
+                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
                                     {formatKilometers(listing.kilometers)}
                                 </Typography>
                             </Box>
                             
                             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                <LocationOn sx={{ fontSize: 18, color: 'text.secondary', mr: 0.5 }} />
-                                <Typography variant="body1" color="text.secondary">
+                                <LocationOn sx={{ fontSize: 20, color: 'text.secondary', mr: 1 }} />
+                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
                                     {listing.location}
                                 </Typography>
                             </Box>
 
                             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                <ThumbUp sx={{ fontSize: 18, color: 'text.secondary', mr: 0.5 }} />
-                                <Typography variant="body1" color="text.secondary">
+                                <ThumbUp sx={{ fontSize: 20, color: 'text.secondary', mr: 1 }} />
+                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
                                     {listing.vote_count} votes
                                 </Typography>
                             </Box>
                         </Box>
+                    </Grid>
 
-                        {/* Reserve Status */}
-                        {listing.reserve_met && (
-                            <Chip
-                                label="Reserve Met"
-                                color="success"
-                                sx={{ mb: 2 }}
-                            />
-                        )}
+                    {/* Middle - Additional Details */}
+                    <Grid item xs={12} md={4}>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                            <Box>
+                                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                                    Engine
+                                </Typography>
+                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                                    {listing.engine || 'N/A'}
+                                </Typography>
+                            </Box>
+                            
+                            <Box>
+                                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                                    Transmission
+                                </Typography>
+                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                                    {listing.transmission || 'N/A'}
+                                </Typography>
+                            </Box>
+                        </Box>
                     </Grid>
 
                     {/* Right Side - Bidding Info */}
-                    <Grid item xs={12} md={6}>
+                    <Grid item xs={12} md={4}>
                         <Box sx={{ textAlign: { xs: 'left', md: 'right' } }}>
-                            {/* Time Remaining */}
-                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'flex-start', md: 'flex-end' }, mb: 2 }}>
-                                <Timer sx={{ fontSize: 20, color: 'error.main', mr: 0.5 }} />
-                                <Typography variant="h6" color="error.main" sx={{ fontWeight: 'bold' }}>
-                                    {timeRemaining}
-                                </Typography>
-                            </Box>
-
                             {/* Current Bid */}
                             <Box sx={{ mb: 1 }}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'flex-start', md: 'flex-end' }, mb: 0.5 }}>
-                                    <LocalOffer sx={{ fontSize: 18, color: 'text.secondary', mr: 0.5 }} />
-                                    <Typography variant="body1" color="text.secondary">
-                                        Current High Bid
-                                    </Typography>
-                                </Box>
+                                <Typography 
+                                    variant="body2" 
+                                    color="text.secondary" 
+                                    sx={{ 
+                                        textAlign: { xs: 'left', md: 'right' },
+                                        fontWeight: 500,
+                                        mb: 0.5
+                                    }}
+                                >
+                                    Current High Bid
+                                </Typography>
                                 <Typography
                                     variant="h3"
                                     component="p"
                                     sx={{
                                         fontWeight: 'bold',
                                         color: 'primary.main',
-                                        textAlign: { xs: 'left', md: 'right' }
+                                        textAlign: { xs: 'left', md: 'right' },
+                                        fontSize: { xs: '1.875rem', md: '2.25rem' },
+                                        lineHeight: 1.2
                                     }}
                                 >
                                     {formatPrice(listing.current_high_bid)}
                                 </Typography>
                             </Box>
 
-                            {/* Starting Bid */}
-                            <Typography variant="body2" color="text.secondary" sx={{ textAlign: { xs: 'left', md: 'right' } }}>
-                                Started at {formatPrice(listing.starting_bid)}
-                            </Typography>
                         </Box>
                     </Grid>
                 </Grid>

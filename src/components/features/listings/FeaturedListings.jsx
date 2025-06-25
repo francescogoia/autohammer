@@ -8,13 +8,15 @@ function FeaturedListings({ featuredCards = [] }) {
 
     const scrollLeft = () => {
         if (scrollRef.current) {
-            scrollRef.current.scrollBy({ left: -400, behavior: 'smooth' });
+            const cardWidth = window.innerWidth * 0.6667 + 24; // 66.67vw + gap
+            scrollRef.current.scrollBy({ left: -cardWidth, behavior: 'smooth' });
         }
     };
 
     const scrollRight = () => {
         if (scrollRef.current) {
-            scrollRef.current.scrollBy({ left: 400, behavior: 'smooth' });
+            const cardWidth = window.innerWidth * 0.6667 + 24; // 66.67vw + gap
+            scrollRef.current.scrollBy({ left: cardWidth, behavior: 'smooth' });
         }
     };
 
@@ -49,6 +51,7 @@ function FeaturedListings({ featuredCards = [] }) {
                     scrollBehavior: 'smooth',
                     pb: 2,
                     px: 3,
+                    width: '100%',
                     '&::-webkit-scrollbar': {
                         height: 8,
                     },
@@ -66,7 +69,7 @@ function FeaturedListings({ featuredCards = [] }) {
                 }}
             >
                 {featuredCards.map((listing) => (
-                    <Box key={`featured-${listing._id}`} sx={{ minWidth: '90vw', maxWidth: '90vw' }}>
+                    <Box key={`featured-${listing._id}`} sx={{ minWidth: '33.33vw', maxWidth: '33.33vw', flexShrink: 0 }}>
                         <FeaturedCard listing={listing} />
                     </Box>
                 ))}
