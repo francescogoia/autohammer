@@ -1,31 +1,15 @@
-import React, { useState } from 'react';
+import { useState } from 'react'; //since react 18, you can use the new JSX transform without importing React
 import useUserInfo from './useUserInfo';
-import { useNavigate } from 'react-router-dom';
+import UserNavigation from './userNavigation';
 import {
-  Avatar, Box, Button, Divider, List, ListItemButton,
-  ListItemIcon, ListItemText, TextField, Typography, Link,
+  Avatar, Box, Button, Divider, TextField, Typography, Link,
   Dialog, DialogContent, DialogTitle, DialogActions
 } from '@mui/material';
-import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
-import HistoryIcon from '@mui/icons-material/History';
-import ListAltIcon from '@mui/icons-material/ListAlt';
-import PaymentIcon from '@mui/icons-material/Payment';
 
-const sidebarWidth = 240;
-import UserNavigation from './userNavigation'; //react components need to be uppercase 
-//import UserLayout from '../components/features/user/userNavigation';
+
 export default function UserInfo() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pwDialogOpen, setPwDialogOpen] = useState(false);
-  const navigate = useNavigate();
-  //Navigation List
-  const menuItems = [
-    ['User profile', <PersonOutlineIcon />, '/user-profile'],
-    ['Auction history', <HistoryIcon />, '/auction-history'],
-    ['Listing History', <ListAltIcon />, '/listing-history'],
-    ['Payment data', <PaymentIcon />, '/payment-data'],
-  ];
-
   const {
     user,
     form,
@@ -46,7 +30,6 @@ export default function UserInfo() {
   if (error) return <Typography color="error">{error}</Typography>;
   if (!user) return <Typography>Loading...</Typography>;
 
-  
   return (
     <UserNavigation>
       <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff' }}>
@@ -66,7 +49,7 @@ export default function UserInfo() {
                   Upload Photo
                 </Button>
               </label>
-              <Button sx={{ ml: 1, color: '#757575', textTransform: 'none', fontSize: '13px' }}>remove</Button>
+              <Button sx={{ ml: 1, color: '#757575', textTransform: 'none', fontSize: '15px' }}>remove</Button>
             </Box>
           </Box>
           <Box sx={{ flexBasis: { xs: '100%', sm: '350px' }, flexGrow: 2, mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
@@ -76,7 +59,7 @@ export default function UserInfo() {
             <Typography fontSize="14px" mt={0.5}>3. Your face or company logo</Typography>
           </Box>
           <Box sx={{ flexBasis: { xs: '100%', sm: '120px' }, flexGrow: 1, textAlign: { xs: 'left', sm: 'right' }, mt: { xs: 2, sm: 0 }, minWidth: 0 }}>
-            <Link href="#" underline="hover" fontSize="16px" sx={{ color: '#000000' }}>
+            <Link href="#" underline="hover" fontSize="16px" sx={{ color: '#000000' }}> 
               Verify
             </Link>
           </Box>
@@ -114,7 +97,7 @@ export default function UserInfo() {
             <TextField
               fullWidth
               size="small"
-              placeholder={form.username}
+              value={form.username}
               InputProps={{ readOnly: true, sx: { backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }}
             />
           </Box>
@@ -123,7 +106,7 @@ export default function UserInfo() {
             <TextField
               fullWidth
               size="small"
-              placeholder={form.email}
+              value={form.email}
               InputProps={{ readOnly: true, sx: { backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }}
             />
           </Box>

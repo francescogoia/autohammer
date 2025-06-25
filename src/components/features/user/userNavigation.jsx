@@ -8,10 +8,10 @@ import PaymentIcon from '@mui/icons-material/Payment';
 const sidebarWidth = 240;
 
 const menuItems = [
-  ['User profile', <PersonOutlineIcon />, '/user-info'],
-  ['Auction history', <HistoryIcon />, '/auction-history'],
-  ['Listing History', <ListAltIcon />, '/listing-history'],
-  ['Payment data', <PaymentIcon />, '/payment-data'],
+  ['User profile', PersonOutlineIcon, '/user-info'],
+  ['Auction history', HistoryIcon, '/auction-history'],
+  ['Listing History', ListAltIcon, '/listing-history'],
+  ['Payment data', PaymentIcon, '/payment-data'],
 ];
 
 export default function UserNavigation({ children }) {
@@ -30,20 +30,20 @@ export default function UserNavigation({ children }) {
         }}
       >
         <List disablePadding>
-          {menuItems.map(([text, icon, path]) => (
+          {menuItems.map(([text, Icon, path]) => (
             <ListItemButton
               key={text}
               onClick={() => navigate(path)}
               selected={location.pathname === path}
             >
-              <ListItemIcon>{icon}</ListItemIcon>
+              <ListItemIcon><Icon /></ListItemIcon>
               <ListItemText primary={text} />
             </ListItemButton>
           ))}
         </List>
       </Box>
 
-      {/* Inhaltsbereich */}
+      {/* Responsible to show the actual page */}
       <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff' }}>
         {children}
       </Box>
