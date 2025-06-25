@@ -33,6 +33,20 @@ router.post('/', async (req, res) => {
     }
 });
 
+// GET /api/listings/:id - Get a listing by ID
+router.get('/:id', async (req, res) => {
+    try {
+        const listing = await Listing.findById(req.params.id).populate('car');
+        if (!listing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+        res.status(200).json(listing);
+    } catch (error) {
+        console.error('Error fetching listing:', error);
+        res.status(500).json({ message: 'Failed to fetch listing' });
+    }
+});
+
 // PUT /api/listings/:id - Update a listing by ID
 router.put('/:id', async (req, res) => {
     try {
