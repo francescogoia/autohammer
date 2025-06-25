@@ -11,6 +11,7 @@ import LoginForm from './pages/LoginForm.jsx';
 import RegisterForm from './pages/RegisterForm.jsx';
 import ListingWizard from './components/features/listings/ListingWizard.jsx';
 import Userinfo from './pages/Userinfo.jsx';
+import Listing from './pages/Listing.jsx';
 
 function App() {
     return (
@@ -26,6 +27,7 @@ function App() {
                         <Route path="/register" element={<RegisterForm />} />
                         <Route path="/sell" element={<ListingWizard />} />
                         <Route path="/faq" element={<div>FAQ Page - Coming Soon</div>} />
+                        <Route path="/listing/:id" element={<Listing />} />
                         
                         {/* Legacy routes for backward compatibility */}
                         <Route path="/LoginForm" element={<LoginForm />} />

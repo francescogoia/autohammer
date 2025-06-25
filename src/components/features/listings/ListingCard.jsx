@@ -11,6 +11,7 @@ import {
     LocalOffer
 } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function ListingCard({listing}) {
     const [timeRemaining, setTimeRemaining] = useState('');
@@ -100,10 +101,13 @@ function ListingCard({listing}) {
         };
     }, [listing.end_time]);
 
+    const navigate = useNavigate();
+    // Handle card click to navigate to listing details
     const handleCardClick = () => {
-        // Navigate to listing detail page
-        console.log('Navigate to listing:', listing.id);
+        navigate(`/listing/${listing._id}`);
     };
+
+
 
     return (
         <Card
@@ -128,24 +132,32 @@ function ListingCard({listing}) {
                 alt={`${listing.make} ${listing.model}`}
                 sx={{objectFit: 'cover'}}
             />
-
             {/* Content */}
-            <CardContent sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}>
+            <CardContent sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}
+                >
                 {/* Car title */}
+                <Typography variant="h5" color="text.secondary" sx={{mb: 1}}>
+                    {listing.car?.title}
+                </Typography>
+
+
+                
                 <Typography variant="h6" component="h3" sx={{fontWeight: 'bold', mb: 1}}>
-                    {listing.year} {listing.make} {listing.model}
+                    {listing.car?.modelyear} {listing.car?.make} {listing.car?.model}
                 </Typography>
 
                 {/* Kilometers */}
                 <Typography variant="body2" color="text.secondary" sx={{mb: 1}}>
-                    {formatKilometers(listing.kilometers)}
+                    {listing.car?.kilometers !== undefined ? formatKilometers(listing.car.kilometers) : ''}
                 </Typography>
 
                 {/* Location */}
                 <Box sx={{display: 'flex', alignItems: 'center', mb: 1}}>
                     <LocationOn sx={{fontSize: 16, color: 'text.secondary', mr: 0.5}}/>
                     <Typography variant="body2" color="text.secondary">
-                        {listing.location}
+                        {typeof listing.location === 'object'
+                            ? `${listing.location.city}, ${listing.location.state}`
+                            : listing.location}
                     </Typography>
                 </Box>
 

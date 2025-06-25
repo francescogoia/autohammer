@@ -12,7 +12,6 @@ const Footer = () => {
                 color: 'text.secondary',
                 px: 4,
                 py: 3,
-                mt: 'auto',
                 mt: 4,
             }}
         >
