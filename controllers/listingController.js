@@ -8,7 +8,7 @@ import { getMatchingCarIds } from '../utils/carHelpers.js';
 // TODO - delete this function once frontend is updated to use new endpoints
 export async function getAllListings(req, res) {
     try {
-        const listings = await Listing.find();
+        const listings = await Listing.find().populate('car');
         res.json(listings);
     } catch (err) {
         handleError(res, err, 'Failed to fetch listings');
