@@ -13,7 +13,6 @@ const Footer = () => {
                 px: 4,
                 py: 3,
                 mt: 'auto',
-                mt: 4,
             }}
         >
             <Box
