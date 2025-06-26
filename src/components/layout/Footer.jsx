@@ -12,7 +12,7 @@ const Footer = () => {
                 color: 'text.secondary',
                 px: 4,
                 py: 3,
-                mt: 4,
+                mt: 'auto',
             }}
         >
             <Box

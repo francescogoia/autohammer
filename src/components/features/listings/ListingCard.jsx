@@ -113,6 +113,7 @@ function ListingCard({listing}) {
         <Card
             sx={{
                 height: '100%',
+                minWidth: 300,
                 display: 'flex',
                 flexDirection: 'column',
                 cursor: 'pointer',
