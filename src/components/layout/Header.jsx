@@ -14,6 +14,7 @@ const Header = () => {
                 zIndex: 1100,
                 bgcolor: 'background.main',
                 color: 'text.secondary',
+                mb: 2,
             }}
         >
             <Toolbar sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
