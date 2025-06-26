@@ -37,8 +37,8 @@ export async function getListingCards(req, res) {
         const [cards, totalCount] = await Promise.all([
             Listing.find(listingFilter)
                 .populate({
-                    path: 'car',
-                    select: 'make model year kilometers images'
+                    path: 'car', // populate prev only referenced car field with
+                    select: 'make model year kilometers images' // the actual car data we select here
                 })
                 .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
                 .skip(skip)
@@ -161,24 +161,29 @@ export async function getNearbyListingCards(req, res) {
 // Get featured listing with extended data
 export async function getFeaturedListing(req, res) {
     try {
+        // filter listings for only featured
         let listingFilter = {is_featured: 'true'}
-        const [featured, totalCount] = await Promise.all([
+
+        const [cards, totalCount] = await Promise.all([
             Listing.find(listingFilter)
                 .populate({
-                    path: 'car',
-                    select: 'make model year kilometers images'
+                    path: 'car', // popule the prev referenced car field with
+                    select: 'make model year kilometers images' // the actual car data we select here
                 })
                 .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
-                .lean(),
+                .lean(), // instead of mongoose document objects we only plain js object
             Listing.countDocuments(listingFilter)
         ]);
 
-        if (!featured || featured.length === 0) {
+        // handle no entries available
+        if (!cards || cards.length === 0) {
             return handleNotFound(res, 'No active featured listings available at this time');
         }
 
-        const transformedCards = transformFeaturedListing(featured);
+        // transform featured card data for each Arr entry
+        const transformedCards = cards.map(transformListingCard)
 
+        // send response
         res.json({
             cards: transformedCards,
             filters_applied: {
@@ -186,6 +191,8 @@ export async function getFeaturedListing(req, res) {
                 total_results: totalCount
             }
         });
+
+        console.log("Featured listing response sent successfully:", transformedCards);
 
     } catch (err) {
         handleError(res, err, 'Failed to fetch featured listing');

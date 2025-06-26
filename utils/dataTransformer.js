@@ -1,4 +1,16 @@
-// Utility functions for transforming data for frontend
+/**
+ * Data Transformation Utilities
+ * 
+ * These functions convert raw database objects into the format the frontend expects.
+ * 
+ * Why we need transforms:
+ * - Database stores data in nested objects (listing.car.make, listing.location.city)
+ * - Frontend needs flattened, simple objects (make, location as string)
+ * - We rename fields (endDate → end_time) and format data (location object → "City, State")
+ * - We extract only what's needed (first image from array, specific car fields)
+ * 
+ * This keeps the database structure clean while giving the frontend exactly what it needs.
+ */
 
 export function transformListingCard(listing) {
     return {
