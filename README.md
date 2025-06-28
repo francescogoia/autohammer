@@ -22,13 +22,14 @@ Follow these instructions to set up and run the backend locally.
 
 - Node.js (v18 or later)
 - npm (v8 or later)
-- Docker (optional, for containerized development)
+- Docker
 
 ## Installation
 
-1. Clone the repository:
+1. Clone both frontend and backend repository:
    ```bash
-   git clone https://<repository-url>
+   git clone https://<repository-url-frontend>
+   git clone https://<repository-url-backend>
    cd Backend
 
 2. Install dependencies:
@@ -38,7 +39,7 @@ Follow these instructions to set up and run the backend locally.
 
 ## Usage
 
-To start both backend and frontend servers, go to [Docker](#docker) section.
+#### To start both backend and frontend servers, go to [Docker](#docker) section.
 
 To only start the backend server, run:
 
@@ -79,8 +80,9 @@ and Docker Compose installed.
    ```bash
     docker-compose up --build -d
     ```
-3. The backend will be accessible at `http://localhost:5001`.
-4. To stop the container, run:
+3. The backend will be accessible at [http://localhost:5001](http://localhost:5001)
+4. The frontend will be accessible at [http://localhost:5173](http://localhost:5173/)
+5. To stop the container, run:
    ```bash
    docker-compose down
    ```
