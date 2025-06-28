@@ -51,7 +51,7 @@ function LoginForm() {
   return (
     <Box
       component={Paper}
-      elevation={3}
+      elevation={3} //3D
       sx={{
         maxWidth: 400,
         mx: 'auto',
@@ -68,7 +68,7 @@ function LoginForm() {
         Please log in to continue
       </Typography>
 
-      <Box component="form" onSubmit={handleLogin} noValidate>
+      <Box component="form" onSubmit={handleLogin} noValidate> 
         <TextField
           label="Email"
           type="email"
