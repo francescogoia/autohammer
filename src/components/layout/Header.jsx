@@ -3,7 +3,7 @@ import {alpha} from '@mui/material/styles';
 import SearchIcon from '@mui/icons-material/Search';
 import AutoHammerIcon from '../../assets/autoHammerIcon.jsx';
 import UserIcon from '../../assets/userIcon.jsx';
-import {Link} from 'react-router-dom';
+import {Link as RouterLink} from 'react-router-dom';
 
 const Header = () => {
     return (
@@ -14,91 +14,101 @@ const Header = () => {
                 zIndex: 1100,
                 bgcolor: 'background.main',
                 color: 'text.secondary',
+                mb: 2,
             }}
         >
-            <Toolbar sx={{display: 'flex', justifyContent: 'space-between'}}>
-                <Button 
-                    component={Link} 
-                    to="/"
-                    sx={{
-                        bgcolor: 'background.paper',
-                        color: 'company.main',
-                        textTransform: 'none',
-                        fontWeight: 'bold',
-                        fontSize: {xs: 18, sm: 24},
-                        '&:hover': {
-                            bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
-                        },
-                    }}
-                >
-                    <AutoHammerIcon sx={{fontSize: 32, mr: 1.75}}/>
-                    AutoHammer
-                </Button>
-                <Button 
-                    component={Link} 
-                    to="/listings" 
-                    color="inherit"
-                    sx={{display: {xs: 'none', sm: 'inline-flex'}}}
-                >
-                    Auctions
-                </Button>
+            <Toolbar sx={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+                {/* Left side: Logo and Auctions button*/}
+                <Box sx={{display: 'flex', alignItems: 'center', gap: 2, flex: 1}}>
+                    <Button 
+                        component={RouterLink} 
+                        to="/"
+                        sx={{
+                            bgcolor: 'background.paper',
+                            color: 'company.main',
+                            textTransform: 'none',
+                            fontWeight: 'bold',
+                            fontSize: {xs: 18, sm: 24},
+                            '&:hover': {
+                                bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
+                            },
+                        }}
+                    >
+                        <AutoHammerIcon sx={{width: 60, height:32, mr: 1.75}}/>
+                        AutoHammer
+                    </Button>
+                    <Button 
+                        component={RouterLink} 
+                        to="/listings" 
+                        color="inherit"
+                        sx={{display: {xs: 'none', sm: 'inline-flex'}}}
+                    >
+                        Auctions
+                    </Button>
+                </Box>
+
+                {/* Center: Search Bar */}
                 <Box
                     sx={{
-                        position: 'relative',
-                        borderRadius: 1,
-                        bgcolor: 'search.background',
-                        '&:hover': {
-                            bgcolor: (theme) => alpha(theme.palette.search.background, 0.8),
-                        },
-                        marginLeft: {xs: 0, sm: 1},
-                        width: {xs: '100%', sm: 'auto'},
-                        display: {xs: 'none', md: 'block'},
+                        display: 'flex',
+                        justifyContent: 'center',
                     }}
                 >
                     <Box
                         sx={{
-                            padding: (theme) => theme.spacing(0, 2),
-                            height: '100%',
-                            position: 'absolute',
-                            pointerEvents: 'none',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
+                            position: 'relative',
+                            borderRadius: 1,
+                            bgcolor: 'search.background',
+                            '&:hover': {
+                                bgcolor: (theme) => alpha(theme.palette.search.background, 0.8),
+                            },
+                            width: {md: 350, lg: 400},
                         }}
                     >
-                        <SearchIcon sx={{color: 'search.text'}}/>
-                    </Box>
-                    <InputBase
-                        placeholder="Search…"
-                        inputProps={{'aria-label': 'search'}}
-                        sx={(theme) => ({
-                            color: 'search.text',
-                            '& .MuiInputBase-input': {
-                                padding: theme.spacing(1, 1, 1, 0),
-                                paddingLeft: `calc(1em + ${theme.spacing(4)})`,
-                                transition: theme.transitions.create('width'),
-                                width: '100%',
+                        <Box
+                            sx={{
+                                padding: (theme) => theme.spacing(0, 2),
+                                height: '100%',
+                                position: 'absolute',
+                                pointerEvents: 'none',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            <SearchIcon sx={{color: 'search.text'}}/>
+                        </Box>
+                        <InputBase
+                            placeholder="Search…"
+                            inputProps={{'aria-label': 'search'}}
+                            sx={(theme) => ({
                                 color: 'search.text',
-                                [theme.breakpoints.up('md')]: {
-                                    width: '20ch',
+                                width: '100%',
+                                '& .MuiInputBase-input': {
+                                    padding: theme.spacing(1, 1, 1, 0),
+                                    paddingLeft: `calc(1em + ${theme.spacing(4)})`,
+                                    transition: theme.transitions.create('width'),
+                                    width: '100%',
+                                    color: 'search.text',
                                 },
-                            },
-                        })}
-                    />
+                            })}
+                        />
+                    </Box>
                 </Box>
-                <Box sx={{display: 'flex', alignItems: 'center', gap: 1}}>
+
+                {/* Right side: FAQ, Sell, Login, User */}
+                <Box sx={{display: 'flex', alignItems: 'center', gap: 1, flex: 1, justifyContent: 'flex-end'}}>
                     <Button 
-                        component={Link} 
+                        component={RouterLink} 
                         to="/faq" 
                         color="inherit"
-                        sx={{display: {xs: 'none', md: 'inline-flex'}}}
+                        sx={{display: {md: 'inline-flex'}}}
                     >
                         FAQ
                     </Button>
                     <Button 
-                        component={Link} 
+                        component={RouterLink} 
                         to="/sell" 
-                        variant="contained"
                         sx={{
                             bgcolor: 'company.main',
                             color: 'common.white',
@@ -113,7 +123,7 @@ const Header = () => {
                     </Button>
 
                     <Button 
-                        component={Link} 
+                        component={RouterLink} 
                         to="/login" 
                         variant="contained"
                         sx={{
@@ -129,10 +139,9 @@ const Header = () => {
                         Login
                     </Button>
 
-                    <Button component={Link} to="/user-info" aria-label="User profile"
+                    <Button component={RouterLink} to="/user-info" aria-label="User profile"
                         sx={{
                             bgcolor: 'background.paper',
-                            p: 1,
                             minWidth: 'auto',
                             borderRadius: 1,
                             '&:hover': {
@@ -140,9 +149,8 @@ const Header = () => {
                             },
                         }}
                     >
-                        <UserIcon sx={{width: {xs: 32, sm: 40}, height: {xs: 32, sm: 40}}}/>
+                        <UserIcon sx={{width: 38, height: 48}}/>
                     </Button>
-
                 </Box>
             </Toolbar>
         </AppBar>

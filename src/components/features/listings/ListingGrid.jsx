@@ -1,7 +1,37 @@
-import {Grid, Container} from '@mui/material';
+import {Grid, Container, Typography} from '@mui/material';
 import ListingCard from './ListingCard.jsx';
+import { useEffect, useState } from 'react';
 
 // Temporary mock data - replace with real API data later
+
+// Example API fetch (replace URL with your real endpoint)
+function useListings() {
+    const [listings, setListings] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        fetch('http://localhost:5001/api/listings')
+            .then(async (res) => {
+                if (!res.ok) throw new Error('Failed to fetch listings');
+                const contentType = res.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Invalid JSON response from server');
+                }
+                return res.json();
+            })
+            .then((data) => {
+                setListings(data);
+            })
+            .catch((err) => setError(err))
+            .finally(() => setLoading(false));
+    }, []);
+    return { listings, loading, error };
+}
+
+
+
+
 const mockListings = [
     {
         id: 1,
@@ -61,17 +91,19 @@ const mockListings = [
     },
 ];
 
-function ListingGrid() {
     return (
         <Container maxWidth="xl" sx={{py: 4}}>
+            <Typography variant="h4" component="h2" sx={{ fontWeight: 'bold', mb: 3 }}>
+                All Auctions
+            </Typography>
             <Grid
                 container
                 rowSpacing={3}
                 columnSpacing={3}
                 sx={{flexGrow: 1}}
             >
-                {mockListings.map((listing) => (
-                    <Grid item key={listing.id} xs={12} sm={6} md={4} lg={3}>
+                {listings.map((listing) => (
+                    <Grid item key={listing._id} xs={12} sm={6} md={4} lg={3}>
                         <ListingCard listing={listing}/>
                     </Grid>
                 ))}
@@ -80,4 +112,26 @@ function ListingGrid() {
     );
 }
 
-export default ListingGrid;
+function ListingGridWithApi() {
+    const { listings, loading, error } = useListings();
+
+    if (loading) return <Container maxWidth="xl" sx={{ py: 4 }}>Loading...</Container>;
+    if (error) return <Container maxWidth="xl" sx={{ py: 4 }}>Error: {error.message}</Container>;
+
+    return (
+        <Container maxWidth="xl" sx={{ py: 4 }}>
+            <Grid
+                container
+                rowSpacing={3}
+                columnSpacing={3}
+                sx={{ flexGrow: 1 }}
+            >
+                {listings.map((listing) => (
+                    <ListingCard key={listing._id} listing={listing} />
+                ))}
+            </Grid>
+        </Container>
+    );
+}
+
+export default ListingGridWithApi;

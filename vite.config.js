@@ -10,6 +10,7 @@ export default defineConfig({
     watch: {
       usePolling: true,      // Enable polling for Docker volumes
     },
+    // TODO: Configure proxy to backend API
   },
 })
 
