@@ -1,5 +1,34 @@
 import mongoose from 'mongoose';
 
+// QA schema
+const qaSchema = new mongoose.Schema({
+    question_user_ID: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
+    question: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    answer: {
+        type: String,
+        default: '',
+        trim: true
+    },
+    vote_count: {
+        type: Number,
+        default: 0,
+        min: 0
+    },
+    answered_at: {
+        type: Date,
+        default: null
+    },
+}, { timestamps: true });
+
+
 const listingSchema = new mongoose.Schema({
     // Car Reference
     car: {
@@ -106,7 +135,9 @@ const listingSchema = new mongoose.Schema({
     updated_at: {
         type: Date,
         default: Date.now
-    }
+    },
+    qa: [qaSchema] // Array of Q&A objects
+    
 }, {
     timestamps: {createdAt: 'created_at', updatedAt: 'updated_at'}
 });

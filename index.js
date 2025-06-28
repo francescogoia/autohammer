@@ -7,8 +7,10 @@ import userInfo from './routes/userInfo.js';
 import express from 'express';
 import cors from 'cors';
 import carRoutes from './routes/carRoutes.js'; 
+//import dotenv from 'dotenv';
+import imageRoutes from './routes/imageRoutes.js';
 
-
+//dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5001;
 
@@ -20,7 +22,8 @@ app.use('/api', loginRoutes);
 app.use('/api', registerRoutes);
 app.use('/api', userInfo);
 app.use('/api/cars', carRoutes);
-mongoose.connect(process.env.MONGO_URI) //TODO maybe use await instead of 
+app.use('/api/upload', imageRoutes);
+mongoose.connect(process.env.MONGO_URI)
 
     .then(() => {
         app.get('/', (req, res) => {
@@ -30,3 +33,6 @@ mongoose.connect(process.env.MONGO_URI) //TODO maybe use await instead of
             console.log(`Server is running on port ${PORT}`);
         });
     })
+    .catch((error) => {
+        console.error('Database connection error:', error);
+    });
