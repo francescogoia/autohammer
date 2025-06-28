@@ -27,7 +27,7 @@ function useListings() {
             .finally(() => setLoading(false));
     }, []);
     return { listings, loading, error };
-}
+
 
 
 
