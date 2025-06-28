@@ -103,7 +103,7 @@ const mockListings = [
                 sx={{flexGrow: 1}}
             >
                 {listings.map((listing) => (
-                    <Grid item key={listing._id} xs={12} sm={6} md={4} lg={3}>
+                    <Grid item key={listing._id} xs={12} sm={6} md={4}>
                         <ListingCard listing={listing}/>
                     </Grid>
                 ))}
@@ -127,7 +127,9 @@ function ListingGridWithApi() {
                 sx={{ flexGrow: 1 }}
             >
                 {listings.map((listing) => (
-                    <ListingCard key={listing._id} listing={listing} />
+                    <Grid item key={listing._id} xs={12} sm={6} md={4}>
+                        <ListingCard listing={listing} />
+                    </Grid>
                 ))}
             </Grid>
         </Container>

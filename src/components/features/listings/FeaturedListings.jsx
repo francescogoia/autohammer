@@ -6,16 +6,26 @@ import {useRef} from "react";
 function FeaturedListings({ featuredCards = [] }) {
     const scrollRef = useRef(null);
 
+    const getCardWidth = () => {
+        if (scrollRef.current) {
+            const firstCard = scrollRef.current.querySelector('[data-featuredThey-element]');
+            if (firstCard) {
+                return firstCard.getBoundingClientRect().width;
+            }
+        }
+        return window.innerWidth * 0.3333; // fallback to 33.33vw
+    };
+
     const scrollLeft = () => {
         if (scrollRef.current) {
-            const cardWidth = window.innerWidth * 0.6667 + 24; // 66.67vw + gap
+            const cardWidth = getCardWidth();
             scrollRef.current.scrollBy({ left: -cardWidth, behavior: 'smooth' });
         }
     };
 
     const scrollRight = () => {
         if (scrollRef.current) {
-            const cardWidth = window.innerWidth * 0.6667 + 24; // 66.67vw + gap
+            const cardWidth = getCardWidth();
             scrollRef.current.scrollBy({ left: cardWidth, behavior: 'smooth' });
         }
     };
@@ -25,22 +35,20 @@ function FeaturedListings({ featuredCards = [] }) {
     }
 
     return (
-        <Box sx={{ width: '100%', mb: 6, bgcolor: 'background.default' }}>
-            <Container maxWidth="xl" sx={{ py: 4 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-                    <Typography variant="h4" component="h2" sx={{ fontWeight: 'bold' }}>
-                        Featured Auctions
-                    </Typography>
-                    <Box>
-                        <IconButton onClick={scrollLeft} sx={{ mr: 1 }}>
-                            <ArrowBackIos />
-                        </IconButton>
-                        <IconButton onClick={scrollRight}>
-                            <ArrowForwardIos />
-                        </IconButton>
-                    </Box>
+        <Container maxWidth="xl" sx={{ mb: 6, bgcolor: 'background.default', py: 4 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
+                <Typography variant="h4" component="h2" sx={{ fontWeight: 'bold' }}>
+                    Featured Auctions
+                </Typography>
+                <Box>
+                    <IconButton onClick={scrollLeft} sx={{ mr: 1 }}>
+                        <ArrowBackIos />
+                    </IconButton>
+                    <IconButton onClick={scrollRight}>
+                        <ArrowForwardIos />
+                    </IconButton>
                 </Box>
-            </Container>
+            </Box>
             
             <Box
                 ref={scrollRef}
@@ -69,12 +77,12 @@ function FeaturedListings({ featuredCards = [] }) {
                 }}
             >
                 {featuredCards.map((listing) => (
-                    <Box key={`featured-${listing._id}`} sx={{ minWidth: '33.33vw', maxWidth: '33.33vw', flexShrink: 0 }}>
+                    <Box key={`featured-${listing._id}`} sx={{ minWidth: '33.33vw', maxWidth: '33.33vw', flexShrink: 0 }} data-featured-element>
                         <FeaturedCard listing={listing} />
                     </Box>
                 ))}
             </Box>
-        </Box>
+        </Container>
     );
 }
 
