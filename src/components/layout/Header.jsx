@@ -108,6 +108,9 @@ const Header = () => {
             component={RouterLink}
             to="/sell"
             sx={{
+            whiteSpace: 'nowrap',          // stays in one line
+            minWidth: 0, //able to get smaller
+            maxWidth: '100%', //limit
               bgcolor: 'company.main',
               color: 'common.white',
               fontSize: { xs: '0.75rem', sm: '0.875rem' },
