@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import {
   Box,
   Button,
@@ -10,13 +10,17 @@ import {
   Alert,
   Paper
 } from '@mui/material';
-import {alpha} from '@mui/material/styles';
+import { alpha } from '@mui/material/styles';
+import { useAuth } from '../components/features/user/AuthContext'; // ✅ Pfad ggf. anpassen
 
 function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const { login } = useAuth(); // ✅ aus dem Context
+  const navigate = useNavigate(); // ✅ für Weiterleitung
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -29,15 +33,12 @@ function LoginForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-      console.log(res);
+
       const data = await res.json();
 
       if (res.ok) {
-        localStorage.setItem('token', data.token); //HIER WIrd der Token gespeichert
-        localStorage.setItem('user', JSON.stringify(data.user));
-        setMessage('✅ Login erfolgreich');
-        // Optional: Token speichern oder Weiterleitung
-        // localStorage.setItem('token', data.token);
+        login(data.token, data.user); // ✅ zentrale Login-Funktion
+        navigate('/'); // ✅ weiter zur Startseite
       } else {
         setMessage(`Error: ${data.error}`);
       }
@@ -51,7 +52,7 @@ function LoginForm() {
   return (
     <Box
       component={Paper}
-      elevation={3} //3D
+      elevation={3}
       sx={{
         maxWidth: 400,
         mx: 'auto',
@@ -68,7 +69,7 @@ function LoginForm() {
         Please log in to continue
       </Typography>
 
-      <Box component="form" onSubmit={handleLogin} noValidate> 
+      <Box component="form" onSubmit={handleLogin} noValidate>
         <TextField
           label="Email"
           type="email"
@@ -97,9 +98,16 @@ function LoginForm() {
           color="company"
           fullWidth
           disabled={loading}
-          sx={{ mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff', '&:hover': {
-                                bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),
-                            }, }}
+          sx={{
+            mt: 2,
+            mb: 1,
+            py: 1.5,
+            fontWeight: 'bold',
+            color: '#fff',
+            '&:hover': {
+              bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),
+            },
+          }}
         >
           {loading ? <CircularProgress size={24} /> : 'LOGIN'}
         </Button>
@@ -113,11 +121,7 @@ function LoginForm() {
 
       <Typography sx={{ mt: 3 }}>
         No account yet?{' '}
-        <Link
-          component={RouterLink}
-          to="/register"
-          underline="hover"
-        >
+        <Link component={RouterLink} to="/register" underline="hover">
           Register
         </Link>
       </Typography>

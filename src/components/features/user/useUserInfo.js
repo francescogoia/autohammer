@@ -16,6 +16,7 @@ export default function useUserInfo() {
   const [pwError, setPwError] = useState('');
   const [pwSuccess, setPwSuccess] = useState('');
 
+  
   useEffect(() => {
     const fetchUser = async () => {
       const localUser = localStorage.getItem('user');

@@ -1,15 +1,24 @@
-import { useState } from 'react'; //since react 18, you can use the new JSX transform without importing React
+import { useState } from 'react';
 import useUserInfo from './useUserInfo';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../features/user/AuthContext'; // ✅ NEU: für logout()
 import UserNavigation from './userNavigation';
 import {
   Avatar, Box, Button, Divider, TextField, Typography, Link,
   Dialog, DialogContent, DialogTitle, DialogActions
 } from '@mui/material';
 
-
 export default function UserInfo() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pwDialogOpen, setPwDialogOpen] = useState(false);
+  const navigate = useNavigate();
+  const { logout } = useAuth(); // ✅ NEU: jetzt verfügbar
+
+  const handleLogout = () => {
+    logout();             // ✅ setzt isAuthenticated = false + entfernt localStorage
+    navigate('/login');   // ✅ Weiterleitung zur Login-Seite
+  };
+
   const {
     user,
     form,
@@ -44,7 +53,13 @@ export default function UserInfo() {
                   variant="outlined"
                   component="span"
                   fullWidth
-                  sx={{ textTransform: 'none', color: '#E51C23', borderColor: '#E51C23', height: 36, fontSize: '14px', fontWeight: 500, bgcolor: '#fff', '&:hover': { bgcolor: '#FFEBEE' }, minWidth: 0, maxWidth: { xs: '100%', sm: 120 }, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  sx={{
+                    textTransform: 'none', color: '#E51C23', borderColor: '#E51C23',
+                    height: 36, fontSize: '14px', fontWeight: 500, bgcolor: '#fff',
+                    '&:hover': { bgcolor: '#FFEBEE' }, minWidth: 0,
+                    maxWidth: { xs: '100%', sm: 120 }, overflow: 'hidden',
+                    textOverflow: 'ellipsis', whiteSpace: 'nowrap'
+                  }}
                 >
                   Upload Photo
                 </Button>
@@ -113,9 +128,20 @@ export default function UserInfo() {
         </Box>
 
         <Box display="flex" justifyContent="space-between" alignItems="center" mt={4} flexWrap="wrap">
-          <Button onClick={() => setConfirmOpen(true)} sx={{ textTransform: 'none', color: '#E51C23', fontSize: '14px', fontWeight: 500 }}>Delete account</Button>
-          <Button sx={{ textTransform: 'none', fontSize: '14px' }} onClick={() => setPwDialogOpen(true)}>Change password</Button>
-          <Button variant="contained" onClick={handleSaveChanges} sx={{ textTransform: 'none', backgroundColor: '#505050', color: '#fff', height: 40, fontWeight: 500, fontSize: '14px', boxShadow: '0px 2px 4px rgba(0,0,0,0.2)', '&:hover': { backgroundColor: '#404040' } }}>
+          <Button onClick={handleLogout} sx={{ textTransform: 'none', color: '#505050', fontSize: '14px', fontWeight: 500 }}>
+            Logout
+          </Button>
+          <Button onClick={() => setConfirmOpen(true)} sx={{ textTransform: 'none', color: '#E51C23', fontSize: '14px', fontWeight: 500 }}>
+            Delete account
+          </Button>
+          <Button sx={{ textTransform: 'none', fontSize: '14px' }} onClick={() => setPwDialogOpen(true)}>
+            Change password
+          </Button>
+          <Button variant="contained" onClick={handleSaveChanges} sx={{
+            textTransform: 'none', backgroundColor: '#505050', color: '#fff', height: 40,
+            fontWeight: 500, fontSize: '14px', boxShadow: '0px 2px 4px rgba(0,0,0,0.2)',
+            '&:hover': { backgroundColor: '#404040' }
+          }}>
             Save changes
           </Button>
           {saveMessage && <Typography color="success.main" mt={2}>{saveMessage}</Typography>}
