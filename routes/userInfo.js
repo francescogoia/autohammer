@@ -17,6 +17,45 @@ router.get('/me', checkAuthentication, async (req, res) => {
     res.status(500).json({ message: 'Internal server error', error: error.message }); 
   }
 });
+//Upload picture
+//Patch only chances one field 
+router.patch('/me', checkAuthentication, async (req, res) => {
+  const { profile_picture } = req.body;
+
+  if (!profile_picture) {
+    return res.status(400).json({ message: 'Profilbild fehlt.' });
+  }
+
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    user.profile_picture = profile_picture;
+    await user.save();
+
+    res.json({ message: 'Profilbild aktualisiert', user: { profile_picture: user.profile_picture } });
+  } catch (error) {
+    console.error('Fehler beim Speichern des Profilbilds:', error);
+    res.status(500).json({ message: 'Serverfehler', error: error.message });
+  }
+});
+
+//remove picture
+router.patch('/me/remove-picture', checkAuthentication, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    user.profile_picture = ''; //empty string to remove the picture
+    await user.save();
+
+    res.json({ message: 'Profile picture removed successfully' });
+  } catch (error) {
+    console.error('Error removing profile picture:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
 
 router.delete('/me', checkAuthentication, async (req, res) => {
   try {
