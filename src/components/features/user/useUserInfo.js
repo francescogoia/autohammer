@@ -16,6 +16,78 @@ export default function useUserInfo() {
   const [pwError, setPwError] = useState('');
   const [pwSuccess, setPwSuccess] = useState('');
 
+  //Upload Profile Picture
+  const [uploading, setUploading] = useState(false); //Loading screen
+  const handleProfilePicChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    //loadfing
+    setUploading(true); // Start
+    setSaveMessage('Bild wird hochgeladen...');
+
+    try {
+      const res = await fetch('http://localhost:5001/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!res.ok) throw new Error('Upload failed');
+      const data = await res.json();
+      const imageUrl = data.url;
+
+      const token = localStorage.getItem('token');
+      const userRes = await fetch('http://localhost:5001/api/me', {
+        
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ profile_picture: imageUrl }),
+      });
+
+      const errorText = await userRes.text();
+      console.log('PATCH /me Response:', errorText);
+
+      if (!userRes.ok) throw new Error('Profilbild konnte nicht gespeichert werden.');
+
+      // User-Objekt im State aktualisieren
+      setUser((prev) => prev ? { ...prev, profile_picture: imageUrl } : prev);
+      setSaveMessage('Profilbild aktualisiert!');
+      setTimeout(() => setSaveMessage(''), 2000);
+
+    } catch (err) {
+      alert('Fehler beim Hochladen: ' + err.message);
+    } finally {
+    setUploading(false); // ✅ Ende
+    setTimeout(() => setSaveMessage(''), 3000);}
+  };
+
+  //remove picture
+const handleRemoveProfilePic = async () => {
+  const token = localStorage.getItem('token');
+  if (!token) return alert('Kein Token gefunden.');
+
+  try {
+    const res = await fetch(`${API_BASE}/me/remove-picture`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!res.ok) throw new Error('Fehler beim Entfernen des Bildes.');
+
+    setUser(prev => prev ? { ...prev, profile_picture: '' } : prev);
+    setSaveMessage('Profilbild entfernt!');
+    setTimeout(() => setSaveMessage(''), 2000);
+  } catch (err) {
+    alert('Fehler beim Entfernen: ' + err.message);
+  }
+};
+  
   
   useEffect(() => {
     const fetchUser = async () => {
@@ -170,5 +242,8 @@ export default function useUserInfo() {
     pwSuccess,
     setPwSuccess,
     setPwError,
+    handleProfilePicChange,
+    handleRemoveProfilePic, //Upload Picture
+    uploading,
   };
 }

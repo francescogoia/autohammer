@@ -34,7 +34,12 @@ export default function UserInfo() {
     pwSuccess,
     setPwSuccess,
     setPwError,
+    handleProfilePicChange,
+    handleRemoveProfilePic,
+    uploading,
   } = useUserInfo();
+
+
 
   if (error) return <Typography color="error">{error}</Typography>;
   if (!user) return <Typography>Loading...</Typography>;
@@ -45,9 +50,18 @@ export default function UserInfo() {
         <Typography fontWeight={600} fontSize="16px">Profile Photo</Typography>
         <Box mt={3} display="flex" flexWrap="wrap" alignItems="flex-start">
           <Box sx={{ flexBasis: { xs: '100%', sm: '250px' }, flexGrow: 1, display: 'flex', alignItems: 'center', mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
-            <Avatar sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }} />
+            <Avatar src={user.profile_picture} sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }} />
             <Box ml={2} sx={{ width: '100%' }}>
-              <input type="file" id="upload-photo" hidden />
+              
+
+
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleProfilePicChange}
+                id="upload-photo"
+                hidden
+              />
               <label htmlFor="upload-photo">
                 <Button
                   variant="outlined"
@@ -64,7 +78,22 @@ export default function UserInfo() {
                   Upload Photo
                 </Button>
               </label>
-              <Button sx={{ ml: 1, color: '#757575', textTransform: 'none', fontSize: '15px' }}>remove</Button>
+
+
+              <Button onClick={handleRemoveProfilePic} sx={{ ml: 1, color: '#757575', textTransform: 'none', fontSize: '15px' }}>remove</Button>
+
+              {uploading && (
+              <Typography variant="body2" color="text.secondary" mt={1}>
+                ⏳ Upload läuft...
+              </Typography>
+            )}
+
+              {saveMessage && !uploading &&(
+              <Typography sx={{ mt: 1, fontSize: '14px' }} color="success.main">
+                {saveMessage}
+              </Typography>
+)}
+
             </Box>
           </Box>
           <Box sx={{ flexBasis: { xs: '100%', sm: '350px' }, flexGrow: 2, mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
