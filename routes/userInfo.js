@@ -1,7 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import { checkAuthentication } from '../middleware/authMiddleware.js';
-import User from '../models/User.js'; // Assuming you have a User model
+import User from '../models/User.js'; 
 console.log('userInfo routes loaded');
 const router = express.Router();
 
@@ -17,6 +17,7 @@ router.get('/me', checkAuthentication, async (req, res) => {
     res.status(500).json({ message: 'Internal server error', error: error.message }); 
   }
 });
+
 //Upload picture
 //Patch only chances one field 
 router.patch('/me', checkAuthentication, async (req, res) => {
