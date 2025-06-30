@@ -12,6 +12,7 @@ import {
     Speed
 } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function FeaturedCard({ listing }) {
     const [timeRemaining, setTimeRemaining] = useState('');
@@ -63,8 +64,11 @@ function FeaturedCard({ listing }) {
         return () => clearInterval(timer);
     }, [listing.end_time]);
 
+    const navigate = useNavigate();
+    // Handle card click to navigate to listing details
     const handleCardClick = () => {
         console.log('Navigate to featured listing:', listing.id);
+        navigate(`/listing/${listing._id}`);
     };
 
     // Placeholder images if not available
