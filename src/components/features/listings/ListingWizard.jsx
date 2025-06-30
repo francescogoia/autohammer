@@ -29,6 +29,9 @@ function ListingWizard() {
   });
   const [message, setMessage] = useState('');
   const [formErrors, setFormErrors] = useState({});
+  const [optionsInput, setOptionsInput] = useState('');
+  const [issuesInput, setIssuesInput] = useState('');
+  const [maintenanceHistory, setMaintenanceHistory] = useState([{ date: '', description: '' }]);
   const [user, setUser] = useState(() => {
     const localUser = localStorage.getItem('user');
     return localUser ? JSON.parse(localUser) : null;
@@ -40,6 +43,24 @@ function ListingWizard() {
     mechanicalImages: [],
     otherImages: []
   });
+  //constants to handle the maintenance histroy entry
+  const handleMaintenanceChange = (idx, field, value) => {
+  const updated = maintenanceHistory.map((entry, i) =>
+    i === idx ? { ...entry, [field]: value } : entry
+  );
+  setMaintenanceHistory(updated);
+  setFormData({ ...formData, maintenanceHistory: updated });
+};
+
+const addMaintenanceEntry = () => {
+  setMaintenanceHistory([...maintenanceHistory, { date: '', description: '' }]);
+};
+
+const removeMaintenanceEntry = (idx) => {
+  const updated = maintenanceHistory.filter((_, i) => i !== idx);
+  setMaintenanceHistory(updated);
+  setFormData({ ...formData, maintenanceHistory: updated });
+};
 
   // two constants to upload images to cloudinary
   const uploadImage = async (file) => {
@@ -86,6 +107,7 @@ function ListingWizard() {
     }
     )
   };
+  //validation function that enables error handling
   const validate = () => {
     const errors = {};
     if (!formData.title || formData.title.length < 5) {
@@ -158,6 +180,7 @@ function ListingWizard() {
         body: JSON.stringify(payload)
       });
       const data = await response.json();
+      // After correct response reset all submitted values
       if (response.ok) {
         setMessage('Car listing submitted successfully!');
         setFormData({
@@ -190,6 +213,8 @@ function ListingWizard() {
           mechanicalImages: [],
           otherImages: []
         });
+        setOptionsInput('');
+        setIssuesInput('');
       } else {
         setMessage(`Error: ${data.message}`);
       }
@@ -218,7 +243,7 @@ function ListingWizard() {
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
             <Typography variant="h6" mb={2}>Basic Information</Typography>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">A short, catchy title for your listing.</Typography>
               </Box>
               <TextField
@@ -234,7 +259,7 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">Describe your car in detail.</Typography>
               </Box>
               <TextField
@@ -256,7 +281,7 @@ function ListingWizard() {
             <Typography variant="h5" mb={0}>Car Details</Typography>
             <Typography variant="h7" mb={4}>Add all facts and features of your car.</Typography>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">Make</Typography>
               </Box>
               <TextField
@@ -271,7 +296,7 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">Model</Typography>
               </Box>
               <TextField
@@ -286,7 +311,7 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">How many kilometers has your car run?</Typography>
               </Box>
               <TextField
@@ -302,7 +327,7 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">In what year was your car built?</Typography>
               </Box>
               <TextField
@@ -318,8 +343,8 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">What kind of transmission does your car have?</Typography>
+              <Box width={200} mr={2}>
+                <Typography variant="caption"><b>What kind of transmission does your car have?</b></Typography>
               </Box>
               <FormControl fullWidth>
                 <InputLabel id="transmission-label">Transmission</InputLabel>
@@ -337,8 +362,8 @@ function ListingWizard() {
               </FormControl>
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">.</Typography>
+              <Box width={200} mr={2}>
+                <Typography variant="caption"><b>Fuel Type</b></Typography>
               </Box>
               <FormControl fullWidth>
                 <InputLabel id="fueltype-label">Fuel Type</InputLabel>
@@ -357,8 +382,8 @@ function ListingWizard() {
               </FormControl>
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">State your cars horsepower.</Typography>
+              <Box width={200} mr={2}>
+                <Typography variant="caption"><b>State your cars horsepower.</b></Typography>
               </Box>
               <TextField
                 name="power"
@@ -373,15 +398,21 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} >
                 <Typography variant="caption" mb={1}><b>Options</b></Typography> <br />
-                <Typography variant="caption">Provide a list of options included in your car</Typography>
+                <Typography variant="caption">Provide a list of options included in your car.</Typography>
               </Box>
               <TextField
                 name="options"
-                label="Options"
-                value={formData.description}
-                onChange={handleChange}
+                label="Options (comma seperated)"
+                value={optionsInput}
+                onChange={e => {
+                  setOptionsInput(e.target.value);
+                  setFormData({
+                    ...formData,
+                    options: e.target.value.split(',').map(opt => opt.trim()).filter(Boolean)
+                  });
+                }}
                 required
                 multiline
                 rows={3}
@@ -391,25 +422,66 @@ function ListingWizard() {
                 sx={{ ml: 2 }}
                 />  
             </Box> 
+              
+            <Box fullWidth display="flex"  flexDirection="column" mb={2}>
+                <Typography variant="subtitle2"><b>Maintenance History Entry</b><br/></Typography> 
+                <Typography variant="caption">Add a date and description of the maintenance work done on your car.</Typography>
+              </Box>
+          {maintenanceHistory.map((entry, idx) => (
+              <Box display="flex" alignItems="center" mb={2} gap={2} key={idx} width={900}minWidth={900} maxWidth={900}> 
+              <TextField
+                label="Date"
+                type="date"
+                required
+                value={entry.date}
+                onChange={e => handleMaintenanceChange(idx, 'date', e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                sx={{ ml: 2, width: 190 }} // Set width here
+
+              />
+              <TextField
+                label="Description"
+                required
+                value={entry.description}
+                onChange={e => handleMaintenanceChange(idx, 'description', e.target.value)}
+                sx={{ ml: 2, width: 210 }}
+              />
+              <Button variant="contained" color="company"sx={{
+                 mb: 3, py: 1, fontWeight: 'bold', color: '#fff'}} onClick={() => removeMaintenanceEntry(idx)} disabled={maintenanceHistory.length === 1}>Remove</Button>
+            </Box>
+          ))}
+          <Button
+              color="company"
+              variant="contained"
+              sx={{
+                 mb: 3, py: 1, fontWeight: 'bold', color: '#fff'
+              }}
+              onClick={addMaintenanceEntry}
+              >Add Maintenance Entry</Button>
           <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption" mb={1}><b>Maintenance history</b></Typography> <br />
-                <Typography variant="caption">Provide a list of known work that was done on the car</Typography>
+              <Box width={200} >
+                <Typography variant="caption" mb={1}><b>Issues & Wear</b></Typography> <br />
+                <Typography variant="caption">Provide a list of any issues and wear known for this car.</Typography>
               </Box>
               <TextField
-                name="options"
-                label="Options"
-                value={formData.description}
-                onChange={handleChange}
-                required
+                name="issuesAndWear"
+                label="Issues & Wear"
+                value={issuesInput}
+                onChange={e => {
+                  setIssuesInput(e.target.value);
+                  setFormData({
+                    ...formData,
+                    issuesAndWear: e.target.value.split(',').map(item => item.trim()).filter(Boolean)
+                  });
+                }}
                 multiline
                 rows={3}
-                error={!!formErrors.options}
-                helperText={formErrors.options}
+                error={!!formErrors.issuesAndWear}
+                helperText={formErrors.issuesAndWear}
                 fullWidth
                 sx={{ ml: 2 }}
                 />  
-          </Box> 
+          </Box>  
         </Box>
           {/*Upload pictures of your car */}
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
@@ -446,9 +518,9 @@ function ListingWizard() {
                   <Typography variant="subtitle2" mt={1} mr={1}>Service<br />Documents</Typography> 
                 </Box>  
                 <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
-                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.serviceDocuments.length, 2)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
+                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.serviceDocuments.length, 1)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
                   </Box>                  
-                  <Typography variant="caption">{imageFiles.serviceDocuments.length}/ 2</Typography>
+                  <Typography variant="caption">{imageFiles.serviceDocuments.length}/ 1</Typography>
                 </Box>
               </Box>
             </Box>
@@ -550,10 +622,10 @@ function ListingWizard() {
             </Box>
             <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
               <Typography variant="h5" mb={1}>Auction Details</Typography>
-              <Typography variant="h7" mb={2}>Configure your English Auction</Typography>
-              <Box display="flex" alignItems="center" mb={2}>
-                <Box minWidth={120}>
-                  <Typography variant="caption">Describe your car in detail.</Typography>
+              <Typography variant="h7" mb={1}>Configure your English Auction</Typography>
+              <Box display="flex" alignItems="center" mb={2} mt={2}>
+                <Box width={200} mr={2}>
+                  <Typography variant="caption">Enter a treshhold your auction has to reach.</Typography>
                 </Box>
                 <TextField
                   name="thresholdPrice"
@@ -561,14 +633,13 @@ function ListingWizard() {
                   type="number"
                   value={formData.thresholdPrice}
                   onChange={handleChange}
-                  required
                   error={!!formErrors.thresholdPrice}
                   helperText={formErrors.thresholdPrice}
                   fullWidth
                 />
               </Box>
               <Box display="flex" alignItems="center" mb={2}>
-                <Box minWidth={120}>
+                <Box width={200} mr={2}>
                   <Typography variant="caption">Describe your car in detail.</Typography>
                 </Box>
                 <TextField
@@ -588,7 +659,7 @@ function ListingWizard() {
               variant="contained"
               color="company"
               sx={{
-                mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
+                mt: 2, mb: 4, py: 1.5, fontWeight: 'bold', color: '#fff',
                 '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
               }}>
               Submit Listing
