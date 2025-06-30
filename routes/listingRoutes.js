@@ -82,7 +82,12 @@ router.post('/:id/qa', async (req, res) => {
         if (!listing) {
             return res.status(404).json({ message: 'Listing not found' });
         }
-        listing.qa.push(req.body);
+        listing.qa.push({
+            question: req.body.question,
+            question_user_ID: req.body.question_user_ID || req.user._id, // Use req.user._id if authenticated // TODO replace with user id from token
+            asked_at: new Date(),
+            
+        });
         await listing.save();
         res.status(201).json(listing.qa);
     } catch (error) {
