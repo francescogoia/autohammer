@@ -96,6 +96,13 @@ const removeMaintenanceEntry = (idx) => {
       [category]: [...prev[category], ...files]
     }));
   };
+  //with this constant we can remove uploaded images before submitting the form
+  const handleRemoveImage = (category, idx) => {
+  setImageFiles(prev => ({
+    ...prev,
+    [category]: prev[category].filter((_, i) => i !== idx)
+  }));
+};
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -179,7 +186,16 @@ const removeMaintenanceEntry = (idx) => {
         },
         body: JSON.stringify(payload)
       });
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch (err) {
+        // If response is not JSON, show the raw text
+        const text = await response.text();
+        setMessage('Server error: ' + text);
+        return;
+      }
+      
       // After correct response reset all submitted values
       if (response.ok) {
         setMessage('Car listing submitted successfully!');
@@ -216,7 +232,7 @@ const removeMaintenanceEntry = (idx) => {
         setOptionsInput('');
         setIssuesInput('');
       } else {
-        setMessage(`Error: ${data.message}`);
+        setMessage(`Error: ${data.message || response.statusText}`);
       }
     } catch (error) {
       console.error('Error creating car listing:', error);
@@ -483,7 +499,7 @@ const removeMaintenanceEntry = (idx) => {
                 />  
           </Box>  
         </Box>
-          {/*Upload pictures of your car */}
+          {/*Upload pictures of your car; shows threshold with traffic light colors for each category, preview of pictures and ability to remove pictures*/}
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
             <Typography variant="h5" mb={0}>Upload Pictures</Typography>
             <Typography variant="caption" mb={8}>
@@ -534,12 +550,32 @@ const removeMaintenanceEntry = (idx) => {
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
                 {imageFiles.exteriorImages.map((file, idx) => (
-                  <img
-                    key={idx}
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                  />
+                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt="preview"
+                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                    />
+                    <Button
+                      size="small"
+                      onClick={() => handleRemoveImage('exteriorImages', idx)}
+                      sx={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        minWidth: 0,
+                        width: 24,
+                        height: 24,
+                        padding: 0,
+                        bgcolor: 'rgba(255,255,255,0.7)',
+                        color: 'red',
+                        fontWeight: 'bold',
+                        zIndex: 1,
+                      }}
+                    >
+                      ×
+                    </Button>
+                  </Box>
                 ))}
               </Box>
             </Box>
@@ -553,12 +589,32 @@ const removeMaintenanceEntry = (idx) => {
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
                 {imageFiles.interiorImages.map((file, idx) => (
-                  <img
-                    key={idx}
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                  />
+                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt="preview"
+                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                    />
+                    <Button
+                      size="small"
+                      onClick={() => handleRemoveImage('interiorImages', idx)}
+                      sx={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        minWidth: 0,
+                        width: 24,
+                        height: 24,
+                        padding: 0,
+                        bgcolor: 'rgba(255,255,255,0.7)',
+                        color: 'red',
+                        fontWeight: 'bold',
+                        zIndex: 1,
+                      }}
+                    >
+                      ×
+                    </Button>
+                  </Box>
                 ))}
               </Box>
             </Box>
@@ -572,12 +628,32 @@ const removeMaintenanceEntry = (idx) => {
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
                 {imageFiles.serviceDocuments.map((file, idx) => (
-                  <img
-                    key={idx}
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                  />
+                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt="preview"
+                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                    />
+                    <Button
+                      size="small"
+                      onClick={() => handleRemoveImage('serviceDocuments', idx)}
+                      sx={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        minWidth: 0,
+                        width: 24,
+                        height: 24,
+                        padding: 0,
+                        bgcolor: 'rgba(255,255,255,0.7)',
+                        color: 'red',
+                        fontWeight: 'bold',
+                        zIndex: 1,
+                      }}
+                    >
+                      ×
+                    </Button>
+                  </Box>
                 ))}
               </Box>
             </Box>
@@ -590,15 +666,35 @@ const removeMaintenanceEntry = (idx) => {
                 onChange={(e) => handleImageChange(e, 'mechanicalImages')}
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.mechanicalImages.map((file, idx) => (
-                  <img
-                    key={idx}
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                  />
-                ))}
-              </Box>
+                  {imageFiles.mechanicalImages.map((file, idx) => (
+                    <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                      <img
+                        src={URL.createObjectURL(file)}
+                        alt="preview"
+                        style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                      />
+                      <Button
+                        size="small"
+                        onClick={() => handleRemoveImage('mechanicalImages', idx)}
+                        sx={{
+                          position: 'absolute',
+                          top: 0,
+                          right: 0,
+                          minWidth: 0,
+                          width: 24,
+                          height: 24,
+                          padding: 0,
+                          bgcolor: 'rgba(255,255,255,0.7)',
+                          color: 'red',
+                          fontWeight: 'bold',
+                          zIndex: 1,
+                        }}
+                      >
+                        ×
+                      </Button>
+                    </Box>
+                  ))}
+                </Box>
             </Box>
             <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
               <Typography variant="subtitle1" mb={1}>other Images (optional)</Typography>
@@ -610,12 +706,32 @@ const removeMaintenanceEntry = (idx) => {
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
                 {imageFiles.otherImages.map((file, idx) => (
-                  <img
-                    key={idx}
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                  />
+                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt="preview"
+                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                    />
+                    <Button
+                      size="small"
+                      onClick={() => handleRemoveImage('otherImages', idx)}
+                      sx={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        minWidth: 0,
+                        width: 24,
+                        height: 24,
+                        padding: 0,
+                        bgcolor: 'rgba(255,255,255,0.7)',
+                        color: 'red',
+                        fontWeight: 'bold',
+                        zIndex: 1,
+                      }}
+                    >
+                      ×
+                    </Button>
+                  </Box>
                 ))}
               </Box>
             </Box>
