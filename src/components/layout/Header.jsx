@@ -4,10 +4,10 @@ import SearchIcon from '@mui/icons-material/Search';
 import AutoHammerIcon from '../../assets/autoHammerIcon.jsx';
 import UserIcon from '../../assets/userIcon.jsx';
 import { Link as RouterLink } from 'react-router-dom';
-import { useAuth } from '../features/user/AuthContext'; // 👈 NEU
+import { useAuth } from '../features/user/AuthContext'; 
 
 const Header = () => {
-  const { isAuthenticated,loading } = useAuth(); // 👈 NEU
+  const { isAuthenticated,loading } = useAuth(); 
     if (loading) return null;
   return (
     <AppBar

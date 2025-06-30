@@ -7,7 +7,7 @@ export function AuthProvider({ children }) {
 
 
   
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true); //prevents flickering while checking token
 
   //Check if Token is valid and if there is a token
   useEffect(() => {
@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    try {
+    try { //Check if token is valid
       const res = await fetch('http://localhost:5001/api/me', {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -38,7 +38,6 @@ export function AuthProvider({ children }) {
       setLoading(false);
     }
   };
-
   checkToken();
 }, []);
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import useUserInfo from './useUserInfo';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../features/user/AuthContext'; // ✅ NEU: für logout()
+import { useAuth } from '../../features/user/AuthContext'; 
 import UserNavigation from './userNavigation';
 import {
   Avatar, Box, Button, Divider, TextField, Typography, Link,
@@ -12,11 +12,11 @@ export default function UserInfo() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pwDialogOpen, setPwDialogOpen] = useState(false);
   const navigate = useNavigate();
-  const { logout } = useAuth(); // ✅ NEU: jetzt verfügbar
+  const { logout } = useAuth(); 
 
   const handleLogout = () => {
-    logout();             // ✅ setzt isAuthenticated = false + entfernt localStorage
-    navigate('/login');   // ✅ Weiterleitung zur Login-Seite
+    logout();             // isAuthenticated = false remove entfernt localStorage
+    navigate('/login');   
   };
 
   const {
