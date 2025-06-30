@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography } from '@mui/material';
+import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 
 function ListingWizard() {
@@ -40,14 +40,8 @@ function ListingWizard() {
     mechanicalImages: [],
     otherImages: []
   });
-  //handle image change for each category
-  const handleImageChange = (e, category) => {
-    const files = Array.from(e.target.files);
-    setImageFiles(prev => ({
-      ...prev,
-      [category]: files
-    }));
-  };
+
+  // two constants to upload images to cloudinary
   const uploadImage = async (file) => {
     const formData = new FormData();
     formData.append('image', file);
@@ -58,6 +52,7 @@ function ListingWizard() {
     const data = await res.json();
     return data.url; // Cloudinary URL
   };
+  // TODO: is this function needed?
   const uploadImages = async (files) => {
     const urls = [];
     for (const file of files) {
@@ -65,6 +60,20 @@ function ListingWizard() {
       urls.push(url);
     }
     return urls;
+  };
+  // function to count images and check if min requiremnts are met
+  const countImages = (count, min) => {
+    if (count >= min) return 'green';
+    if (count >= min / 2) return 'yellow';
+    return 'red';
+  };
+   //handle image change for each category
+  const handleImageChange = (e, category) => {
+    const files = Array.from(e.target.files);
+    setImageFiles(prev => ({
+      ...prev,
+      [category]: [...prev[category], ...files]
+    }));
   };
   const handleChange = (e) => {
     setFormData({
@@ -363,15 +372,86 @@ function ListingWizard() {
                 fullWidth
               />
             </Box>
-          </Box>
+            <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption" mb={1}><b>Options</b></Typography> <br />
+                <Typography variant="caption">Provide a list of options included in your car</Typography>
+              </Box>
+              <TextField
+                name="options"
+                label="Options"
+                value={formData.description}
+                onChange={handleChange}
+                required
+                multiline
+                rows={3}
+                error={!!formErrors.options}
+                helperText={formErrors.options}
+                fullWidth
+                sx={{ ml: 2 }}
+                />  
+            </Box> 
+          <Box display="flex" alignItems="center" mb={2}>
+              <Box minWidth={120}>
+                <Typography variant="caption" mb={1}><b>Maintenance history</b></Typography> <br />
+                <Typography variant="caption">Provide a list of known work that was done on the car</Typography>
+              </Box>
+              <TextField
+                name="options"
+                label="Options"
+                value={formData.description}
+                onChange={handleChange}
+                required
+                multiline
+                rows={3}
+                error={!!formErrors.options}
+                helperText={formErrors.options}
+                fullWidth
+                sx={{ ml: 2 }}
+                />  
+          </Box> 
+        </Box>
           {/*Upload pictures of your car */}
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
             <Typography variant="h5" mb={0}>Upload Pictures</Typography>
             <Typography variant="caption" mb={8}>
               Here you can upload images from your car. They represent your listing and have to meet CarHammer’s quality standards.If they don’t meet our standards the listing won’t be accepted. You have to take pictures from exterior, interior and pictures of certificates.
               For each of those categories a certain amount of pictures is required. For further information see:
-              CarHammer image guide
+              <Link href='#'>CarHammer image guide</Link> <br />
             </Typography>
+            {/*"check the amount of images you uploaded"*/}
+            <Box display="flex"  mt={5} alignItems="center" justifyContent="center" mb={2}>
+              <Box display="flex" alignItems="center" flexWrap="wrap">
+                <Box minWidth={50} >
+                  <Typography variant="subtitle2" mt={1} mr={1}>Exterior<br />Images</Typography> 
+                </Box>  
+                <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
+                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.exteriorImages.length, 10)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
+                  </Box>                  
+                  <Typography variant="caption">{imageFiles.exteriorImages.length}/ 10</Typography>
+                </Box>
+              </Box>
+              <Box display="flex" alignItems="center" flexWrap="wrap">
+                <Box minWidth={50} >
+                  <Typography variant="subtitle2" mt={1} mr={1}>Interior<br />Images</Typography> 
+                </Box>  
+                <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
+                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.interiorImages.length, 10)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
+                  </Box>                  
+                  <Typography variant="caption">{imageFiles.interiorImages.length}/ 10</Typography>
+                </Box>
+              </Box>
+              <Box display="flex" alignItems="center" flexWrap="wrap">
+                <Box minWidth={50} >
+                  <Typography variant="subtitle2" mt={1} mr={1}>Service<br />Documents</Typography> 
+                </Box>  
+                <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
+                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.serviceDocuments.length, 2)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
+                  </Box>                  
+                  <Typography variant="caption">{imageFiles.serviceDocuments.length}/ 2</Typography>
+                </Box>
+              </Box>
+            </Box>
             <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
               <Typography variant="subtitle1" mb={1}>Exterior Images (min. 10)</Typography>
               <input
@@ -400,7 +480,7 @@ function ListingWizard() {
                 onChange={(e) => handleImageChange(e, 'interiorImages')}
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.exteriorImages.map((file, idx) => (
+                {imageFiles.interiorImages.map((file, idx) => (
                   <img
                     key={idx}
                     src={URL.createObjectURL(file)}
@@ -419,7 +499,7 @@ function ListingWizard() {
                 onChange={(e) => handleImageChange(e, 'serviceDocuments')}
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.exteriorImages.map((file, idx) => (
+                {imageFiles.serviceDocuments.map((file, idx) => (
                   <img
                     key={idx}
                     src={URL.createObjectURL(file)}
@@ -438,7 +518,7 @@ function ListingWizard() {
                 onChange={(e) => handleImageChange(e, 'mechanicalImages')}
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.exteriorImages.map((file, idx) => (
+                {imageFiles.mechanicalImages.map((file, idx) => (
                   <img
                     key={idx}
                     src={URL.createObjectURL(file)}
@@ -457,7 +537,7 @@ function ListingWizard() {
                 onChange={(e) => handleImageChange(e, 'otherImages')}
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.exteriorImages.map((file, idx) => (
+                {imageFiles.otherImages.map((file, idx) => (
                   <img
                     key={idx}
                     src={URL.createObjectURL(file)}
@@ -467,7 +547,7 @@ function ListingWizard() {
                 ))}
               </Box>
             </Box>
-          </Box>
+            </Box>
             <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
               <Typography variant="h5" mb={1}>Auction Details</Typography>
               <Typography variant="h7" mb={2}>Configure your English Auction</Typography>
