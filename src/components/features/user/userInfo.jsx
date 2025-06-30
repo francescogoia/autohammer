@@ -1,15 +1,24 @@
-import { useState } from 'react'; //since react 18, you can use the new JSX transform without importing React
+import { useState } from 'react';
 import useUserInfo from './useUserInfo';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../features/user/AuthContext'; 
 import UserNavigation from './userNavigation';
 import {
   Avatar, Box, Button, Divider, TextField, Typography, Link,
   Dialog, DialogContent, DialogTitle, DialogActions
 } from '@mui/material';
 
-
 export default function UserInfo() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pwDialogOpen, setPwDialogOpen] = useState(false);
+  const navigate = useNavigate();
+  const { logout } = useAuth(); 
+
+  const handleLogout = () => {
+    logout();             // isAuthenticated = false remove entfernt localStorage
+    navigate('/login');   
+  };
+
   const {
     user,
     form,
@@ -25,7 +34,12 @@ export default function UserInfo() {
     pwSuccess,
     setPwSuccess,
     setPwError,
+    handleProfilePicChange,
+    handleRemoveProfilePic,
+    uploading,
   } = useUserInfo();
+
+
 
   if (error) return <Typography color="error">{error}</Typography>;
   if (!user) return <Typography>Loading...</Typography>;
@@ -36,20 +50,50 @@ export default function UserInfo() {
         <Typography fontWeight={600} fontSize="16px">Profile Photo</Typography>
         <Box mt={3} display="flex" flexWrap="wrap" alignItems="flex-start">
           <Box sx={{ flexBasis: { xs: '100%', sm: '250px' }, flexGrow: 1, display: 'flex', alignItems: 'center', mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
-            <Avatar sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }} />
+            <Avatar src={user.profile_picture} sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }} />
             <Box ml={2} sx={{ width: '100%' }}>
-              <input type="file" id="upload-photo" hidden />
+              
+
+
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleProfilePicChange}
+                id="upload-photo"
+                hidden
+              />
               <label htmlFor="upload-photo">
                 <Button
                   variant="outlined"
                   component="span"
                   fullWidth
-                  sx={{ textTransform: 'none', color: '#E51C23', borderColor: '#E51C23', height: 36, fontSize: '14px', fontWeight: 500, bgcolor: '#fff', '&:hover': { bgcolor: '#FFEBEE' }, minWidth: 0, maxWidth: { xs: '100%', sm: 120 }, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  sx={{
+                    textTransform: 'none', color: '#E51C23', borderColor: '#E51C23',
+                    height: 36, fontSize: '14px', fontWeight: 500, bgcolor: '#fff',
+                    '&:hover': { bgcolor: '#FFEBEE' }, minWidth: 0,
+                    maxWidth: { xs: '100%', sm: 120 }, overflow: 'hidden',
+                    textOverflow: 'ellipsis', whiteSpace: 'nowrap'
+                  }}
                 >
                   Upload Photo
                 </Button>
               </label>
-              <Button sx={{ ml: 1, color: '#757575', textTransform: 'none', fontSize: '15px' }}>remove</Button>
+
+
+              <Button onClick={handleRemoveProfilePic} sx={{ ml: 1, color: '#757575', textTransform: 'none', fontSize: '15px' }}>remove</Button>
+
+              {uploading && (
+              <Typography variant="body2" color="text.secondary" mt={1}>
+                ⏳ Upload läuft...
+              </Typography>
+            )}
+
+              {saveMessage && !uploading &&(
+              <Typography sx={{ mt: 1, fontSize: '14px' }} color="success.main">
+                {saveMessage}
+              </Typography>
+)}
+
             </Box>
           </Box>
           <Box sx={{ flexBasis: { xs: '100%', sm: '350px' }, flexGrow: 2, mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
@@ -113,9 +157,20 @@ export default function UserInfo() {
         </Box>
 
         <Box display="flex" justifyContent="space-between" alignItems="center" mt={4} flexWrap="wrap">
-          <Button onClick={() => setConfirmOpen(true)} sx={{ textTransform: 'none', color: '#E51C23', fontSize: '14px', fontWeight: 500 }}>Delete account</Button>
-          <Button sx={{ textTransform: 'none', fontSize: '14px' }} onClick={() => setPwDialogOpen(true)}>Change password</Button>
-          <Button variant="contained" onClick={handleSaveChanges} sx={{ textTransform: 'none', backgroundColor: '#505050', color: '#fff', height: 40, fontWeight: 500, fontSize: '14px', boxShadow: '0px 2px 4px rgba(0,0,0,0.2)', '&:hover': { backgroundColor: '#404040' } }}>
+          <Button onClick={handleLogout} sx={{ textTransform: 'none', color: '#505050', fontSize: '14px', fontWeight: 500 }}>
+            Logout
+          </Button>
+          <Button onClick={() => setConfirmOpen(true)} sx={{ textTransform: 'none', color: '#E51C23', fontSize: '14px', fontWeight: 500 }}>
+            Delete account
+          </Button>
+          <Button sx={{ textTransform: 'none', fontSize: '14px' }} onClick={() => setPwDialogOpen(true)}>
+            Change password
+          </Button>
+          <Button variant="contained" onClick={handleSaveChanges} sx={{
+            textTransform: 'none', backgroundColor: '#505050', color: '#fff', height: 40,
+            fontWeight: 500, fontSize: '14px', boxShadow: '0px 2px 4px rgba(0,0,0,0.2)',
+            '&:hover': { backgroundColor: '#404040' }
+          }}>
             Save changes
           </Button>
           {saveMessage && <Typography color="success.main" mt={2}>{saveMessage}</Typography>}
