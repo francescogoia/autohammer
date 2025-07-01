@@ -63,22 +63,39 @@ const removeMaintenanceEntry = (idx) => {
 };
 
   // two constants to upload images to cloudinary
-  const uploadImage = async (file) => {
-    const formData = new FormData();
-    formData.append('image', file);
-    const res = await fetch('http://localhost:5001/api/upload', {
-      method: 'POST',
-      body: formData,
-    });
-    const data = await res.json();
-    return data.url; // Cloudinary URL
+  const uploadImage = async (file, category, idx) => {
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      console.log(`[uploadImage] Uploading file for ${category} [${idx}]:`, file);
+      const res = await fetch('http://localhost:5001/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`[uploadImage] Upload failed for ${category} [${idx}]: ${text}`);
+      }
+      const data = await res.json();
+      if (!data.url) throw new Error(`[uploadImage] No URL returned for ${category} [${idx}]`);
+      return data.url; // Cloudinary URL
+    } catch (err) {
+      console.error(`[uploadImage] Error uploading ${category} [${idx}]:`, err);
+      throw err;
+    }
   };
-  // TODO: is this function needed?
-  const uploadImages = async (files) => {
+
+  const uploadImages = async (files, category) => {
+    console.log(`[uploadImages] Uploading files for ${category}:`, files);
     const urls = [];
-    for (const file of files) {
-      const url = await uploadImage(file);
-      urls.push(url);
+    for (let i = 0; i < files.length; i++) {
+      try {
+        const url = await uploadImage(files[i], category, i);
+        urls.push(url);
+      } catch (err) {
+        setMessage(`Error uploading image in ${category} [${i}]: ${err.message}`);
+        throw err;
+      }
     }
     return urls;
   };
@@ -155,35 +172,46 @@ const removeMaintenanceEntry = (idx) => {
       setMessage('You must be logged in to create a listing.');
       return;
     }
-
     try {
       setMessage('Uploading images...');
-      // Upload images for each category
-      const exteriorUrls = await uploadImages(imageFiles.exteriorImages);
-      const interiorUrls = await uploadImages(imageFiles.interiorImages);
-      const serviceDocUrls = await uploadImages(imageFiles.serviceDocuments);
-      const mechanicalUrls = await uploadImages(imageFiles.mechanicalImages);
-      const otherUrls = await uploadImages(imageFiles.otherImages);
+      console.log('[handleSubmit] Starting image uploads...');
+      // Upload images for each category with logging
+      const exteriorUrls = await uploadImages(imageFiles.exteriorImages, 'exteriorImages');
+      console.log('[handleSubmit] exteriorImages uploaded:', exteriorUrls);
+      const interiorUrls = await uploadImages(imageFiles.interiorImages, 'interiorImages');
+      console.log('[handleSubmit] interiorImages uploaded:', interiorUrls);
+      const serviceDocUrls = await uploadImages(imageFiles.serviceDocuments, 'serviceDocuments');
+      console.log('[handleSubmit] serviceDocuments uploaded:', serviceDocUrls);
+      const mechanicalUrls = await uploadImages(imageFiles.mechanicalImages, 'mechanicalImages');
+      console.log('[handleSubmit] mechanicalImages uploaded:', mechanicalUrls);
+      const otherUrls = await uploadImages(imageFiles.otherImages, 'otherImages');
+      console.log('[handleSubmit] otherImages uploaded:', otherUrls);
 
       // Prepare payload with image URLs
       const payload = {
         ...formData,
+        kilometers: Number(formData.kilometers),
+        modelyear: Number(formData.modelyear),
+        power: Number(formData.power),
+        thresholdPrice: Number(formData.thresholdPrice),
         userID: user._id || user.id,
         exteriorImages: exteriorUrls,
         interiorImages: interiorUrls,
         serviceDocuments: serviceDocUrls,
         mechanicalImages: mechanicalUrls,
         otherImages: otherUrls,
-        verififactionStatus: 'pending'
+        verificationStatus: 'pending'
       };
-
+      console.log('[handleSubmit] Submitting payload:', payload);
       const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5001/api/cars', {
         method: 'POST',
+        /*
         headers: {
           'Content-Type': 'application/json',
           ...(token && { Authorization: `Bearer ${token}` })
         },
+        */
         body: JSON.stringify(payload)
       });
       let data;
@@ -209,9 +237,9 @@ const removeMaintenanceEntry = (idx) => {
           transmission: 'manual',
           fueltype: 'petrol',
           power: '',
-          options: [],
-          maintenanceHistory: [],
-          issuesAndWear: [],
+          options: '',
+          maintenanceHistory: '',
+          issuesAndWear: '',
           exteriorImages: [],
           interiorImages: [],
           serviceDocuments: [],
