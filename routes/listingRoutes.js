@@ -96,7 +96,7 @@ router.post('/:id/qa', async (req, res) => {
     }
 });
 
-// Update a Q&A entry in a listing --> answering a question
+// Update a Q&A entry in a listing --> answering a question and change vote count
 router.put('/:id/qa/:qaId', async (req, res) => {
     try {
         const listing = await Listing.findById(req.params.id);
@@ -107,15 +107,24 @@ router.put('/:id/qa/:qaId', async (req, res) => {
         if (!qaEntry) {
             return res.status(404).json({ message: 'Q&A entry not found' });
         }
-        qaEntry.answer = req.body.answer;
-        qaEntry.answered_at = new Date();
-        await listing.save();
+        if (req.body.answer !== undefined) {
+            qaEntry.answer = req.body.answer;
+            qaEntry.answered_at = new Date();
+        }
+        if (typeof req.body.vote_count === 'number') {
+            if (req.body.vote_count < 0) {
+                return res.status(400).json({ message: 'Vote count cannot be negative' });
+            }
+            qaEntry.vote_count = req.body.vote_count;
+        }await listing.save();
         res.status(200).json(qaEntry);
     } catch (error) {
         console.error('Error updating Q&A:', error);
         res.status(500).json({ message: 'Failed to update Q&A' });
     }
 });
+
+
 
 export default router;
 
