@@ -206,12 +206,11 @@ const removeMaintenanceEntry = (idx) => {
       const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5001/api/cars', {
         method: 'POST',
-        /*
         headers: {
           'Content-Type': 'application/json',
           ...(token && { Authorization: `Bearer ${token}` })
         },
-        */
+        
         body: JSON.stringify(payload)
       });
       let data;
