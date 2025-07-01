@@ -45,19 +45,18 @@ const theme = createTheme({
             display: 'block',
         },
     },
-    form: {
-        button: {
-            fontFamily: '"Rethink Sans", Arial, sans-serif',
-            textTransform: 'none', // no uppercase transformation
-            fontWeight: 500,
-            fontSize: '1rem',
-            color: '#ffffff', // white text for buttons
-            backgroundColor: '#FA2223', // red background for buttons
-            '&:hover': {
-                backgroundColor: '#D81B1C', // darker red on hover
-            },
+    
+    button: {
+        fontFamily: '"Rethink Sans", Arial, sans-serif',
+        fontWeight: 500,
+        fontSize: '1rem',
+        color: '#ffffff', // white text for buttons
+        backgroundColor: '#FA2223', // red background for buttons
+        '&:hover': {
+            backgroundColor: '#D81B1C', // darker red on hover
         },
-    }
+    },
+    
 });
 
 export default theme;
