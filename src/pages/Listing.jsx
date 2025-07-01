@@ -88,6 +88,64 @@ const Listing = () => {
                                         <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
                                             {qa.question}
                                         </Typography>
+                                        {/* upvote and downvote buttons */}
+                                        <Typography variant="body2" sx={{ ml: 2 }}>
+        Votes: {qa.vote_count ?? 0}
+        <button
+            onClick={async () => {
+                try {
+                    const newVoteCount = (qa.vote_count ?? 0) + 1;
+                    const res = await fetch(`http://localhost:5001/api/listings/${id}/qa/${qa._id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ vote_count: newVoteCount }),
+                    });
+                    if (!res.ok) {
+                        const errorJson = await res.json();
+                        const errorText = errorJson.message || "Failed to upvote";
+                        throw new Error(errorText);
+                    }
+                    const updatedQa = await res.json();
+                    setListing((prev) => {
+                        const newQa = prev.qa.map((item) =>
+                            item._id === qa._id ? { ...item, vote_count: updatedQa.vote_count } : item
+                        );
+                        return { ...prev, qa: newQa };
+                    });
+                } catch (err) {
+                    alert("Error upvoting: " + err.message);
+                }
+            }}
+            style={{ marginLeft: 8 }}
+        >▲</button>
+                <button
+            onClick={async () => {
+                try {
+                    const newVoteCount = (qa.vote_count ?? 0) - 1;
+                    const res = await fetch(`http://localhost:5001/api/listings/${id}/qa/${qa._id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ vote_count: newVoteCount }),
+                    });
+                    if (!res.ok) {
+                        const errorJson = await res.json();
+                        const errorText = errorJson.message || "Failed to downvote";
+                        throw new Error(errorText);
+                    }const updatedQa = await res.json();
+                    setListing((prev) => {
+                        const newQa = prev.qa.map((item) =>
+                            item._id === qa._id ? { ...item, vote_count: updatedQa.vote_count } : item
+                        );
+                        return { ...prev, qa: newQa };
+                    });
+                } catch (err) {
+                    alert("Error downvoting: " + err.message);
+                }
+            }}
+            style={{ marginLeft: 4 }}
+        >▼</button>
+    </Typography>
+
                                         {qa.answer ? (
                                             <Typography variant="body2" sx={{ ml: 2 }}>
                                                 {qa.answer}
