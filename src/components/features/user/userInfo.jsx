@@ -32,8 +32,8 @@ export default function UserInfo() {
     handleChangePassword,
     pwError,
     pwSuccess,
-    setPwSuccess,
-    setPwError,
+    //setPwSuccess, can be removed 
+    //setPwError,
     handleProfilePicChange,
     handleRemoveProfilePic,
     uploading,

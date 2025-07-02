@@ -48,15 +48,15 @@ function RegisterForm() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage({ type: 'success', text: '✅ Registration successful!' });
+        setMessage({ type: 'success', text: 'Registration successful!' });
         setFormData(initialState);
       } else {
-        setMessage({ type: 'error', text: `❌ Error: ${data.error || 'Unknown error'}` });
+        setMessage({ type: 'error', text: `Error: ${data.error || 'Unknown error'}` });
       }
       // eslint-disable-next-line no-unused-vars
     } catch (err) {
       // avoid client side information leak
-      setMessage({ type: 'error', text: '❌ Server error – please try again later' });
+      setMessage({ type: 'error', text: 'Server error – please try again later' });
     }
     setLoading(false);    // had an error here in console
   };

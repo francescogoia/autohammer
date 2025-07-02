@@ -24,10 +24,10 @@ export default function useUserInfo() {
 
     const formData = new FormData();
     formData.append('image', file);
-
+    formData.append('type', 'profile'); //saves it into the profile folder
     //loadfing
     setUploading(true); // Start
-    setSaveMessage('Bild wird hochgeladen...');
+    setSaveMessage('Picture will be uploaded...');
 
     try {
       const res = await fetch('http://localhost:5001/api/upload', {
@@ -52,24 +52,24 @@ export default function useUserInfo() {
       const errorText = await userRes.text();
       console.log('PATCH /me Response:', errorText);
 
-      if (!userRes.ok) throw new Error('Profilbild konnte nicht gespeichert werden.');
+      if (!userRes.ok) throw new Error('Profile picture could not be saved.');
 
       // User-Objekt im State aktualisieren
       setUser((prev) => prev ? { ...prev, profile_picture: imageUrl } : prev);
-      setSaveMessage('Profilbild aktualisiert!');
+      setSaveMessage('Profile picture updated!');
       setTimeout(() => setSaveMessage(''), 2000);
 
     } catch (err) {
-      alert('Fehler beim Hochladen: ' + err.message);
+      alert('Error during upload: ' + err.message);
     } finally {
-    setUploading(false); // ✅ Ende
+    setUploading(false); // End
     setTimeout(() => setSaveMessage(''), 3000);}
   };
 
   //remove picture
 const handleRemoveProfilePic = async () => {
   const token = localStorage.getItem('token');
-  if (!token) return alert('Kein Token gefunden.');
+  if (!token) return alert('No token found.');
 
   try {
     const res = await fetch(`${API_BASE}/me/remove-picture`, {
@@ -78,13 +78,13 @@ const handleRemoveProfilePic = async () => {
         Authorization: `Bearer ${token}`,
       },
     });
-    if (!res.ok) throw new Error('Fehler beim Entfernen des Bildes.');
+    if (!res.ok) throw new Error('Error when removing the image.');
 
     setUser(prev => prev ? { ...prev, profile_picture: '' } : prev);
-    setSaveMessage('Profilbild entfernt!');
+    setSaveMessage('Profile picture deleted!');
     setTimeout(() => setSaveMessage(''), 2000);
   } catch (err) {
-    alert('Fehler beim Entfernen: ' + err.message);
+    alert('Errors during deletion: ' + err.message);
   }
 };
   

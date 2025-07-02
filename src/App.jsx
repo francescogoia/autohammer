@@ -15,6 +15,9 @@ import Userinfo from './components/features/user/userInfo.jsx';
 import AuctionHistory from './pages/AuctionHistory.jsx';
 import ListingHistory from './pages/ListingHistory.jsx';
 import PaymentData from './pages/PaymentData.jsx';
+import Imprint from './pages/Imprint.jsx';
+import PictureGuide from './pages/PictureGuide.jsx';
+import AuctionSettings from './pages/AuctionSettings.jsx';
 
 
 function App() {
@@ -42,7 +45,10 @@ function App() {
                         <Route path="/ListingWizard" element={<ListingWizard />} />
                         <Route path="/user-info" element={<Userinfo />} />
 
-                        
+                        {/* Footer */}
+                        <Route path="/Imprint" element={<Imprint />} />
+                        <Route path="/PictureGuide" element={<PictureGuide />} />
+                        <Route path="/AuctionSettings" element={<AuctionSettings />} />
                         {/* 404 Not Found */}
                         <Route path="*" element={<div>404 - Page Not Found</div>} />
                     </Routes>
