@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link } from '@mui/material';
 import { alpha } from '@mui/material/styles';
+import { useRef } from 'react';
 
 function ListingWizard() {
   //declaring our constants or better our states
@@ -45,22 +46,22 @@ function ListingWizard() {
   });
   //constants to handle the maintenance histroy entry
   const handleMaintenanceChange = (idx, field, value) => {
-  const updated = maintenanceHistory.map((entry, i) =>
-    i === idx ? { ...entry, [field]: value } : entry
-  );
-  setMaintenanceHistory(updated);
-  setFormData({ ...formData, maintenanceHistory: updated });
-};
+    const updated = maintenanceHistory.map((entry, i) =>
+      i === idx ? { ...entry, [field]: value } : entry
+    );
+    setMaintenanceHistory(updated);
+    setFormData({ ...formData, maintenanceHistory: updated });
+  };
 
-const addMaintenanceEntry = () => {
-  setMaintenanceHistory([...maintenanceHistory, { date: '', description: '' }]);
-};
+  const addMaintenanceEntry = () => {
+    setMaintenanceHistory([...maintenanceHistory, { date: '', description: '' }]);
+  };
 
-const removeMaintenanceEntry = (idx) => {
-  const updated = maintenanceHistory.filter((_, i) => i !== idx);
-  setMaintenanceHistory(updated);
-  setFormData({ ...formData, maintenanceHistory: updated });
-};
+  const removeMaintenanceEntry = (idx) => {
+    const updated = maintenanceHistory.filter((_, i) => i !== idx);
+    setMaintenanceHistory(updated);
+    setFormData({ ...formData, maintenanceHistory: updated });
+  };
 
   // two constants to upload images to cloudinary
   const uploadImage = async (file, category, idx) => {
@@ -84,53 +85,68 @@ const removeMaintenanceEntry = (idx) => {
       throw err;
     }
   };
-
   const uploadImages = async (files, category) => {
-    console.log(`[uploadImages] Uploading files for ${category}:`, files);
-    const urls = [];
-    for (let i = 0; i < files.length; i++) {
-      try {
-        const url = await uploadImage(files[i], category, i);
-        urls.push(url);
-      } catch (err) {
-        setMessage(`Error uploading image in ${category} [${i}]: ${err.message}`);
-        throw err;
+      console.log(`[uploadImages] Uploading files for ${category}:`, files);
+      const urls = [];
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const url = await uploadImage(files[i], category, i);
+          urls.push(url);
+        } catch (err) {
+          setMessage(`Error uploading image in ${category} [${i}]: ${err.message}`);
+          throw err;
+        }
       }
-    }
-    return urls;
+      return urls;
   };
-  // function to count images and check if min requiremnts are met
+  // function to count images and return a color later used for the traffic light circles
   const countImages = (count, min) => {
-    if (count >= min) return 'green';
-    if (count >= min / 2) return 'yellow';
-    return 'red';
+      if (count >= min) return 'green';
+      if (count >= min / 2) return 'yellow';
+      return 'red';
   };
-   //handle image change for each category
+  //handle image change for each category including allowed file types and error handling
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
   const handleImageChange = (e, category) => {
     const files = Array.from(e.target.files);
+    const validFiles = [];
+    for (const file of files) {
+      if (!allowedTypes.includes(file.type)) {
+        setMessage(`Invalid file type for ${category}: ${file.name}. Only JPEG and PNG are allowed.`);
+      }else {
+        validFiles.push(file);
+      }
+    }
     setImageFiles(prev => ({
       ...prev,
-      [category]: [...prev[category], ...files]
+      [category]: [...prev[category], ...validFiles]
     }));
   };
-  //with this constant we can remove uploaded images before submitting the form
+  //with this constant we can remove uploaded images before submiting the form
   const handleRemoveImage = (category, idx) => {
-  setImageFiles(prev => ({
-    ...prev,
-    [category]: prev[category].filter((_, i) => i !== idx)
-  }));
-};
+    setImageFiles(prev => ({
+      ...prev,
+      [category]: prev[category].filter((_, i) => i !== idx)
+    }));
+  };
   const handleChange = (e) => {
+    const { name, value } = e.target;
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [name]: value
     });
     setFormErrors({
       ...formErrors,
-      [e.target.name]: ''
+      [name]: ''
     }
     )
   };
+  //ref as reference to make scroll to error field possible
+  const informationRef = useRef(null);
+  const detailRefTop = useRef(null)
+  const detailRefBottom = useRef(null)
+  const pictureRef = useRef(null)
+  const auctionRef = useRef(null)
   //validation function that enables error handling
   const validate = () => {
     const errors = {};
@@ -155,6 +171,32 @@ const removeMaintenanceEntry = (idx) => {
     if (!formData.power || isNaN(formData.power) || formData.power <= 0) {
       errors.power = 'Power must be a positive number.';
     }
+    if (!formData.options || formData.options.length === 0) {
+      errors.options = 'At least one option must be provided.';
+    }
+    
+    if (!formData.options.every(opt => opt.trim().length > 2)) {
+      errors.options = 'Each option must be at least 3 characters long.';
+    }
+    if (
+      !Array.isArray(formData.maintenanceHistory) ||
+      !formData.maintenanceHistory.every(entry => entry.description && entry.description.length >= 5)
+    ) {
+      errors.maintenanceHistory = 'Each maintenance entry must have a description of at least 5 characters.';
+    }
+    //TODO: set image constraints live
+    /*
+    if (formData.exteriorImages.length < 10) {
+      errors.exteriorImages = 'At least 10 exterior images are required.';
+    }
+    /*
+    if (formData.interiorImages.length < 10) {
+      errors.interiorImages = 'At least 10 interior images are required.';
+    }
+    if (formData.serviceDocuments.length < 1) {
+      errors.serviceDocuments = 'At least 1 service document image is required.';
+    }
+    */
     if (isNaN(formData.thresholdPrice)  ) {
       errors.thresholdPrice = 'Threshold price must be a positive number.';
     }
@@ -163,8 +205,28 @@ const removeMaintenanceEntry = (idx) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const errors = validate();
+    setFormErrors(errors);
+    if (formErrors.title || formErrors.description) {
+      informationRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (formErrors.make || formErrors.model || formErrors.kilometers || formErrors.modelyear || formErrors.power) {
+      detailRefTop.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (formErrors.options || formErrors.maintenanceHistory) {
+      detailRefBottom.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (formErrors.exteriorImages || formErrors.interiorImages || formErrors.serviceDocuments || formErrors.mechanicalImages || formErrors.otherImages) {
+      pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    // TODO: debug thresholdPrice as there are currently no requirements for this value
+    if (formErrors.thresholdPrice) {
+      auctionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
       return;
     }
     //TODO: validate the token and its age instead of an user
@@ -236,9 +298,9 @@ const removeMaintenanceEntry = (idx) => {
           transmission: 'manual',
           fueltype: 'petrol',
           power: '',
-          options: '',
-          maintenanceHistory: '',
-          issuesAndWear: '',
+          options: [],
+          maintenanceHistory: [],
+          issuesAndWear: [],
           exteriorImages: [],
           interiorImages: [],
           serviceDocuments: [],
@@ -286,7 +348,7 @@ const removeMaintenanceEntry = (idx) => {
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
             <Typography variant="h6" mb={2}>Basic Information</Typography>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box width={200} mr={2}>
+              <Box width={200} mr={2} ref={informationRef}>
                 <Typography variant="caption">A short, catchy title for your listing.</Typography>
               </Box>
               <TextField
@@ -323,7 +385,7 @@ const removeMaintenanceEntry = (idx) => {
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
             <Typography variant="h5" mb={0}>Car Details</Typography>
             <Typography variant="h7" mb={4}>Add all facts and features of your car.</Typography>
-            <Box display="flex" alignItems="center" mb={2}>
+            <Box display="flex" alignItems="center" mb={2} ref={detailRefTop}>
               <Box width={200} mr={2}>
                 <Typography variant="caption">Make</Typography>
               </Box>
@@ -440,7 +502,7 @@ const removeMaintenanceEntry = (idx) => {
                 fullWidth
               />
             </Box>
-            <Box display="flex" alignItems="center" mb={2}>
+            <Box display="flex" alignItems="center" mb={2} ref={detailRefBottom}>
               <Box width={200} >
                 <Typography variant="caption" mb={1}><b>Options</b></Typography> <br />
                 <Typography variant="caption">Provide a list of options included in your car.</Typography>
@@ -486,6 +548,8 @@ const removeMaintenanceEntry = (idx) => {
                 label="Description"
                 required
                 value={entry.description}
+                error={!!formErrors.maintenanceHistory}
+                helperText={formErrors.maintenanceHistory}
                 onChange={e => handleMaintenanceChange(idx, 'description', e.target.value)}
                 sx={{ ml: 2, width: 210 }}
               />
@@ -535,7 +599,7 @@ const removeMaintenanceEntry = (idx) => {
               <Link href='#'>CarHammer image guide</Link> <br />
             </Typography>
             {/*"check the amount of images you uploaded"*/}
-            <Box display="flex"  mt={5} alignItems="center" justifyContent="center" mb={2}>
+            <Box display="flex"  mt={5} alignItems="center" justifyContent="center" mb={2} ref={pictureRef}>
               <Box display="flex" alignItems="center" flexWrap="wrap">
                 <Box minWidth={50} >
                   <Typography variant="subtitle2" mt={1} mr={1}>Exterior<br />Images</Typography> 
@@ -583,6 +647,7 @@ const removeMaintenanceEntry = (idx) => {
                       alt="preview"
                       style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
                     />
+                    {/*Button to remove image; just a simple red x --> this is repeated for all other images */}
                     <Button
                       size="small"
                       onClick={() => handleRemoveImage('exteriorImages', idx)}
@@ -604,7 +669,15 @@ const removeMaintenanceEntry = (idx) => {
                     </Button>
                   </Box>
                 ))}
+                <Box mb={2}>
+                  {formErrors.exteriorImages && ( 
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {formErrors.exteriorImages}
+                    </Typography>
+                  )}
+                </Box>
               </Box>
+
             </Box>
             <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
               <Typography variant="subtitle1" mb={1}>Interior Images (min. 10)</Typography>
@@ -643,6 +716,13 @@ const removeMaintenanceEntry = (idx) => {
                     </Button>
                   </Box>
                 ))}
+                <Box mb={2}>
+                  {formErrors.interiorImages && ( 
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {formErrors.interiorImages}
+                    </Typography>
+                  )}
+                </Box>
               </Box>
             </Box>
             <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
@@ -682,6 +762,13 @@ const removeMaintenanceEntry = (idx) => {
                     </Button>
                   </Box>
                 ))}
+                <Box mb={2}>
+                  {formErrors.serviceDocuments && ( 
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {formErrors.serviceDocuments}
+                    </Typography>
+                  )}
+                </Box>
               </Box>
             </Box>
             <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
@@ -766,7 +853,7 @@ const removeMaintenanceEntry = (idx) => {
             <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
               <Typography variant="h5" mb={1}>Auction Details</Typography>
               <Typography variant="h7" mb={1}>Configure your English Auction</Typography>
-              <Box display="flex" alignItems="center" mb={2} mt={2}>
+              <Box display="flex" alignItems="center" mb={2} mt={2} ref={auctionRef}>
                 <Box width={200} mr={2}>
                   <Typography variant="caption">Enter a treshhold your auction has to reach.</Typography>
                 </Box>
@@ -802,12 +889,17 @@ const removeMaintenanceEntry = (idx) => {
               variant="contained"
               color="company"
               sx={{
-                mt: 2, mb: 4, py: 1.5, fontWeight: 'bold', color: '#fff',
+                mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
                 '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
               }}>
               Submit Listing
             </Button>
-            {message && <Alert severity={message.startsWith('Error') ? 'error' : 'success'}>{message}</Alert>}
+            {Object.values(formErrors).some(Boolean) && (
+              <Typography color="error" sx={{ mt: 2 }}>
+                Please correct the highlighted errors above.
+              </Typography>
+            )}
+            {message && <Typography mb={5}><Alert severity={message.startsWith('Error') ? 'error' : 'success'}>{message}</Alert></Typography>}
           </form>
         </div>
       </>
