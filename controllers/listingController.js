@@ -1,9 +1,17 @@
 import Listing from '../models/Listing.js';
-import { buildCarFilter, buildListingFilter, buildAggregationMatchConditions, buildCarMatchConditions } from '../utils/filterBuilder.js';
-import { transformListingCard, transformNearbyListingCard, transformFeaturedListing } from '../utils/dataTransformer.js';
-import { buildPagination, createEmptyResponse } from '../utils/pagination.js';
-import { handleError, handleNotFound, handleBadRequest } from '../utils/errorHandler.js';
-import { getMatchingCarIds } from '../utils/carHelpers.js';
+import {
+    buildCarFilter,
+    buildListingFilter,
+    buildAggregationMatchConditions,
+    buildCarMatchConditions
+} from '../utils/filterBuilder.js';
+import {
+    transformListingCard,
+    transformNearbyListingCard,
+} from '../utils/listingDataTransformer.js';
+import {buildPagination, createEmptyResponse} from '../utils/pagination.js';
+import {handleError, handleNotFound, handleBadRequest} from '../utils/errorHandler.js';
+import {getMatchingCarIds} from '../utils/carHelpers.js';
 
 // TODO - delete this function once frontend is updated to use new endpoints
 export async function getAllListings(req, res) {
@@ -20,17 +28,17 @@ export async function getListingCards(req, res) {
     try {
         const carFilter = buildCarFilter(req.query);
         const listingFilter = buildListingFilter(req.query);
-        const { pageNum, limitNum, skip } = buildPagination(req.query.page, req.query.limit);
+        const {pageNum, limitNum, skip} = buildPagination(req.query.page, req.query.limit);
 
         // Handle car filtering if needed
         if (Object.keys(carFilter).length > 0) {
             const carIds = await getMatchingCarIds(carFilter);
-            
+
             if (carIds.length === 0) {
-                return res.json(createEmptyResponse(req.query, { pageNum, limitNum }));
+                return res.json(createEmptyResponse(req.query, {pageNum, limitNum}));
             }
-            
-            listingFilter.car = { $in: carIds };
+
+            listingFilter.car = {$in: carIds};
         }
 
         // Execute queries in parallel for better performance
@@ -38,7 +46,7 @@ export async function getListingCards(req, res) {
             Listing.find(listingFilter)
                 .populate({
                     path: 'car', // populate prev only referenced car field with
-                    select: 'make model year kilometers images' // the actual car data we select here
+                    select: 'make model year kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages' // the actual car data we select here
                 })
                 .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
                 .skip(skip)
@@ -59,6 +67,8 @@ export async function getListingCards(req, res) {
             }
         });
 
+        console.log("Listing cards response sent successfully:", transformedCards);
+
     } catch (err) {
         handleError(res, err, 'Failed to fetch listing cards');
     }
@@ -67,7 +77,7 @@ export async function getListingCards(req, res) {
 // Get listing cards sorted by geographic distance (with filtering)
 export async function getNearbyListingCards(req, res) {
     try {
-        const { lat, lng, limit = '50' } = req.query;
+        const {lat, lng, limit = '50'} = req.query;
 
         // Validate coordinates
         if (!lat || !lng) {
@@ -108,12 +118,12 @@ export async function getNearbyListingCards(req, res) {
                     as: 'car'
                 }
             },
-            { $unwind: '$car' }
+            {$unwind: '$car'}
         ];
 
         // Add car filtering if needed
         if (Object.keys(carMatchConditions).length > 0) {
-            pipeline.push({ $match: carMatchConditions });
+            pipeline.push({$match: carMatchConditions});
         }
 
         // Add projection and limit
@@ -124,7 +134,7 @@ export async function getNearbyListingCards(req, res) {
                     'car.model': 1,
                     'car.year': 1,
                     'car.kilometers': 1,
-                    'car.images': { $slice: ['$car.images', 1] },
+                    'car.images': {$slice: ['$car.images', 1]},
                     current_high_bid: 1,
                     endDate: 1,
                     'location.city': 1,
@@ -137,7 +147,7 @@ export async function getNearbyListingCards(req, res) {
                     created_at: 1
                 }
             },
-            { $limit: limitNum }
+            {$limit: limitNum}
         );
 
         const cards = await Listing.aggregate(pipeline);
@@ -146,7 +156,7 @@ export async function getNearbyListingCards(req, res) {
         res.json({
             cards: transformedCards,
             total_count: transformedCards.length,
-            user_location: { lat: latitude, lng: longitude },
+            user_location: {lat: latitude, lng: longitude},
             filters_applied: {
                 ...req.query,
                 sorted_by: 'geographic_distance'
@@ -167,8 +177,8 @@ export async function getFeaturedListing(req, res) {
         const [cards, totalCount] = await Promise.all([
             Listing.find(listingFilter)
                 .populate({
-                    path: 'car', // popule the prev referenced car field with
-                    select: 'make model year kilometers images' // the actual car data we select here
+                    path: 'car', // populate the prev referenced car field with
+                    select: 'make model year kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages' // the actual car data we select here
                 })
                 .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
                 .lean(), // instead of mongoose document objects we only plain js object
@@ -192,7 +202,7 @@ export async function getFeaturedListing(req, res) {
             }
         });
 
-        console.log("Featured listing response sent successfully:", transformedCards);
+        // console.log("Featured listing response sent successfully:", transformedCards);
 
     } catch (err) {
         handleError(res, err, 'Failed to fetch featured listing');
