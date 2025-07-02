@@ -14,6 +14,9 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 function ListingCard({listing}) {
+
+    console.log("ListingCard props:", listing);
+
     const [timeRemaining, setTimeRemaining] = useState('');
 
     // Format price to EUR
@@ -113,7 +116,7 @@ function ListingCard({listing}) {
         <Card
             sx={{
                 height: '100%',
-                minWidth: 353,
+                minWidth: 300,
                 display: 'flex',
                 flexDirection: 'column',
                 cursor: 'pointer',
@@ -129,7 +132,7 @@ function ListingCard({listing}) {
             <CardMedia
                 component="img"
                 height="180"
-                image={listing.first_image}
+                image={listing.images?.exterior?.[0]}
                 alt={`${listing.make} ${listing.model}`}
                 sx={{objectFit: 'cover'}}
             />
@@ -137,19 +140,13 @@ function ListingCard({listing}) {
             <CardContent sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}
                 >
                 {/* Car title */}
-                <Typography variant="h5" color="text.secondary" sx={{mb: 1}}>
-                    {listing.car?.title}
-                </Typography>
-
-
-                
                 <Typography variant="h6" component="h3" sx={{fontWeight: 'bold', mb: 1}}>
-                    {listing.car?.modelyear} {listing.car?.make} {listing.car?.model}
+                    {listing.year} {listing.make} {listing.model}
                 </Typography>
 
                 {/* Kilometers */}
                 <Typography variant="body2" color="text.secondary" sx={{mb: 1}}>
-                    {listing.car?.kilometers !== undefined ? formatKilometers(listing.car.kilometers) : ''}
+                    {listing.kilometers !== undefined ? formatKilometers(listing.kilometers) : ''}
                 </Typography>
 
                 {/* Location */}

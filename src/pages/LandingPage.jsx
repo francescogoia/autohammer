@@ -79,7 +79,7 @@ function LandingPage() {
             <FeaturedListings featuredCards={featuredCards} />
 
             {/* Regular Listings Grid */}
-            <ListingGrid listings={listingCards} />
+            <ListingGrid listingCards={listingCards} />
         </>
     );
 }

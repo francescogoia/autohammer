@@ -71,18 +71,18 @@ function FeaturedCard({ listing }) {
         navigate(`/listing/${listing._id}`);
     };
 
-    // Placeholder images if not available
-    const mainImage = listing.first_image || 'https://placehold.co/600x400/e0e0e0/666666?text=Car+Image';
+    // Extract images from the new backend structure
+    const mainImage = (listing.images?.exterior?.[0]) || 'https://placehold.co/600x400/e0e0e0/666666?text=Car+Image';
     const smallImages = [
-        listing.interior_image || 'https://placehold.co/200x150/e0e0e0/666666?text=Interior',
-        listing.engine_image || 'https://placehold.co/200x150/e0e0e0/666666?text=Engine',
-        listing.detail_image || 'https://placehold.co/200x150/e0e0e0/666666?text=Details'
+        (listing.images?.interior?.[0]) || 'https://placehold.co/200x150/e0e0e0/666666?text=Interior',
+        (listing.images?.mechanical?.[0]) || 'https://placehold.co/200x150/e0e0e0/666666?text=Engine'
     ];
 
     return (
         <Card
             sx={{
                 maxWidth: '100%',
+                minWidth: 500,
                 height: 'auto',
                 cursor: 'pointer',
                 transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
@@ -103,7 +103,7 @@ function FeaturedCard({ listing }) {
             {/* Image Gallery Section */}
             <Box sx={{ display: 'flex', height: 200, gap: 1 }}>
                 {/* Main Hero Image */}
-                <Box sx={{ position: 'relative', flex: '2', minWidth: 0 }}>
+                <Box sx={{ position: 'relative', flex: '2'}}>
                     <Box
                         component="img"
                         src={mainImage}
@@ -158,7 +158,7 @@ function FeaturedCard({ listing }) {
                 </Box>
 
                 {/* Side Images */}
-                <Box sx={{ flex: '1', display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
+                <Box sx={{ flex: '1', display: 'flex', flexDirection: 'column', gap: 1 }}>
                     {smallImages.map((image, index) => (
                         <Box 
                             key={index}
@@ -176,7 +176,7 @@ function FeaturedCard({ listing }) {
                                     width: '100%',
                                     height: '100%',
                                     objectFit: 'cover',
-                                    borderRadius: index === 0 ? '0 4px 0 0' : index === 2 ? '0 0 4px 0' : '0'
+                                    borderRadius: index === 0 ? '0 4px 0 0' : '0 0 4px 0'
                                 }}
                             />
                         </Box>

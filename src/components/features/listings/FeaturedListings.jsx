@@ -8,12 +8,12 @@ function FeaturedListings({ featuredCards = [] }) {
 
     const getCardWidth = () => {
         if (scrollRef.current) {
-            const firstCard = scrollRef.current.querySelector('[data-featuredThey-element]');
+            const firstCard = scrollRef.current.querySelector('[data-featured-element]');
             if (firstCard) {
                 return firstCard.getBoundingClientRect().width;
             }
         }
-        return window.innerWidth * 0.3333; // fallback to 33.33vw
+        return window.innerWidth >= 1200 ? window.innerWidth * 0.5 : window.innerWidth; // fallback: 50% for lg+, 100% for smaller
     };
 
     const scrollLeft = () => {
@@ -77,7 +77,17 @@ function FeaturedListings({ featuredCards = [] }) {
                 }}
             >
                 {featuredCards.map((listing) => (
-                    <Box key={`featured-${listing._id}`} sx={{ minWidth: '33.33vw', maxWidth: '33.33vw', flexShrink: 0 }} data-featured-element>
+                    <Box 
+                        key={`featured-${listing._id}`} 
+                        sx={{ 
+                            flexGrow: 0,
+                            flexShrink: 0,
+                            flexBasis: { xs: 'calc(100% - 24px)', lg: 'calc(50% - 12px)' },
+                            minWidth: 0,
+                            '& > *': { minWidth: 'unset !important', width: '100%' }
+                        }} 
+                        data-featured-element
+                    >
                         <FeaturedCard listing={listing} />
                     </Box>
                 ))}
