@@ -1,10 +1,15 @@
 import mongoose from "mongoose";
+const maintenanceHistorySchema = new mongoose.Schema({
+  date: { type: String, required: true },
+  description: { type: String, required: true, minlength: 5, maxlength: 200 }
+}, { _id: false });
 
 const carSchema = new mongoose.Schema({
    title: {
       type: String,
       title: 'Title',
       description: 'A short title for your listing',
+      required: true,
       minLength: 5,
       maxLength: 100
     },
@@ -48,7 +53,7 @@ const carSchema = new mongoose.Schema({
       title: 'Transmission',
       description: 'The transmission type of your car (e.g. petrol, diesel, electric)',
       enum: ['manual', 'automatic', 'other'],
-      default: 'petrol'
+      default: 'manual'
     },
     fueltype: {
       type: String,
@@ -65,114 +70,22 @@ const carSchema = new mongoose.Schema({
       maximum: 2000
     },
     //options like LED lights, sunroof, etc. that can be added as a list
-    options: {
-      type: 'array',
-      title: 'Options',
-      description: 'Additional features or options for your car',
-      items: {
-        type: String,
-        minLength: 2,
-        maxLength: 50
-      },
-      uniqueItems: true
-    },
-    maintenanceHistory: {
-      type: 'array',
-      title: 'Maintenance History',
-      description: 'List of maintenance records for the car',
-      items: {
-        type: 'object',
-        properties: {
-          date: {
-            type: String,
-            format: 'date',
-            title: 'Date of Maintenance'
-          },
-          description: {
-            type: String,
-            title: 'Description of Work Done',
-            minLength: 5,
-            maxLength: 200
-          }
-        },
-        required: ['date', 'description']
-      }
-    },
-    //issues and wear, provide a list of known issues or wear and tear
-    issuesAndWear: {
-      type: 'array',
-      title: 'Issues and Wear',
-      description: 'List of known issues or wear and tear on the car',
-      items: {
-        type: String,
-        minLength: 5,
-        maxLength: 200
-      },
-      uniqueItems: true
-    },
-    //images
-    exteriorImages: {
-      type: 'array',
-      title: 'Exterior Images',
-      description: 'Images of the car\'s exterior',
-      items: {
-        type: String,
-        format: 'uri',
-        title: 'Image URL'
-      },
-      minItems: 10,
-      maxItems: 20
-    },
-    interiorImages: {
-      type: 'array',
-      title: 'Interior Images',
-      description: 'Images of the car\'s interior',
-      items: {
-        type: String,
-        format: 'uri',
-        title: 'Image URL'
-      },
-      minItems: 10,
-      maxItems: 20
-    },
-
-    serviceDocuments: {
-      type: 'array',
-      title: 'Service Documents',
-      description: 'Documents related to the car\'s service history',
-      items: {
-        type: String,
-        format: 'uri',
-        title: 'Document URL'
-      },
-      minItems: 2,
-      maxItems: 10
-    },
-    mechanicalImages: {
-      type: 'array',
-      title: 'Mechanical Images',
-      description: 'Images of the car\'s mechanical components',
-      items: {
-        type: String,
-        format: 'uri',
-        title: 'Image URL'
-      },
-      minItems: 0,
-      maxItems: 15
-    }, 
-    otherImages: {
-      type: 'array',
-      title: 'Other Images',
-      description: 'Any other images related to the car',
-      items: {
-        type: String,
-        format: 'uri',
-        title: 'Image URL'
-      },
-      minItems: 0,
-      maxItems: 15
-    },
-    //Auction settings
+    options: [{ 
+      type: String, 
+      minlength: 2, 
+      maxlength: 50 
+    }],
+    maintenanceHistory: [maintenanceHistorySchema],
+    issuesAndWear: [{ 
+      type: String, 
+      minlength: 5, 
+      maxlength: 200
+     }],
+    exteriorImages: [{ type: String }],
+    interiorImages: [{ type: String }],
+    serviceDocuments: [{ type: String }],
+    mechanicalImages: [{ type: String }],
+    otherImages: [{ type: String }],
     thresholdPrice: {
       type: Number,
       title: 'Threshold Price',
@@ -189,6 +102,7 @@ const carSchema = new mongoose.Schema({
     //Seller information
     userID: {
       type: String,
+      required: true,
       title: 'User ID',
       description: 'The ID of the user listing the car',
       minLength: 1
@@ -201,6 +115,8 @@ const carSchema = new mongoose.Schema({
       default: 'pending'
     }
   });
+
+  
 
 
 export default mongoose.model('Car', carSchema);
