@@ -10,7 +10,7 @@ const router = express.Router();
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
-    folder: 'car-images', 
+    folder: 'car-images', //TODO: userprofiles are also saved here (maybe rename?)
     allowed_formats: ['jpg', 'jpeg', 'png'],
   },
 });

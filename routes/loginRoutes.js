@@ -1,4 +1,3 @@
-// routes/loginRoutes.js
 import express from 'express';
 import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
@@ -21,7 +20,7 @@ router.post('/login', async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ error: 'Wrong E-Mail or Password - Check2' });
     }
- // 3. JWT generieren
+ // 3. JWT generate
     const payload = { id: user._id, email: user.email };
     const token = jwt.sign(payload, process.env.JWT_SECRET, {
       expiresIn: process.env.JWT_EXPIRES_IN || '1d'
@@ -36,8 +35,8 @@ router.post('/login', async (req, res) => {
       profile_picture: user.profile_picture
     };
 
-    // 4. Antwort mit Token senden
-    res.json({ message: '✅ Login erfolgreich', token, user: userInfo });
+    // 4. Send answer with token and user info
+    res.json({ message: 'Login erfolgreich', token, user: userInfo });
   } catch (err) {
     console.error('Login-Fehler:', err);
     res.status(500).json({ error: 'Serverfehler' });
