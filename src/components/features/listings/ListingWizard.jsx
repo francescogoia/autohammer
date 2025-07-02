@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography } from '@mui/material';
+import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link } from '@mui/material';
 import { alpha } from '@mui/material/styles';
+import { useRef } from 'react';
 
 function ListingWizard() {
   //declaring our constants or better our states
@@ -29,6 +30,9 @@ function ListingWizard() {
   });
   const [message, setMessage] = useState('');
   const [formErrors, setFormErrors] = useState({});
+  const [optionsInput, setOptionsInput] = useState('');
+  const [issuesInput, setIssuesInput] = useState('');
+  const [maintenanceHistory, setMaintenanceHistory] = useState([{ date: '', description: '' }]);
   const [user, setUser] = useState(() => {
     const localUser = localStorage.getItem('user');
     return localUser ? JSON.parse(localUser) : null;
@@ -40,43 +44,110 @@ function ListingWizard() {
     mechanicalImages: [],
     otherImages: []
   });
-  //handle image change for each category
+  //constants to handle the maintenance histroy entry
+  const handleMaintenanceChange = (idx, field, value) => {
+    const updated = maintenanceHistory.map((entry, i) =>
+      i === idx ? { ...entry, [field]: value } : entry
+    );
+    setMaintenanceHistory(updated);
+    setFormData({ ...formData, maintenanceHistory: updated });
+  };
+
+  const addMaintenanceEntry = () => {
+    setMaintenanceHistory([...maintenanceHistory, { date: '', description: '' }]);
+  };
+
+  const removeMaintenanceEntry = (idx) => {
+    const updated = maintenanceHistory.filter((_, i) => i !== idx);
+    setMaintenanceHistory(updated);
+    setFormData({ ...formData, maintenanceHistory: updated });
+  };
+
+  // two constants to upload images to cloudinary
+  const uploadImage = async (file, category, idx) => {
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      console.log(`[uploadImage] Uploading file for ${category} [${idx}]:`, file);
+      const res = await fetch('http://localhost:5001/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`[uploadImage] Upload failed for ${category} [${idx}]: ${text}`);
+      }
+      const data = await res.json();
+      if (!data.url) throw new Error(`[uploadImage] No URL returned for ${category} [${idx}]`);
+      return data.url; // Cloudinary URL
+    } catch (err) {
+      console.error(`[uploadImage] Error uploading ${category} [${idx}]:`, err);
+      throw err;
+    }
+  };
+  const uploadImages = async (files, category) => {
+      console.log(`[uploadImages] Uploading files for ${category}:`, files);
+      const urls = [];
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const url = await uploadImage(files[i], category, i);
+          urls.push(url);
+        } catch (err) {
+          setMessage(`Error uploading image in ${category} [${i}]: ${err.message}`);
+          throw err;
+        }
+      }
+      return urls;
+  };
+  // function to count images and return a color later used for the traffic light circles
+  const countImages = (count, min) => {
+      if (count >= min) return 'green';
+      if (count >= min / 2) return 'yellow';
+      return 'red';
+  };
+  //handle image change for each category including allowed file types and error handling
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
   const handleImageChange = (e, category) => {
     const files = Array.from(e.target.files);
+    const validFiles = [];
+    for (const file of files) {
+      if (!allowedTypes.includes(file.type)) {
+        setMessage(`Invalid file type for ${category}: ${file.name}. Only JPEG and PNG are allowed.`);
+      }else {
+        validFiles.push(file);
+      }
+    }
     setImageFiles(prev => ({
       ...prev,
-      [category]: files
+      [category]: [...prev[category], ...validFiles]
     }));
   };
-  const uploadImage = async (file) => {
-    const formData = new FormData();
-    formData.append('image', file);
-    const res = await fetch('http://localhost:5001/api/upload', {
-      method: 'POST',
-      body: formData,
-    });
-    const data = await res.json();
-    return data.url; // Cloudinary URL
-  };
-  const uploadImages = async (files) => {
-    const urls = [];
-    for (const file of files) {
-      const url = await uploadImage(file);
-      urls.push(url);
-    }
-    return urls;
+  //with this constant we can remove uploaded images before submiting the form
+  const handleRemoveImage = (category, idx) => {
+    setImageFiles(prev => ({
+      ...prev,
+      [category]: prev[category].filter((_, i) => i !== idx)
+    }));
   };
   const handleChange = (e) => {
+    const { name, value } = e.target;
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [name]: value
     });
     setFormErrors({
       ...formErrors,
-      [e.target.name]: ''
+      [name]: ''
     }
     )
   };
+  //ref as reference to make scroll to error field possible
+  const informationRef = useRef(null);
+  const detailRefTop = useRef(null)
+  const detailRefBottom = useRef(null)
+  const pictureRef = useRef(null)
+  const auctionRef = useRef(null)
+  //validation function that enables error handling
   const validate = () => {
     const errors = {};
     if (!formData.title || formData.title.length < 5) {
@@ -100,6 +171,32 @@ function ListingWizard() {
     if (!formData.power || isNaN(formData.power) || formData.power <= 0) {
       errors.power = 'Power must be a positive number.';
     }
+    if (!formData.options || formData.options.length === 0) {
+      errors.options = 'At least one option must be provided.';
+    }
+    
+    if (!formData.options.every(opt => opt.trim().length > 2)) {
+      errors.options = 'Each option must be at least 3 characters long.';
+    }
+    if (
+      !Array.isArray(formData.maintenanceHistory) ||
+      !formData.maintenanceHistory.every(entry => entry.description && entry.description.length >= 5)
+    ) {
+      errors.maintenanceHistory = 'Each maintenance entry must have a description of at least 5 characters.';
+    }
+    //TODO: set image constraints live
+    /*
+    if (formData.exteriorImages.length < 10) {
+      errors.exteriorImages = 'At least 10 exterior images are required.';
+    }
+    /*
+    if (formData.interiorImages.length < 10) {
+      errors.interiorImages = 'At least 10 interior images are required.';
+    }
+    if (formData.serviceDocuments.length < 1) {
+      errors.serviceDocuments = 'At least 1 service document image is required.';
+    }
+    */
     if (isNaN(formData.thresholdPrice)  ) {
       errors.thresholdPrice = 'Threshold price must be a positive number.';
     }
@@ -108,8 +205,28 @@ function ListingWizard() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const errors = validate();
+    setFormErrors(errors);
+    if (formErrors.title || formErrors.description) {
+      informationRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (formErrors.make || formErrors.model || formErrors.kilometers || formErrors.modelyear || formErrors.power) {
+      detailRefTop.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (formErrors.options || formErrors.maintenanceHistory) {
+      detailRefBottom.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (formErrors.exteriorImages || formErrors.interiorImages || formErrors.serviceDocuments || formErrors.mechanicalImages || formErrors.otherImages) {
+      pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    // TODO: debug thresholdPrice as there are currently no requirements for this value
+    if (formErrors.thresholdPrice) {
+      auctionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
       return;
     }
     //TODO: validate the token and its age instead of an user
@@ -117,28 +234,37 @@ function ListingWizard() {
       setMessage('You must be logged in to create a listing.');
       return;
     }
-
     try {
       setMessage('Uploading images...');
-      // Upload images for each category
-      const exteriorUrls = await uploadImages(imageFiles.exteriorImages);
-      const interiorUrls = await uploadImages(imageFiles.interiorImages);
-      const serviceDocUrls = await uploadImages(imageFiles.serviceDocuments);
-      const mechanicalUrls = await uploadImages(imageFiles.mechanicalImages);
-      const otherUrls = await uploadImages(imageFiles.otherImages);
+      console.log('[handleSubmit] Starting image uploads...');
+      // Upload images for each category with logging
+      const exteriorUrls = await uploadImages(imageFiles.exteriorImages, 'exteriorImages');
+      console.log('[handleSubmit] exteriorImages uploaded:', exteriorUrls);
+      const interiorUrls = await uploadImages(imageFiles.interiorImages, 'interiorImages');
+      console.log('[handleSubmit] interiorImages uploaded:', interiorUrls);
+      const serviceDocUrls = await uploadImages(imageFiles.serviceDocuments, 'serviceDocuments');
+      console.log('[handleSubmit] serviceDocuments uploaded:', serviceDocUrls);
+      const mechanicalUrls = await uploadImages(imageFiles.mechanicalImages, 'mechanicalImages');
+      console.log('[handleSubmit] mechanicalImages uploaded:', mechanicalUrls);
+      const otherUrls = await uploadImages(imageFiles.otherImages, 'otherImages');
+      console.log('[handleSubmit] otherImages uploaded:', otherUrls);
 
       // Prepare payload with image URLs
       const payload = {
         ...formData,
+        kilometers: Number(formData.kilometers),
+        modelyear: Number(formData.modelyear),
+        power: Number(formData.power),
+        thresholdPrice: Number(formData.thresholdPrice),
         userID: user._id || user.id,
         exteriorImages: exteriorUrls,
         interiorImages: interiorUrls,
         serviceDocuments: serviceDocUrls,
         mechanicalImages: mechanicalUrls,
         otherImages: otherUrls,
-        verififactionStatus: 'pending'
+        verificationStatus: 'pending'
       };
-
+      console.log('[handleSubmit] Submitting payload:', payload);
       const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5001/api/cars', {
         method: 'POST',
@@ -146,9 +272,20 @@ function ListingWizard() {
           'Content-Type': 'application/json',
           ...(token && { Authorization: `Bearer ${token}` })
         },
+        
         body: JSON.stringify(payload)
       });
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch (err) {
+        // If response is not JSON, show the raw text
+        const text = await response.text();
+        setMessage('Server error: ' + text);
+        return;
+      }
+      
+      // After correct response reset all submitted values
       if (response.ok) {
         setMessage('Car listing submitted successfully!');
         setFormData({
@@ -181,8 +318,10 @@ function ListingWizard() {
           mechanicalImages: [],
           otherImages: []
         });
+        setOptionsInput('');
+        setIssuesInput('');
       } else {
-        setMessage(`Error: ${data.message}`);
+        setMessage(`Error: ${data.message || response.statusText}`);
       }
     } catch (error) {
       console.error('Error creating car listing:', error);
@@ -209,7 +348,7 @@ function ListingWizard() {
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
             <Typography variant="h6" mb={2}>Basic Information</Typography>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2} ref={informationRef}>
                 <Typography variant="caption">A short, catchy title for your listing.</Typography>
               </Box>
               <TextField
@@ -225,7 +364,7 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">Describe your car in detail.</Typography>
               </Box>
               <TextField
@@ -246,8 +385,8 @@ function ListingWizard() {
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
             <Typography variant="h5" mb={0}>Car Details</Typography>
             <Typography variant="h7" mb={4}>Add all facts and features of your car.</Typography>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+            <Box display="flex" alignItems="center" mb={2} ref={detailRefTop}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">Make</Typography>
               </Box>
               <TextField
@@ -262,7 +401,7 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">Model</Typography>
               </Box>
               <TextField
@@ -277,7 +416,7 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">How many kilometers has your car run?</Typography>
               </Box>
               <TextField
@@ -293,7 +432,7 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
+              <Box width={200} mr={2}>
                 <Typography variant="caption">In what year was your car built?</Typography>
               </Box>
               <TextField
@@ -309,8 +448,8 @@ function ListingWizard() {
               />
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">What kind of transmission does your car have?</Typography>
+              <Box width={200} mr={2}>
+                <Typography variant="caption"><b>What kind of transmission does your car have?</b></Typography>
               </Box>
               <FormControl fullWidth>
                 <InputLabel id="transmission-label">Transmission</InputLabel>
@@ -328,8 +467,8 @@ function ListingWizard() {
               </FormControl>
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">.</Typography>
+              <Box width={200} mr={2}>
+                <Typography variant="caption"><b>Fuel Type</b></Typography>
               </Box>
               <FormControl fullWidth>
                 <InputLabel id="fueltype-label">Fuel Type</InputLabel>
@@ -348,8 +487,8 @@ function ListingWizard() {
               </FormControl>
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
-              <Box minWidth={120}>
-                <Typography variant="caption">State your cars horsepower.</Typography>
+              <Box width={200} mr={2}>
+                <Typography variant="caption"><b>State your cars horsepower.</b></Typography>
               </Box>
               <TextField
                 name="power"
@@ -363,15 +502,135 @@ function ListingWizard() {
                 fullWidth
               />
             </Box>
-          </Box>
-          {/*Upload pictures of your car */}
+            <Box display="flex" alignItems="center" mb={2} ref={detailRefBottom}>
+              <Box width={200} >
+                <Typography variant="caption" mb={1}><b>Options</b></Typography> <br />
+                <Typography variant="caption">Provide a list of options included in your car.</Typography>
+              </Box>
+              <TextField
+                name="options"
+                label="Options (comma seperated)"
+                value={optionsInput}
+                onChange={e => {
+                  setOptionsInput(e.target.value);
+                  setFormData({
+                    ...formData,
+                    options: e.target.value.split(',').map(opt => opt.trim()).filter(Boolean)
+                  });
+                }}
+                required
+                multiline
+                rows={3}
+                error={!!formErrors.options}
+                helperText={formErrors.options}
+                fullWidth
+                sx={{ ml: 2 }}
+                />  
+            </Box> 
+              
+            <Box fullWidth display="flex"  flexDirection="column" mb={2}>
+                <Typography variant="subtitle2"><b>Maintenance History Entry</b><br/></Typography> 
+                <Typography variant="caption">Add a date and description of the maintenance work done on your car.</Typography>
+              </Box>
+          {maintenanceHistory.map((entry, idx) => (
+              <Box display="flex" alignItems="center" mb={2} gap={2} key={idx} width={900}minWidth={900} maxWidth={900}> 
+              <TextField
+                label="Date"
+                type="date"
+                required
+                value={entry.date}
+                onChange={e => handleMaintenanceChange(idx, 'date', e.target.value)}
+                InputLabelProps={{ shrink: true }}
+                sx={{ ml: 2, width: 190 }} // Set width here
+
+              />
+              <TextField
+                label="Description"
+                required
+                value={entry.description}
+                error={!!formErrors.maintenanceHistory}
+                helperText={formErrors.maintenanceHistory}
+                onChange={e => handleMaintenanceChange(idx, 'description', e.target.value)}
+                sx={{ ml: 2, width: 210 }}
+              />
+              <Button variant="contained" color="company"sx={{
+                 mb: 3, py: 1, fontWeight: 'bold', color: '#fff'}} onClick={() => removeMaintenanceEntry(idx)} disabled={maintenanceHistory.length === 1}>Remove</Button>
+            </Box>
+          ))}
+          <Button
+              color="company"
+              variant="contained"
+              sx={{
+                 mb: 3, py: 1, fontWeight: 'bold', color: '#fff'
+              }}
+              onClick={addMaintenanceEntry}
+              >Add Maintenance Entry</Button>
+          <Box display="flex" alignItems="center" mb={2}>
+              <Box width={200} >
+                <Typography variant="caption" mb={1}><b>Issues & Wear</b></Typography> <br />
+                <Typography variant="caption">Provide a list of any issues and wear known for this car.</Typography>
+              </Box>
+              <TextField
+                name="issuesAndWear"
+                label="Issues & Wear"
+                value={issuesInput}
+                onChange={e => {
+                  setIssuesInput(e.target.value);
+                  setFormData({
+                    ...formData,
+                    issuesAndWear: e.target.value.split(',').map(item => item.trim()).filter(Boolean)
+                  });
+                }}
+                multiline
+                rows={3}
+                error={!!formErrors.issuesAndWear}
+                helperText={formErrors.issuesAndWear}
+                fullWidth
+                sx={{ ml: 2 }}
+                />  
+          </Box>  
+        </Box>
+          {/*Upload pictures of your car; shows threshold with traffic light colors for each category, preview of pictures and ability to remove pictures*/}
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
             <Typography variant="h5" mb={0}>Upload Pictures</Typography>
             <Typography variant="caption" mb={8}>
               Here you can upload images from your car. They represent your listing and have to meet CarHammer’s quality standards.If they don’t meet our standards the listing won’t be accepted. You have to take pictures from exterior, interior and pictures of certificates.
               For each of those categories a certain amount of pictures is required. For further information see:
-              CarHammer image guide
+              <Link href='#'>CarHammer image guide</Link> <br />
             </Typography>
+            {/*"check the amount of images you uploaded"*/}
+            <Box display="flex"  mt={5} alignItems="center" justifyContent="center" mb={2} ref={pictureRef}>
+              <Box display="flex" alignItems="center" flexWrap="wrap">
+                <Box minWidth={50} >
+                  <Typography variant="subtitle2" mt={1} mr={1}>Exterior<br />Images</Typography> 
+                </Box>  
+                <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
+                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.exteriorImages.length, 10)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
+                  </Box>                  
+                  <Typography variant="caption">{imageFiles.exteriorImages.length}/ 10</Typography>
+                </Box>
+              </Box>
+              <Box display="flex" alignItems="center" flexWrap="wrap">
+                <Box minWidth={50} >
+                  <Typography variant="subtitle2" mt={1} mr={1}>Interior<br />Images</Typography> 
+                </Box>  
+                <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
+                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.interiorImages.length, 10)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
+                  </Box>                  
+                  <Typography variant="caption">{imageFiles.interiorImages.length}/ 10</Typography>
+                </Box>
+              </Box>
+              <Box display="flex" alignItems="center" flexWrap="wrap">
+                <Box minWidth={50} >
+                  <Typography variant="subtitle2" mt={1} mr={1}>Service<br />Documents</Typography> 
+                </Box>  
+                <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
+                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.serviceDocuments.length, 1)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
+                  </Box>                  
+                  <Typography variant="caption">{imageFiles.serviceDocuments.length}/ 1</Typography>
+                </Box>
+              </Box>
+            </Box>
             <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
               <Typography variant="subtitle1" mb={1}>Exterior Images (min. 10)</Typography>
               <input
@@ -382,14 +641,43 @@ function ListingWizard() {
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
                 {imageFiles.exteriorImages.map((file, idx) => (
-                  <img
-                    key={idx}
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                  />
+                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt="preview"
+                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                    />
+                    {/*Button to remove image; just a simple red x --> this is repeated for all other images */}
+                    <Button
+                      size="small"
+                      onClick={() => handleRemoveImage('exteriorImages', idx)}
+                      sx={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        minWidth: 0,
+                        width: 24,
+                        height: 24,
+                        padding: 0,
+                        bgcolor: 'rgba(255,255,255,0.7)',
+                        color: 'red',
+                        fontWeight: 'bold',
+                        zIndex: 1,
+                      }}
+                    >
+                      ×
+                    </Button>
+                  </Box>
                 ))}
+                <Box mb={2}>
+                  {formErrors.exteriorImages && ( 
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {formErrors.exteriorImages}
+                    </Typography>
+                  )}
+                </Box>
               </Box>
+
             </Box>
             <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
               <Typography variant="subtitle1" mb={1}>Interior Images (min. 10)</Typography>
@@ -400,14 +688,41 @@ function ListingWizard() {
                 onChange={(e) => handleImageChange(e, 'interiorImages')}
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.exteriorImages.map((file, idx) => (
-                  <img
-                    key={idx}
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                  />
+                {imageFiles.interiorImages.map((file, idx) => (
+                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt="preview"
+                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                    />
+                    <Button
+                      size="small"
+                      onClick={() => handleRemoveImage('interiorImages', idx)}
+                      sx={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        minWidth: 0,
+                        width: 24,
+                        height: 24,
+                        padding: 0,
+                        bgcolor: 'rgba(255,255,255,0.7)',
+                        color: 'red',
+                        fontWeight: 'bold',
+                        zIndex: 1,
+                      }}
+                    >
+                      ×
+                    </Button>
+                  </Box>
                 ))}
+                <Box mb={2}>
+                  {formErrors.interiorImages && ( 
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {formErrors.interiorImages}
+                    </Typography>
+                  )}
+                </Box>
               </Box>
             </Box>
             <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
@@ -419,14 +734,41 @@ function ListingWizard() {
                 onChange={(e) => handleImageChange(e, 'serviceDocuments')}
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.exteriorImages.map((file, idx) => (
-                  <img
-                    key={idx}
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                  />
+                {imageFiles.serviceDocuments.map((file, idx) => (
+                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt="preview"
+                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                    />
+                    <Button
+                      size="small"
+                      onClick={() => handleRemoveImage('serviceDocuments', idx)}
+                      sx={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        minWidth: 0,
+                        width: 24,
+                        height: 24,
+                        padding: 0,
+                        bgcolor: 'rgba(255,255,255,0.7)',
+                        color: 'red',
+                        fontWeight: 'bold',
+                        zIndex: 1,
+                      }}
+                    >
+                      ×
+                    </Button>
+                  </Box>
                 ))}
+                <Box mb={2}>
+                  {formErrors.serviceDocuments && ( 
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {formErrors.serviceDocuments}
+                    </Typography>
+                  )}
+                </Box>
               </Box>
             </Box>
             <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
@@ -438,15 +780,35 @@ function ListingWizard() {
                 onChange={(e) => handleImageChange(e, 'mechanicalImages')}
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.exteriorImages.map((file, idx) => (
-                  <img
-                    key={idx}
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                  />
-                ))}
-              </Box>
+                  {imageFiles.mechanicalImages.map((file, idx) => (
+                    <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                      <img
+                        src={URL.createObjectURL(file)}
+                        alt="preview"
+                        style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                      />
+                      <Button
+                        size="small"
+                        onClick={() => handleRemoveImage('mechanicalImages', idx)}
+                        sx={{
+                          position: 'absolute',
+                          top: 0,
+                          right: 0,
+                          minWidth: 0,
+                          width: 24,
+                          height: 24,
+                          padding: 0,
+                          bgcolor: 'rgba(255,255,255,0.7)',
+                          color: 'red',
+                          fontWeight: 'bold',
+                          zIndex: 1,
+                        }}
+                      >
+                        ×
+                      </Button>
+                    </Box>
+                  ))}
+                </Box>
             </Box>
             <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
               <Typography variant="subtitle1" mb={1}>other Images (optional)</Typography>
@@ -457,23 +819,43 @@ function ListingWizard() {
                 onChange={(e) => handleImageChange(e, 'otherImages')}
                 />
               <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.exteriorImages.map((file, idx) => (
-                  <img
-                    key={idx}
-                    src={URL.createObjectURL(file)}
-                    alt="preview"
-                    style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 8, marginBottom: 8 }}
-                  />
+                {imageFiles.otherImages.map((file, idx) => (
+                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt="preview"
+                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                    />
+                    <Button
+                      size="small"
+                      onClick={() => handleRemoveImage('otherImages', idx)}
+                      sx={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        minWidth: 0,
+                        width: 24,
+                        height: 24,
+                        padding: 0,
+                        bgcolor: 'rgba(255,255,255,0.7)',
+                        color: 'red',
+                        fontWeight: 'bold',
+                        zIndex: 1,
+                      }}
+                    >
+                      ×
+                    </Button>
+                  </Box>
                 ))}
               </Box>
             </Box>
-          </Box>
+            </Box>
             <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
               <Typography variant="h5" mb={1}>Auction Details</Typography>
-              <Typography variant="h7" mb={2}>Configure your English Auction</Typography>
-              <Box display="flex" alignItems="center" mb={2}>
-                <Box minWidth={120}>
-                  <Typography variant="caption">Describe your car in detail.</Typography>
+              <Typography variant="h7" mb={1}>Configure your English Auction</Typography>
+              <Box display="flex" alignItems="center" mb={2} mt={2} ref={auctionRef}>
+                <Box width={200} mr={2}>
+                  <Typography variant="caption">Enter a treshhold your auction has to reach.</Typography>
                 </Box>
                 <TextField
                   name="thresholdPrice"
@@ -481,14 +863,13 @@ function ListingWizard() {
                   type="number"
                   value={formData.thresholdPrice}
                   onChange={handleChange}
-                  required
                   error={!!formErrors.thresholdPrice}
                   helperText={formErrors.thresholdPrice}
                   fullWidth
                 />
               </Box>
               <Box display="flex" alignItems="center" mb={2}>
-                <Box minWidth={120}>
+                <Box width={200} mr={2}>
                   <Typography variant="caption">Describe your car in detail.</Typography>
                 </Box>
                 <TextField
@@ -513,7 +894,12 @@ function ListingWizard() {
               }}>
               Submit Listing
             </Button>
-            {message && <Alert severity={message.startsWith('Error') ? 'error' : 'success'}>{message}</Alert>}
+            {Object.values(formErrors).some(Boolean) && (
+              <Typography color="error" sx={{ mt: 2 }}>
+                Please correct the highlighted errors above.
+              </Typography>
+            )}
+            {message && <Typography mb={5}><Alert severity={message.startsWith('Error') ? 'error' : 'success'}>{message}</Alert></Typography>}
           </form>
         </div>
       </>
