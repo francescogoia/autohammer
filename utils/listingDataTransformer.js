@@ -19,7 +19,13 @@ export function transformListingCard(listing) {
         model: listing.car?.model,
         year: listing.car?.year,
         kilometers: listing.car?.kilometers,
-        first_image: listing.car?.images?.[0] || null,
+        images: {
+            exterior: listing.car?.exteriorImages?.slice(0, 2) || [],
+            interior: listing.car?.interiorImages?.slice(0, 1) || [],
+            serviceDocuments: listing.car?.serviceDocuments?.slice(0, 1) || [],
+            mechanical: listing.car?.mechanicalImages?.slice(0, 1) || [],
+            other: listing.car?.otherImages?.slice(0, 1) || []
+        },
         current_high_bid: listing.current_high_bid,
         end_time: listing.endDate,
         location: `${listing.location?.city}, ${listing.location?.state}`,
