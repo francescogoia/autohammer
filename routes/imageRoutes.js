@@ -9,9 +9,13 @@ const router = express.Router();
 
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
-  params: {
-    folder: 'car-images', 
-    allowed_formats: ['jpg', 'jpeg', 'png'],
+  params: async (req, file) => {
+    // Check if a type was provided in the request body and direct img either in profile or car folder
+    const isProfile = req.body.type === 'profile';
+    return {
+      folder: isProfile ? 'profile-pictures': 'car-images', 
+      allowed_formats: ['jpg', 'jpeg', 'png'],
+    };
   },
 });
 //Backend part to check for file type before uploading
