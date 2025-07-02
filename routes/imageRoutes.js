@@ -9,9 +9,14 @@ const router = express.Router();
 
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
-  params: {
-    folder: 'car-images', 
-    allowed_formats: ['jpg', 'jpeg', 'png'],
+  params: async (req, file) => {
+    // Check if a field (e.g. 'type') was sent in the form
+    const isProfile = req.body.type === 'profile';
+
+    return {
+      folder: isProfile ? 'profile-pictures' : 'car-images', 
+      allowed_formats: ['jpg', 'jpeg', 'png'],
+    };
   },
 });
 const upload = multer({ storage });
