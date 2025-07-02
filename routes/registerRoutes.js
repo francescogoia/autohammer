@@ -23,7 +23,7 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
     }
 
     // Check email, maybe also username
-    const exists = await User.findOne({ email: email.toLowerCase() }); // Emails are always lowercase, maybe remove it here
+    const exists = await User.findOne({ email: email.toLowerCase() }); // Emails are always lowercase in the DB
     if (exists) {
       return res.status(400).json({ error: 'Email already registered' });
     }
