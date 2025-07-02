@@ -22,6 +22,10 @@ const qaSchema = new mongoose.Schema({
         default: 0,
         min: 0
     },
+    asked_at: {
+        type: Date,
+        default: Date.now
+    },
     answered_at: {
         type: Date,
         default: null
