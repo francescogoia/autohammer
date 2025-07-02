@@ -19,12 +19,12 @@ router.get('/me', checkAuthentication, async (req, res) => {
 });
 
 //Upload picture
-//Patch only chances one field 
+//Patch only changes one field 
 router.patch('/me', checkAuthentication, async (req, res) => {
   const { profile_picture } = req.body;
 
   if (!profile_picture) {
-    return res.status(400).json({ message: 'Profilbild fehlt.' });
+    return res.status(400).json({ message: 'Profile picture missing.' });
   }
 
   try {
@@ -34,10 +34,10 @@ router.patch('/me', checkAuthentication, async (req, res) => {
     user.profile_picture = profile_picture;
     await user.save();
 
-    res.json({ message: 'Profilbild aktualisiert', user: { profile_picture: user.profile_picture } });
+    res.json({ message: 'Profile picture updated', user: { profile_picture: user.profile_picture } });
   } catch (error) {
-    console.error('Fehler beim Speichern des Profilbilds:', error);
-    res.status(500).json({ message: 'Serverfehler', error: error.message });
+    console.error('Error saving profile picture:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
   }
 });
 

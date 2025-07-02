@@ -36,10 +36,10 @@ router.post('/login', async (req, res) => {
     };
 
     // 4. Send answer with token and user info
-    res.json({ message: 'Login erfolgreich', token, user: userInfo });
+    res.json({ message: 'Login successful', token, user: userInfo });
   } catch (err) {
-    console.error('Login-Fehler:', err);
-    res.status(500).json({ error: 'Serverfehler' });
+    console.error('Login-Error:', err);
+    res.status(500).json({ error: 'Servererror' });
   }
 });
 
