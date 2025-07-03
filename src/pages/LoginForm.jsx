@@ -11,7 +11,7 @@ import {
   Paper
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { useAuth } from '../components/features/user/AuthContext'; // ✅ Pfad ggf. anpassen
+import { useAuth } from '../components/features/user/AuthContext'; 
 
 function LoginForm() {
   const [email, setEmail] = useState('');
@@ -19,8 +19,8 @@ function LoginForm() {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuth(); // ✅ aus dem Context
-  const navigate = useNavigate(); // ✅ für Weiterleitung
+  const { login } = useAuth(); // from Context
+  const navigate = useNavigate(); 
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -37,8 +37,9 @@ function LoginForm() {
       const data = await res.json();
 
       if (res.ok) {
-        login(data.token, data.user); // ✅ zentrale Login-Funktion
-        navigate('/'); // ✅ weiter zur Startseite
+        login(data.token, data.user);// zentralize login logic
+        setMessage("success: Login successful"); 
+        navigate('/'); 
       } else {
         setMessage(`Error: ${data.error}`);
       }
@@ -114,7 +115,7 @@ function LoginForm() {
       </Box>
 
       {message && (
-        <Alert severity={message.startsWith('✅') ? 'success' : 'error'} sx={{ mt: 2 }}>
+        <Alert severity={message.startsWith('success') ? 'success' : 'error'} sx={{ mt: 2 }}>
           {message}
         </Alert>
       )}

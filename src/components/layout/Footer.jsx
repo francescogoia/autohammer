@@ -19,7 +19,10 @@ const Footer = () => {
                 sx={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    flexWrap: 'wrap',
+                    flexWrap: 'nowrap', // NO Wrapping
+                    
+                    width: '100%',
+                    overflowX: 'auto',// Allow horizontal scrolling
                     gap: 4,
                 }}
             >
@@ -49,7 +52,7 @@ const Footer = () => {
                         About the platform
                     </Typography>
                     <Link component={RouterLink} to="/faq" underline="hover" color="inherit">FAQ</Link><br/>
-                    <Link component={RouterLink} to="#" underline="hover" color="inherit">Imprint</Link>
+                    <Link component={RouterLink} to="/Imprint" underline="hover" color="inherit">Imprint</Link>
                 </Box>
 
                 {/* Column 2: General Info */}
@@ -57,8 +60,8 @@ const Footer = () => {
                     <Typography variant="subtitle1" sx={{fontWeight: 'bold', mb: 1}}>
                         Information
                     </Typography>
-                    <Link component={RouterLink} to="#" underline="hover" color="inherit">Picture Guide</Link><br/>
-                    <Link component={RouterLink} to="#" underline="hover" color="inherit">Auction Settings</Link>
+                    <Link component={RouterLink} to="/PictureGuide" underline="hover" color="inherit">Picture Guide</Link><br/>
+                    <Link component={RouterLink} to="/AuctionSettings" underline="hover" color="inherit">Auction Settings</Link>
                 </Box>
 
                 {/* Column 3: Account Info */}
@@ -67,7 +70,7 @@ const Footer = () => {
                         Account
                     </Typography>
                     <Link component={RouterLink} to="/user-info" underline="hover" color="inherit">My Account</Link><br/>
-                    <Link component={RouterLink} to="#" underline="hover" color="inherit">My Payment Info</Link>
+                    <Link component={RouterLink} to="/payment-data" underline="hover" color="inherit">My Payment Info</Link>
                 </Box>
             </Box>
 
