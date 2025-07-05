@@ -1,6 +1,9 @@
 import express from 'express';
 import Listing from '../models/Listing.js';
 
+//AN
+import { checkAuthentication } from '../middleware/authMiddleware.js';
+
 const router = express.Router();
 import { 
     getAllListings, 
@@ -32,6 +35,27 @@ router.post('/', async (req, res) => {
         res.status(500).json({ message: 'Failed to create listing' });
     }
 });
+
+//AN 
+// GET /api/listings/history - Get all listings + checkAuthentication
+
+router.get('/history', checkAuthentication, async (req, res) => {
+    console.log(' /history route hit');          // log route hit
+    console.log('Authenticated user:', req.user); // check decoded token
+    try {
+        const userId = req.user.id; // Extracted from the JWT token
+
+        const listings = await Listing.find({ seller: userId })
+            .populate('car')
+            .sort({ endDate: -1 }); //descending 
+
+        res.status(200).json(listings);
+    } catch (error) {
+        console.error('Error fetching listing history:', error);
+        res.status(500).json({ message: 'Failed to fetch listing history' });
+    }
+});
+
 
 // GET /api/listings/:id - Get a listing by ID
 router.get('/:id', async (req, res) => {
@@ -123,6 +147,8 @@ router.put('/:id/qa/:qaId', async (req, res) => {
         res.status(500).json({ message: 'Failed to update Q&A' });
     }
 });
+
+
 
 
 
