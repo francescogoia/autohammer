@@ -137,7 +137,7 @@ const handleRemoveProfilePic = async () => {
     fetchUser();
   }, []);
 
-  const handleSaveChanges = async () => {
+  const handleSaveChanges = async (password = null) => {
     setError('');
     const token = localStorage.getItem('token');
     if (!token) {
@@ -146,29 +146,50 @@ const handleRemoveProfilePic = async () => {
     }
 
     try {
+      //flexible body depending if i want to send pw
+    const body = {
+      first_name: form.firstName,
+      last_name: form.lastName,
+      email: form.email,
+    };
+
+    if (password) {
+      body.current_password = password;
+    }
+
       const res = await fetch(`${API_BASE}/me`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          first_name: form.firstName,
-          last_name: form.lastName,
-        }),
+        body: JSON.stringify(body), //check again if this is correct
       });
       const data = await res.json();
-      if (res.ok) {
-        setUser({ ...user, first_name: form.firstName, last_name: form.lastName });
-        setSaveMessage('Changes saved successfully.');
-        setTimeout(() => setSaveMessage(''), 2000);
-      } else {
-        setError(data.message || 'Update failed.');
-      }
-    } catch {
-      setError('Server error.');
+
+      if (!res.ok) {
+       if (form.email !== user.email) {
+      setForm(prev => ({ ...prev, email: user.email }));
+      } 
+      setError(data.message || 'Update failed.');
+      setTimeout(() => setError(''), 2000); //how long to show error
+      return false;
     }
-  };
+
+    // Only update user state from backend if the request was successfu
+    if (data.user) {
+      setUser(data.user);
+      localStorage.setItem('user', JSON.stringify(data.user));
+    }
+
+    setSaveMessage('Changes saved successfully.');
+    setTimeout(() => setSaveMessage(''), 2000);
+    return true;
+  } catch (err) {
+    setError('Server error.');
+    return false;
+  }
+};
 
   const handleDeleteAccount = async () => {
     const token = localStorage.getItem('token');

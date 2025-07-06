@@ -11,6 +11,10 @@ import {
 export default function UserInfo() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pwDialogOpen, setPwDialogOpen] = useState(false);
+  //Change email
+  const [emailDialogOpen, setEmailDialogOpen] = useState(false);
+  const [emailPassword, setEmailPassword] = useState('');
+
   const navigate = useNavigate();
   const { logout } = useAuth(); 
 
@@ -41,7 +45,7 @@ export default function UserInfo() {
 
 
 
-  if (error) return <Typography color="error">{error}</Typography>;
+  //if (error) return <Typography color="error">{error}</Typography>; //otherwise error is on an empty page
   if (!user) return <Typography>Loading...</Typography>;
 
   return (
@@ -84,7 +88,7 @@ export default function UserInfo() {
 
               {uploading && (
               <Typography variant="body2" color="text.secondary" mt={1}>
-                ⏳ Upload läuft...
+                Upload running...
               </Typography>
             )}
 
@@ -151,7 +155,8 @@ export default function UserInfo() {
               fullWidth
               size="small"
               value={form.email}
-              InputProps={{ readOnly: true, sx: { backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }}
+              onChange={e => setForm({ ...form, email: e.target.value })}
+              sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }
             />
           </Box>
         </Box>
@@ -166,7 +171,13 @@ export default function UserInfo() {
           <Button sx={{ textTransform: 'none', fontSize: '14px' }} onClick={() => setPwDialogOpen(true)}>
             Change password
           </Button>
-          <Button variant="contained" onClick={handleSaveChanges} sx={{
+          <Button variant="contained" onClick={() => {
+          if (form.email !== user.email) {
+          setEmailDialogOpen(true);
+          } else {
+           handleSaveChanges(); // direct save if email hasn't changed
+          }
+  }} sx={{
             textTransform: 'none', backgroundColor: '#505050', color: '#fff', height: 40,
             fontWeight: 500, fontSize: '14px', boxShadow: '0px 2px 4px rgba(0,0,0,0.2)',
             '&:hover': { backgroundColor: '#404040' }
@@ -174,6 +185,7 @@ export default function UserInfo() {
             Save changes
           </Button>
           {saveMessage && <Typography color="success.main" mt={2}>{saveMessage}</Typography>}
+          {error && <Typography color="error" mt={2}>{error}</Typography>}
         </Box>
       </Box>
 
@@ -187,6 +199,58 @@ export default function UserInfo() {
           <Button onClick={handleDeleteAccount} color="error" variant="contained">Delete</Button>
         </DialogActions>
       </Dialog>
+      
+      <Dialog open={emailDialogOpen} onClose={() => setEmailDialogOpen(false)}>
+  <DialogTitle>Confirm Email Change</DialogTitle>
+  <DialogContent>
+    <Typography mb={2}>
+      You are changing your email from <strong>{user.email}</strong> to <strong>{form.email}</strong>.
+    </Typography>
+    <TextField
+      label="Current password"
+      type="password"
+      fullWidth
+      value={emailPassword}
+      onChange={(e) => setEmailPassword(e.target.value)}
+      margin="dense"
+    />
+    {/* Successmessage Email */}
+    {saveMessage && (
+  <Typography color="success.main" mt={2}>
+    {saveMessage} 
+  </Typography>
+)}
+  </DialogContent>
+  <DialogActions>
+    <Button
+      onClick={() => {
+        setEmailDialogOpen(false);
+        setEmailPassword('');
+      }}
+    >
+      Cancel
+    </Button>
+    <Button
+      variant="contained"
+      onClick={async () => {
+        
+        try {
+      const success = await handleSaveChanges(emailPassword);
+      if (!success) {
+        console.error('Failed to save changes with email confirmation');
+      }
+    } catch (err) {
+      console.error('Unexpected error in Confirm button:', err);
+    } finally {
+      setEmailDialogOpen(false);  // schließe Dialog trotzdem
+      setEmailPassword('');
+    }
+  }}
+    >
+      Confirm
+    </Button>
+  </DialogActions>
+</Dialog>
 
       <Dialog open={pwDialogOpen} onClose={() => setPwDialogOpen(false)}>
         <DialogTitle>Change Password</DialogTitle>
@@ -201,6 +265,8 @@ export default function UserInfo() {
           <Button onClick={handleChangePassword} color="primary" variant="contained">Change</Button>
         </DialogActions>
       </Dialog>
+
+      
     </UserNavigation>
   );
 }
