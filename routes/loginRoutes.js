@@ -32,6 +32,7 @@ router.post('/login', async (req, res) => {
       verified: user.verified,
       first_name: user.first_name,
       last_name: user.last_name,
+      isAdmin: user.isAdmin,
       profile_picture: user.profile_picture
     };
 

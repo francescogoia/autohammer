@@ -11,7 +11,8 @@ const userSchema = new mongoose.Schema({
   bidding_history: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Bid' }], // Array of Bid references
   profile_picture: { type: String }, // Path or URL to image (stored as string)
   first_name: { type: String },
-  last_name: { type: String }
+  last_name: { type: String },
+  isAdmin: { type: Boolean, default: false }, // only set to true manually
 });
 
 const User = mongoose.model('User', userSchema);
