@@ -95,7 +95,7 @@ router.put('/me/password', checkAuthentication, async (req, res) => {
 });
 
 router.put('/me', checkAuthentication, async (req, res) => {
-  const { first_name, last_name } = req.body;
+  const { first_name, last_name, email, current_password } = req.body;
   try {
     const user = await User.findById(req.user.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
@@ -103,8 +103,22 @@ router.put('/me', checkAuthentication, async (req, res) => {
     if (first_name !== undefined) user.first_name = first_name;
     if (last_name !== undefined) user.last_name = last_name;
 
+    //Email change pw required
+      if (email && email !== user.email) {
+      if (!current_password) {
+        return res.status(400).json({ message: 'Password required to change email.' });
+      }
+
+      const valid = await bcrypt.compare(current_password, user.password);
+      if (!valid) {
+        return res.status(401).json({ message: 'Incorrect password.' });
+      }
+
+      user.email = email;
+    }
+
     await user.save();
-    res.json({ message: 'User updated successfully', user: { first_name: user.first_name, last_name: user.last_name } });
+    res.json({ message: 'User updated successfully', user: { first_name: user.first_name, last_name: user.last_name, email: user.email } });
   } catch (error) {
     console.error('Error updating user:', error);
     res.status(500).json({ message: 'Server error (Backend)', error: error.message });
