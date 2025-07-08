@@ -48,7 +48,12 @@ const listingSchema = new mongoose.Schema({
             required: true,
             trim: true
         },
-        state: {
+        postalCode: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        country: {
             type: String,
             required: true,
             trim: true

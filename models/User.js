@@ -12,6 +12,11 @@ const userSchema = new mongoose.Schema({
   profile_picture: { type: String }, // Path or URL to image (stored as string)
   first_name: { type: String },
   last_name: { type: String },
+  location: {
+    city: { type: String, required: false, default: 'Garching' }, // Default city
+    postalCode: { type: String, required: false, default: '85748' }, // Default postal code
+    country: { type: String, required: false, default: 'Germany' } // Default to Germany
+  },
   isAdmin: { type: Boolean, default: false }, // only set to true manually
 });
 
