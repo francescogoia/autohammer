@@ -9,6 +9,11 @@ export default function useUserInfo() {
     lastName: '',
     username: '',
     email: '',
+    location: {
+      city: '',
+      postalCode: '',
+      country: ''
+    }
   });
   const [error, setError] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
@@ -101,6 +106,11 @@ const handleRemoveProfilePic = async () => {
             lastName: u.last_name || '',
             username: u.username || '',
             email: u.email || '',
+            location: {
+              city: u.location?.city || '',
+              postalCode: u.location?.postalCode || '',
+              country: u.location?.country || ''
+            }
           });
         } catch {
           localStorage.removeItem('user');
@@ -125,6 +135,11 @@ const handleRemoveProfilePic = async () => {
             lastName: data.user.last_name || '',
             username: data.user.username || '',
             email: data.user.email || '',
+            location: {
+              city: data.user.location?.city || '',
+              postalCode: data.user.location?.postalCode || '',
+              country: data.user.location?.country || ''
+            }
           });
         } else {
           setError(data.error || 'Unknown error');
@@ -226,6 +241,17 @@ const handleRemoveProfilePic = async () => {
       setPwError('Server error.');
     }
   };
+  const handleChangeLocation = (e) => {
+    const { name, value } = e.target;
+    if (name === 'city' || name === 'postalCode' || name === 'country') {
+      setForm((prev) => ({
+        ...prev,
+        location: { ...prev.location, [name]: value },
+      }));
+    } else {
+      setForm((prev) => ({ ...prev, [name]: value }));
+    }
+  };
 
   return {
     user,
@@ -244,6 +270,7 @@ const handleRemoveProfilePic = async () => {
     setPwError,
     handleProfilePicChange,
     handleRemoveProfilePic, //Upload Picture
+    handleChangeLocation,
     uploading,
   };
 }

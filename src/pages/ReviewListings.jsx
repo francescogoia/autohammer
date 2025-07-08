@@ -47,7 +47,6 @@ export default function ReviewListings() {
         });
         if (!res.ok) throw new Error('Failed to approve car');
         setSnackbar({ open: true, message: 'Car approved and published', severity: 'success' });
-        // Remove the approved car from the list
         setCars((prev) => prev.filter((car) => car._id !== carId));
     } catch (err) {
         setError(err.message);
@@ -82,7 +81,7 @@ const handleDisapprove = async (carId) => {
     <UserNavigation>
     <Box sx={{ padding: 2, backgroundColor: '#fff' }}>
         <Typography variant="h4" component="h3" gutterBottom>
-            Review Auctions
+            Review Listings
         </Typography>
         <Typography variant="body1" color="textSecondary" component="p">
             Here you can see listings submitted by users that are yet to be reviewed.
@@ -94,7 +93,7 @@ const handleDisapprove = async (carId) => {
             * If you approve a listing, it will be published and visible to all users.
         </Typography>
         <Typography variant="body2" color="textSecondary" component="p">
-            * If you reject a listing, it will be removed from the system.
+            * If you reject a listing, it will be marked as rejected in the system.
         </Typography>
          <Typography variant="body2" color="textSecondary" component="p">
             * If you have any questions or need assistance, please contact support.

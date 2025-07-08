@@ -22,7 +22,12 @@ const initialState = {
   last_name: '',
   username: '',
   email: '',
-  password: ''
+  password: '',
+  location: {
+    city: '',
+    postalCode: '',
+    country: ''
+  }
 };
 
 function RegisterForm() {
@@ -116,6 +121,30 @@ function RegisterForm() {
           value={formData.password}
           onChange={handleChange}
           margin="normal"
+          />
+          <TextField
+            label="City"
+            name="city"
+            value={formData.location.city}
+            onChange={handleChange}
+            margin="normal"
+            required
+          />
+          <TextField
+            label="Postal Code"
+            name="postalCode"
+            value={formData.location.postalCode}
+            onChange={handleChange}
+            margin="normal"
+            required
+          />
+          <TextField
+            label="Country"
+            name="country"
+            value={formData.location.country}
+            onChange={handleChange}
+            margin="normal"
+            required
           />
         <Button
           type="submit"

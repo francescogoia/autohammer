@@ -140,12 +140,13 @@ export default function ListingHistory() {
     );
   };
 
-  if (loading) return <Typography>Loading...</Typography>;
-  if (listings.length === 0) return <Typography>No listings found.</Typography>;
+  //if (loading) return <Typography>Loading...</Typography>;
 
   return (
     <UserNavigation>
       <Typography variant="h5" mb={2}>Listing History</Typography>
+      {listings.length === 0? <Typography>No listings found.</Typography>:null}
+
       {renderSection('Active Listings', 'active')}
       {renderSection('Draft Listings', 'draft')}
       {renderSection('Ended Listings', 'ended')}

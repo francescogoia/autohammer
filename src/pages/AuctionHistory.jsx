@@ -17,7 +17,8 @@ export default function AuctionHistory() {
     const fetchListings = async () => {
       try {
         const token = localStorage.getItem('token');
-        const response = await fetch('http://localhost:5001/api/listings/', {
+        const endpoint = isAdmin ? 'http://localhost:5001/api/listings/history' : 'http://localhost:5001/api/listings/';
+        const response = await fetch(endpoint, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -32,7 +33,7 @@ export default function AuctionHistory() {
     };
 
     fetchListings();
-  }, []);
+  }, [isAdmin]);
 
   const getStatusAttributes = (status) => {
     const map = {
@@ -147,20 +148,23 @@ export default function AuctionHistory() {
     );
   };
 
-  if (loading) return <Typography>Loading...</Typography>;
-  if (listings.length === 0) return <Typography>No listings found.</Typography>;
-
   return (
     <UserNavigation>
-      <Typography variant="h5" mb={2}>Listing History</Typography>
+        
       <Box sx={{ padding: 2, backgroundColor: '#fff' }}>
           <Typography variant="h4" component="h3" gutterBottom>
               Active Listings
           </Typography>
+
           <Typography variant="body1" color="textSecondary" component="p">
               {isAdmin ? 'Here you can see all currently active listings.' : 'Here you can see your active listings and their current status.'}
           </Typography>
           {/*fetch all active listings*/}
+          {loading && <Typography>Loading...</Typography>}
+        {error && <Typography color="error">{error}</Typography>}
+        {listings.length === 0 && !loading && (
+            <Typography>No listings to show.</Typography>
+        )}
       </Box>
       {renderSection('Active Listings', 'active')}
       {renderSection('Draft Listings', 'draft')}
