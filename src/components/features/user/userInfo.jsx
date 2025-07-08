@@ -56,9 +56,6 @@ export default function UserInfo() {
           <Box sx={{ flexBasis: { xs: '100%', sm: '250px' }, flexGrow: 1, display: 'flex', alignItems: 'center', mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
             <Avatar src={user.profile_picture} sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }} />
             <Box ml={2} sx={{ width: '100%' }}>
-              
-
-
               <input
                 type="file"
                 accept="image/*"
@@ -107,9 +104,11 @@ export default function UserInfo() {
             <Typography fontSize="14px" mt={0.5}>3. Your face or company logo</Typography>
           </Box>
           <Box sx={{ flexBasis: { xs: '100%', sm: '120px' }, flexGrow: 1, textAlign: { xs: 'left', sm: 'right' }, mt: { xs: 2, sm: 0 }, minWidth: 0 }}>
+            {user.isAdmin ? (<Typography fontSize="14px" mt={0.5} color='blue'>Logged in as Admin</Typography>):(
             <Link href="#" underline="hover" fontSize="16px" sx={{ color: '#000000' }}> 
               Verify
             </Link>
+            )}
           </Box>
         </Box>
 
