@@ -111,7 +111,6 @@ function ListingCard({listing}) {
     };
 
 
-
     return (
         <Card
             sx={{
@@ -154,7 +153,7 @@ function ListingCard({listing}) {
                     <LocationOn sx={{fontSize: 16, color: 'text.secondary', mr: 0.5}}/>
                     <Typography variant="body2" color="text.secondary">
                         {typeof listing.location === 'object'
-                            ? `${listing.location.city}, ${listing.location.state}`
+                            ? `${listing.location.postalCode}, ${listing.location.city} `
                             : listing.location}
                     </Typography>
                 </Box>

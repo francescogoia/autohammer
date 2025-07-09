@@ -5,10 +5,21 @@ import AutoHammerIcon from '../../assets/autoHammerIcon.jsx';
 import UserIcon from '../../assets/userIcon.jsx';
 import { Link as RouterLink } from 'react-router-dom';
 import { useAuth } from '../features/user/AuthContext'; 
+import AdminLogo from '../../assets/adminLogo.jsx';
 
 const Header = () => {
   const { isAuthenticated,loading } = useAuth(); 
-    if (loading) return null;
+  //error safe function as user can be null
+  const user = (() => {
+  try {
+    const stored = localStorage.getItem('user');
+    return stored ? JSON.parse(stored) : null;
+  } catch {
+    return null;
+  }
+})(); 
+  const isAdmin = user && user.isAdmin ? user.isAdmin : false; // Check if user is admin  
+  if (loading) return null;
   return (
     <AppBar
       elevation={4}
@@ -17,7 +28,6 @@ const Header = () => {
         zIndex: 1100,
         bgcolor: 'background.main',
         color: 'text.secondary',
-        mb: 2,
       }}
     >
       <Toolbar sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -27,8 +37,9 @@ const Header = () => {
             component={RouterLink}
             to="/"
             sx={{
+              display: 'flex',
               bgcolor: 'background.paper',
-              color: 'company.main',
+              color: isAdmin ? 'blue': 'company.main',
               textTransform: 'none',
               fontWeight: 'bold',
               fontSize: { xs: 18, sm: 24 },
@@ -37,7 +48,11 @@ const Header = () => {
               },
             }}
           >
-            <AutoHammerIcon sx={{ width: 60, height: 32, mr: 1.75 }} />
+            {isAdmin ? (
+              <AdminLogo sx={{ width: 60, height: 35, mr: 1.75 }} />
+            ) : (<AutoHammerIcon sx={{ width: 70, height: 40, mr: 1.75 }} />
+                )     
+              }
             AutoHammer
           </Button>
           <Button
@@ -107,12 +122,13 @@ const Header = () => {
           <Button
             component={RouterLink}
             to="/sell"
+            disabled={isAdmin} // Button not clickable if user is admin
             sx={{
             whiteSpace: 'nowrap',          // stays in one line
             minWidth: 0, //able to get smaller
             maxWidth: '100%', //limit
-              bgcolor: 'company.main',
-              color: 'common.white',
+              bgcolor: isAdmin ? 'blue' : 'company.main',
+              color: isAdmin? 'white !important' : 'common.white',
               fontSize: { xs: '0.75rem', sm: '0.875rem' },
               px: { xs: 1, sm: 2 },
               '&:hover': {
@@ -120,7 +136,7 @@ const Header = () => {
               },
             }}
           >
-            Sell your car
+            {isAdmin ? 'Admin Backend' : 'Sell your car'}
           </Button>
 
           {!isAuthenticated && (

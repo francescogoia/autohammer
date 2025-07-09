@@ -75,7 +75,7 @@ function FeaturedCard({ listing }) {
     const mainImage = (listing.images?.exterior?.[0]) || 'https://placehold.co/600x400/e0e0e0/666666?text=Car+Image';
     const smallImages = [
         (listing.images?.interior?.[0]) || 'https://placehold.co/200x150/e0e0e0/666666?text=Interior',
-        (listing.images?.mechanical?.[0]) || 'https://placehold.co/200x150/e0e0e0/666666?text=Engine'
+        (listing.images?.mechanical?.[0]) || (listing.images?.interior?.[1]) || (listing.images?.exterior?.[1]) || 'https://placehold.co/200x150/e0e0e0/666666?text=Engine'
     ];
 
     return (
