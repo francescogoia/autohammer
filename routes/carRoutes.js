@@ -16,6 +16,16 @@ router.get('/pending', async (req, res) => {
     res.status(500).json({ message: 'Failed to fetch cars', error: err.message });
   }
 });
+// Get all rejected cars
+router.get('/rejected', async (req, res) => {
+  try {
+    const cars = await Car.find({ verificationStatus: 'rejected' });
+    console.log('Fetched cars:', cars);
+    res.json(cars);
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to fetch cars', error: err.message });
+  }
+});
 
 // Approve a car: create a listing and remove the car
 router.post('/:carId/approve', async (req, res) => {

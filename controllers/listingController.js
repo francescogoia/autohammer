@@ -46,7 +46,7 @@ export async function getListingCards(req, res) {
             Listing.find(listingFilter)
                 .populate({
                     path: 'car', // populate prev only referenced car field with
-                    select: 'make model year kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages' // the actual car data we select here
+                    select: 'make model year kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages location' // the actual car data we select here
                 })
                 .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
                 .skip(skip)
@@ -138,7 +138,7 @@ export async function getNearbyListingCards(req, res) {
                     current_high_bid: 1,
                     endDate: 1,
                     'location.city': 1,
-                    'location.state': 1,
+                    'location.postalCode': 1,
                     vote_count: 1,
                     distance: 1,
                     starting_bid: 1,
