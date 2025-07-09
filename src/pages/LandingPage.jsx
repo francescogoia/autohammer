@@ -31,8 +31,8 @@ function LandingPage() {
                 throw new Error('Failed to fetch listing cards');
             }
             const data = await response.json();
-            console.log("Fetched data:", data);
-            console.log("Extracted cards:", data.cards);
+            // console.log("Fetched data:", data);
+            // console.log("Extracted cards:", data.cards);
             setListingCards(data.cards);
             
             // Fetch featured cards from separate endpoint
