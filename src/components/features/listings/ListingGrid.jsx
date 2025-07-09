@@ -5,7 +5,7 @@ import ListingCard from './ListingCard.jsx';
 
 function ListingGrid({ listingCards = [] }) {
 
-    console.log("ListingGrid props:", listingCards);
+    // console.log("ListingGrid props:", listingCards);
 
     return (
         <Container maxWidth="xl" sx={{ py: 4 }}>

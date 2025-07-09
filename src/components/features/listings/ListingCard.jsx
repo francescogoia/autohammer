@@ -15,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 
 function ListingCard({listing}) {
 
-    console.log("ListingCard props:", listing);
+    // console.log("ListingCard props:", listing);
 
     const [timeRemaining, setTimeRemaining] = useState('');
 
