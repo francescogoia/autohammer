@@ -9,9 +9,17 @@ import AdminLogo from '../../assets/adminLogo.jsx';
 
 const Header = () => {
   const { isAuthenticated,loading } = useAuth(); 
-  const user = JSON.parse(localStorage.getItem('user'));
-  const isAdmin = user && user.isAdmin === true; // Check if the user is
-    if (loading) return null;
+  //error safe function as user can be null
+  const user = (() => {
+  try {
+    const stored = localStorage.getItem('user');
+    return stored ? JSON.parse(stored) : null;
+  } catch {
+    return null;
+  }
+})(); 
+  const isAdmin = user && user.isAdmin ? user.isAdmin : false; // Check if user is admin  
+  if (loading) return null;
   return (
     <AppBar
       elevation={4}
@@ -20,7 +28,6 @@ const Header = () => {
         zIndex: 1100,
         bgcolor: 'background.main',
         color: 'text.secondary',
-        mb: 2,
       }}
     >
       <Toolbar sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -32,7 +39,7 @@ const Header = () => {
             sx={{
               display: 'flex',
               bgcolor: 'background.paper',
-              color:isAdmin ? 'blue': 'company.main',
+              color: isAdmin ? 'blue': 'company.main',
               textTransform: 'none',
               fontWeight: 'bold',
               fontSize: { xs: 18, sm: 24 },
@@ -41,7 +48,7 @@ const Header = () => {
               },
             }}
           >
-            {user?isAdmin && (
+            {isAdmin ? (
               <AdminLogo sx={{ width: 60, height: 35, mr: 1.75 }} />
             ) : (<AutoHammerIcon sx={{ width: 70, height: 40, mr: 1.75 }} />
                 )     

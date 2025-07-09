@@ -50,15 +50,12 @@ export default function UserInfo() {
 
   return (
     <UserNavigation>
-      <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff' }}>
+      <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff',  margin: '0 auto' }}>
         <Typography fontWeight={600} fontSize="16px">Profile Photo</Typography>
         <Box mt={3} display="flex" flexWrap="wrap" alignItems="flex-start">
           <Box sx={{ flexBasis: { xs: '100%', sm: '250px' }, flexGrow: 1, display: 'flex', alignItems: 'center', mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
             <Avatar src={user.profile_picture} sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }} />
             <Box ml={2} sx={{ width: '100%' }}>
-              
-
-
               <input
                 type="file"
                 accept="image/*"
@@ -107,9 +104,11 @@ export default function UserInfo() {
             <Typography fontSize="14px" mt={0.5}>3. Your face or company logo</Typography>
           </Box>
           <Box sx={{ flexBasis: { xs: '100%', sm: '120px' }, flexGrow: 1, textAlign: { xs: 'left', sm: 'right' }, mt: { xs: 2, sm: 0 }, minWidth: 0 }}>
+            {user.isAdmin ? (<Typography fontSize="14px" mt={0.5} color='blue'>Logged in as Admin</Typography>):(
             <Link href="#" underline="hover" fontSize="16px" sx={{ color: '#000000' }}> 
               Verify
             </Link>
+            )}
           </Box>
         </Box>
 
@@ -159,6 +158,35 @@ export default function UserInfo() {
               sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }
             />
           </Box>
+          <Box>
+            <Typography fontSize="14px" mb={1.5}>City</Typography>
+            <TextField
+              fullWidth
+              size="small"
+              label="City"
+              value={form.location?.city || ''}
+              onChange={e => setForm({ ...form, location: { ...form.location, city: e.target.value } })}
+              sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
+            />
+            <Typography fontSize="14px" mb={1.5}>Postal Code</Typography>
+            <TextField
+              fullWidth
+              size="small"
+              label="Postal Code"
+              value={form.location?.postalCode || ''}
+              onChange={e => setForm({ ...form, postalCode: e.target.value })}
+              sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
+            />
+            <Typography fontSize="14px" mb={1.5}>Country</Typography>
+            <TextField
+              fullWidth
+              size="small"
+              label="Country"
+              value={form.location?.country || ''}
+              onChange={e => setForm({ ...form, country: e.target.value })}
+              sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
+            />
+        </Box>
         </Box>
 
         <Box display="flex" justifyContent="space-between" alignItems="center" mt={4} flexWrap="wrap">

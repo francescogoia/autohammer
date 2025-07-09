@@ -18,6 +18,9 @@ import PaymentData from './pages/PaymentData.jsx';
 import Imprint from './pages/Imprint.jsx';
 import PictureGuide from './pages/PictureGuide.jsx';
 import AuctionSettings from './pages/AuctionSettings.jsx';
+import ReviewListings from './pages/ReviewListings.jsx';
+import RejectedListings from './pages/RejectedListings.jsx';
+
 
 
 function App() {
@@ -39,6 +42,8 @@ function App() {
                         
                         <Route path="/listing-history" element={<ListingHistory />} />
                         <Route path="/payment-data" element={<PaymentData />} />
+                        <Route path="/review-listings" element={<ReviewListings />} />
+                        <Route path="/rejected-listings" element={<RejectedListings />} />
                         {/* Legacy routes for backward compatibility */}
                         <Route path="/LoginForm" element={<LoginForm />} />
                         <Route path="/RegisterForm" element={<RegisterForm />} />

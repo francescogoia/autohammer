@@ -9,6 +9,11 @@ export default function useUserInfo() {
     lastName: '',
     username: '',
     email: '',
+    location: {
+      city: '',
+      postalCode: '',
+      country: ''
+    }
   });
   const [error, setError] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
@@ -101,6 +106,11 @@ const handleRemoveProfilePic = async () => {
             lastName: u.last_name || '',
             username: u.username || '',
             email: u.email || '',
+            location: {
+              city: u.location?.city || '',
+              postalCode: u.location?.postalCode || '',
+              country: u.location?.country || ''
+            }
           });
         } catch {
           localStorage.removeItem('user');
@@ -125,6 +135,11 @@ const handleRemoveProfilePic = async () => {
             lastName: data.user.last_name || '',
             username: data.user.username || '',
             email: data.user.email || '',
+            location: {
+              city: data.user.location?.city || '',
+              postalCode: data.user.location?.postalCode || '',
+              country: data.user.location?.country || ''
+            }
           });
         } else {
           setError(data.error || 'Unknown error');
@@ -137,7 +152,7 @@ const handleRemoveProfilePic = async () => {
     fetchUser();
   }, []);
 
-  const handleSaveChanges = async (password = null) => {
+  const handleSaveChanges = async () => {
     setError('');
     const token = localStorage.getItem('token');
     if (!token) {
@@ -146,50 +161,29 @@ const handleRemoveProfilePic = async () => {
     }
 
     try {
-      //flexible body depending if i want to send pw
-    const body = {
-      first_name: form.firstName,
-      last_name: form.lastName,
-      email: form.email,
-    };
-
-    if (password) {
-      body.current_password = password;
-    }
-
       const res = await fetch(`${API_BASE}/me`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(body), //check again if this is correct
+        body: JSON.stringify({
+          first_name: form.firstName,
+          last_name: form.lastName,
+        }),
       });
       const data = await res.json();
-
-      if (!res.ok) {
-       if (form.email !== user.email) {
-      setForm(prev => ({ ...prev, email: user.email }));
-      } 
-      setError(data.message || 'Update failed.');
-      setTimeout(() => setError(''), 2000); //how long to show error
-      return false;
+      if (res.ok) {
+        setUser({ ...user, first_name: form.firstName, last_name: form.lastName });
+        setSaveMessage('Changes saved successfully.');
+        setTimeout(() => setSaveMessage(''), 2000);
+      } else {
+        setError(data.message || 'Update failed.');
+      }
+    } catch {
+      setError('Server error.');
     }
-
-    // Only update user state from backend if the request was successfu
-    if (data.user) {
-      setUser(data.user);
-      localStorage.setItem('user', JSON.stringify(data.user));
-    }
-
-    setSaveMessage('Changes saved successfully.');
-    setTimeout(() => setSaveMessage(''), 2000);
-    return true;
-  } catch (err) {
-    setError('Server error.');
-    return false;
-  }
-};
+  };
 
   const handleDeleteAccount = async () => {
     const token = localStorage.getItem('token');
@@ -247,6 +241,17 @@ const handleRemoveProfilePic = async () => {
       setPwError('Server error.');
     }
   };
+  const handleChangeLocation = (e) => {
+    const { name, value } = e.target;
+    if (name === 'city' || name === 'postalCode' || name === 'country') {
+      setForm((prev) => ({
+        ...prev,
+        location: { ...prev.location, [name]: value },
+      }));
+    } else {
+      setForm((prev) => ({ ...prev, [name]: value }));
+    }
+  };
 
   return {
     user,
@@ -265,6 +270,7 @@ const handleRemoveProfilePic = async () => {
     setPwError,
     handleProfilePicChange,
     handleRemoveProfilePic, //Upload Picture
+    handleChangeLocation,
     uploading,
   };
 }
