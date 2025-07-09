@@ -19,6 +19,8 @@ import Imprint from './pages/Imprint.jsx';
 import PictureGuide from './pages/PictureGuide.jsx';
 import AuctionSettings from './pages/AuctionSettings.jsx';
 import Faq from './pages/Faq.jsx';
+import ReviewListings from './pages/ReviewListings.jsx';
+import RejectedListings from './pages/RejectedListings.jsx';
 
 
 function App() {
