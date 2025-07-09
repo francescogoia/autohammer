@@ -201,14 +201,24 @@ function ListingCard({listing}) {
                 )}
 
                 {/* Location */}
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 'bold' }}>
-                    <LocationOn sx={{fontSize: 16}}/>
-                    {typeof listing.location === 'object'
-                        ? `${listing.location.postalCode}, ${listing.location.city} `
-                        : listing.location}
-                </Typography>
+                <Box sx={{display: 'flex', alignItems: 'center', mb: 1}}>
+                    <LocationOn sx={{fontSize: 16, color: 'text.secondary', mr: 0.5}}/>
+                    <Typography variant="body2" color="text.secondary">
+                        {typeof listing.location === 'object'
+                            ? `${listing.location.postalCode}, ${listing.location.city} `
+                            : listing.location || ''}
+                    </Typography>
+                </Box>
 
-                {/* Spacer to push bottom elements to bottom */}
+                {/* Time remaining */}
+                <Box sx={{display: 'flex', alignItems: 'center', mb: 2}}>
+                    <Timer sx={{fontSize: 16, color: 'text.secondary', mr: 0.5}}/>
+                    <Typography variant="body2" color="text.secondary">
+                        {timeRemaining}
+                    </Typography>
+                </Box>
+
+                {/* Spacer to push pricing to bottom */}
                 <Box sx={{flexGrow: 1}}/>
 
                 {/* Bottom row with time remaining (left) and pricing (right) */}
