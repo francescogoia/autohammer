@@ -4,12 +4,13 @@ import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import HistoryIcon from '@mui/icons-material/History';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import PaymentIcon from '@mui/icons-material/Payment';
+import RejectedIcon from '@mui/icons-material/Cancel';
 import useUserInfo from './useUserInfo';
 
 
 
 export default function UserNavigation({ children }) {
-  const sidebarWidth = 240;
+  const sidebarWidth = 300;
   const {user} = useUserInfo();
   const isAdmin = user && user.isAdmin ? user.isAdmin : false; // Check if user is admin
   const menuItems = [
@@ -21,8 +22,8 @@ export default function UserNavigation({ children }) {
   const adminItems = [
     ['User profile', PersonOutlineIcon, '/user-info'],
     ['Review listings', HistoryIcon, '/review-listings'],
-    ['Active Listings', ListAltIcon, '/auction-history'],
-    ['Listing History', ListAltIcon, '/listing-history'],
+    ['All Listings', ListAltIcon, '/auction-history'],
+    ['Rejected Listings', RejectedIcon, '/rejected-Listings'],
 
   ];
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ export default function UserNavigation({ children }) {
       {/* Sidebar */}
       <Box
         sx={{
-          width: sidebarWidth,
+          minWidth: sidebarWidth,
           backgroundColor: '#F7F7F7',
           pt: 2,
           borderRight: '1px solid #e0e0e0',

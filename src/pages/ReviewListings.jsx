@@ -79,7 +79,7 @@ const handleDisapprove = async (carId) => {
 
   return (
     <UserNavigation>
-    <Box sx={{ padding: 2, backgroundColor: '#fff' }}>
+      <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff', margin: '0 auto' }}>
         <Typography variant="h4" component="h3" gutterBottom>
             Review Listings
         </Typography>

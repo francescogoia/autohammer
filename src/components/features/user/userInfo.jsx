@@ -50,7 +50,7 @@ export default function UserInfo() {
 
   return (
     <UserNavigation>
-      <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff' }}>
+      <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff',  margin: '0 auto' }}>
         <Typography fontWeight={600} fontSize="16px">Profile Photo</Typography>
         <Box mt={3} display="flex" flexWrap="wrap" alignItems="flex-start">
           <Box sx={{ flexBasis: { xs: '100%', sm: '250px' }, flexGrow: 1, display: 'flex', alignItems: 'center', mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
