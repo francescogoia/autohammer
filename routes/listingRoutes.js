@@ -36,7 +36,11 @@ router.post('/', async (req, res) => {
 // GET /api/listings/:id - Get a listing by ID
 router.get('/:id', async (req, res) => {
     try {
-        const listing = await Listing.findById(req.params.id).populate('car');
+        const listing = await Listing.findById(req.params.id)
+            .populate('car')
+            .populate('seller', 'username email') // Populate seller with username and email
+            .populate('qa.question_user_ID', 'username'); // Populate question user ID with username
+            
         if (!listing) {
             return res.status(404).json({ message: 'Listing not found' });
         }
@@ -84,7 +88,8 @@ router.post('/:id/qa', async (req, res) => {
         }
         listing.qa.push({
             question: req.body.question,
-            question_user_ID: req.body.question_user_ID || req.user._id, // Use req.user._id if authenticated // TODO replace with user id from token
+            question_user_ID: req.body.question_user_ID || req.user._id, // Use req.user._id if authenticated
+            question_user_name: req.body.question_user_name,
             asked_at: new Date(),
             
         });
@@ -98,32 +103,55 @@ router.post('/:id/qa', async (req, res) => {
 
 // Update a Q&A entry in a listing --> answering a question and change vote count
 router.put('/:id/qa/:qaId', async (req, res) => {
+    const { vote_count, answer, userId } = req.body;
+
     try {
         const listing = await Listing.findById(req.params.id);
         if (!listing) {
-            return res.status(404).json({ message: 'Listing not found' });
+        return res.status(404).json({ message: 'Listing not found' });
         }
         const qaEntry = listing.qa.id(req.params.qaId);
         if (!qaEntry) {
-            return res.status(404).json({ message: 'Q&A entry not found' });
+        return res.status(404).json({ message: 'Q&A entry not found' });
         }
-        if (req.body.answer !== undefined) {
-            qaEntry.answer = req.body.answer;
-            qaEntry.answered_at = new Date();
-        }
-        if (typeof req.body.vote_count === 'number') {
-            if (req.body.vote_count < 0) {
-                return res.status(400).json({ message: 'Vote count cannot be negative' });
+        //  Handle voting logic
+        if (typeof vote_count === 'number') {
+            if (!userId) {
+                return res.status(400).json({ message: 'Missing user ID' });
             }
-            qaEntry.vote_count = req.body.vote_count;
-        }await listing.save();
+
+            if (![1, 0, -1].includes(vote_count)) {
+                return res.status(400).json({ message: 'Invalid vote value' });
+            }
+
+            const existingVote = qaEntry.voters.find(v => v.user.toString() === String(userId));
+
+            if (vote_count === 0 && existingVote) {
+                // Toggle off existing vote
+                qaEntry.vote_count -= existingVote.vote;
+                qaEntry.voters = qaEntry.voters.filter(v => v.user.toString() !== userId);
+            } else if (!existingVote && vote_count !== 0) {
+                // First-time vote
+                qaEntry.vote_count += vote_count;
+                qaEntry.voters.push({ user: userId, vote: vote_count });
+            } else if (existingVote && vote_count !== 0 && existingVote.vote !== vote_count) {
+                // Change vote
+                qaEntry.vote_count += 2 * vote_count; // from -1 to 1 → +2, or vice versa
+                existingVote.vote = vote_count;
+            }
+        }
+        // Handle answering the question logic
+        if (answer !== undefined) {
+            qaEntry.answer = answer;
+            qaEntry.answered_at = new Date(); // Set answered_at to current time
+        }
+        await listing.save();
         res.status(200).json(qaEntry);
     } catch (error) {
         console.error('Error updating Q&A:', error);
         res.status(500).json({ message: 'Failed to update Q&A' });
     }
-});
-
+    });
 
 
 export default router;
