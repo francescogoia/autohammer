@@ -28,8 +28,14 @@ export function transformListingCard(listing) {
         },
         current_high_bid: listing.current_high_bid,
         end_time: listing.endDate,
-        location: `${listing.location?.city}, ${listing.location?.state}`,
-        vote_count: listing.vote_count,
+        location: listing.location
+            ? {
+                city: listing.location.city,
+                postalCode: listing.location.postalCode,
+                country: listing.location.country,
+                coordinates: listing.location.coordinates
+            }
+            : undefined,        vote_count: listing.vote_count,
         starting_bid: listing.starting_bid,
         reserve_price: listing.reserve_price,
         reserve_met: listing.reserve_met,
@@ -55,7 +61,7 @@ export function transformFeaturedListing(featured) {
         first_image: featured.car?.images?.[0] || null,
         current_high_bid: featured.current_high_bid,
         end_time: featured.endDate,
-        location: `${featured.location?.city}, ${featured.location?.state}`,
+        location: `${featured.location?.city}, ${featured.location?.postalCode}`,
         vote_count: featured.vote_count,
         condition: featured.condition,
         starting_bid: featured.starting_bid,
