@@ -118,7 +118,7 @@ const Listing = () => {
                                 {qa.question}
                             </Typography>
                             <Typography variant="caption" sx={{ ml: 2, color: "text.secondary" }}>
-                                Asked by {qa.question_user_name} on {new Date(qa.createdAt).toLocaleDateString()}
+                                Asked by {qa.question_user_ID?.username} on {new Date(qa.createdAt).toLocaleDateString()}
                             </Typography>
                             {/* upvote and downvote buttons */}
                             {/* // TODO allow a user to upvote or downvote just once */}
@@ -228,7 +228,7 @@ const Listing = () => {
                                         {qa.answer}
                                     </Typography>
                                     <Typography variant="caption" sx={{ ml: 4, color: "text.secondary" }}>
-                                        Answered by {listing.seller.username} on {new Date(qa.answered_at).toLocaleDateString()}
+                                        Answered by {listing.seller?.username} on {new Date(qa.answered_at).toLocaleDateString()}
                                     </Typography>
                                 </>
                             ) : isSeller === true ? (

@@ -215,7 +215,7 @@ function FeaturedCard({ listing }) {
                             <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                 <LocationOn sx={{ fontSize: 20, color: 'text.secondary', mr: 1 }} />
                                 <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                                    {listing.location}
+                                    {listing.location.city}, {listing.location.postalCode}, {listing.location.country}
                                 </Typography>
                             </Box>
 
