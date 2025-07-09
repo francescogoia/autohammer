@@ -18,6 +18,7 @@ import PaymentData from './pages/PaymentData.jsx';
 import Imprint from './pages/Imprint.jsx';
 import PictureGuide from './pages/PictureGuide.jsx';
 import AuctionSettings from './pages/AuctionSettings.jsx';
+import Faq from './pages/Faq.jsx';
 
 
 function App() {
@@ -33,7 +34,7 @@ function App() {
                         <Route path="/login" element={<LoginForm />} />
                         <Route path="/register" element={<RegisterForm />} />
                         <Route path="/sell" element={<ListingWizard />} />
-                        <Route path="/faq" element={<div>FAQ Page - Coming Soon</div>} />
+                        <Route path="/faq" element={<Faq />} />
                         <Route path="/auction-history" element={<AuctionHistory />} />
                         <Route path="/listing/:id" element={<Listing />} />
                         
