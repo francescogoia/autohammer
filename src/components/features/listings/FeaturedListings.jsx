@@ -6,27 +6,27 @@ import {useRef} from "react";
 function FeaturedListings({ featuredCards = [] }) {
     const scrollRef = useRef(null);
 
-    const getCardWidth = () => {
-        if (scrollRef.current) {
-            const firstCard = scrollRef.current.querySelector('[data-featured-element]');
-            if (firstCard) {
-                return firstCard.getBoundingClientRect().width;
-            }
-        }
-        return window.innerWidth >= 1200 ? window.innerWidth * 0.5 : window.innerWidth; // fallback: 50% for lg+, 100% for smaller
-    };
-
     const scrollLeft = () => {
         if (scrollRef.current) {
-            const cardWidth = getCardWidth();
-            scrollRef.current.scrollBy({ left: -cardWidth, behavior: 'smooth' });
+            const container = scrollRef.current;
+            const cardWidth = container.firstChild?.offsetWidth || 0;
+            const gap = 24; // Match the gap in pixels
+            container.scrollBy({
+                left: -(cardWidth + gap),
+                behavior: 'smooth'
+            });
         }
     };
 
     const scrollRight = () => {
         if (scrollRef.current) {
-            const cardWidth = getCardWidth();
-            scrollRef.current.scrollBy({ left: cardWidth, behavior: 'smooth' });
+            const container = scrollRef.current;
+            const cardWidth = container.firstChild?.offsetWidth || 0;
+            const gap = 24; // Match the gap in pixels
+            container.scrollBy({
+                left: cardWidth + gap,
+                behavior: 'smooth'
+            });
         }
     };
 
@@ -35,64 +35,85 @@ function FeaturedListings({ featuredCards = [] }) {
     }
 
     return (
-        <Container maxWidth="xl" sx={{ mb: 6, bgcolor: 'background.default', py: 4 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-                <Typography variant="h4" component="h2" sx={{ fontWeight: 'bold' }}>
-                    Featured Auctions
-                </Typography>
-                <Box>
-                    <IconButton onClick={scrollLeft} sx={{ mr: 1 }}>
-                        <ArrowBackIos />
-                    </IconButton>
-                    <IconButton onClick={scrollRight}>
-                        <ArrowForwardIos />
-                    </IconButton>
-                </Box>
-            </Box>
-            
-            <Box
-                ref={scrollRef}
-                sx={{
+        <Box sx={{
+            py: 4,
+            mb: 6
+        }}>
+            <Container maxWidth="xl" sx={{
+                bgcolor: 'grey.100',
+                borderRadius: 2,
+                py: 4
+            }}>
+                {/* Header with navigation */}
+                <Box sx={{
                     display: 'flex',
-                    gap: 3,
-                    overflowX: 'auto',
-                    scrollBehavior: 'smooth',
-                    pb: 2,
-                    px: 3,
-                    width: '100%',
-                    '&::-webkit-scrollbar': {
-                        height: 8,
-                    },
-                    '&::-webkit-scrollbar-track': {
-                        backgroundColor: 'rgba(0,0,0,0.1)',
-                        borderRadius: 4,
-                    },
-                    '&::-webkit-scrollbar-thumb': {
-                        backgroundColor: 'rgba(0,0,0,0.3)',
-                        borderRadius: 4,
-                        '&:hover': {
-                            backgroundColor: 'rgba(0,0,0,0.5)',
-                        },
-                    },
-                }}
-            >
-                {featuredCards.map((listing) => (
-                    <Box 
-                        key={`featured-${listing._id}`} 
-                        sx={{ 
-                            flexGrow: 0,
-                            flexShrink: 0,
-                            flexBasis: { xs: 'calc(100% - 24px)', lg: 'calc(50% - 12px)' },
-                            minWidth: 0,
-                            '& > *': { minWidth: 'unset !important', width: '100%' }
-                        }} 
-                        data-featured-element
-                    >
-                        <FeaturedCard listing={listing} />
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    mb: 3
+                }}>
+                    <Typography variant="h4" component="h2" sx={{ fontWeight: 'bold' }}>
+                        Featured Auctions
+                    </Typography>
+                    <Box>
+                        <IconButton onClick={scrollLeft} sx={{ mr: 1 }}>
+                            <ArrowBackIos />
+                        </IconButton>
+                        <IconButton onClick={scrollRight}>
+                            <ArrowForwardIos />
+                        </IconButton>
                     </Box>
-                ))}
-            </Box>
-        </Container>
+                </Box>
+
+                {/* Scrollable container */}
+                <Box
+                    ref={scrollRef}
+                    sx={{
+                        display: 'flex',
+                        gap: 3,
+                        overflowX: 'auto',
+                        overflowY: 'hidden',
+                        scrollBehavior: 'smooth',
+                        pb: 2,
+                        // Hide scrollbar but keep functionality
+                        '&::-webkit-scrollbar': {
+                            height: 8,
+                        },
+                        '&::-webkit-scrollbar-track': {
+                            backgroundColor: 'rgba(0,0,0,0.1)',
+                            borderRadius: 4,
+                        },
+                        '&::-webkit-scrollbar-thumb': {
+                            backgroundColor: 'rgba(0,0,0,0.3)',
+                            borderRadius: 4,
+                            '&:hover': {
+                                backgroundColor: 'rgba(0,0,0,0.5)',
+                            },
+                        },
+                    }}
+                >
+                    {featuredCards.map((listing) => (
+                        <Box
+                            key={`featured-${listing._id}`}
+                            sx={{
+                                flexGrow: 0,
+                                flexShrink: 0,
+                                // Show 2 cards by default (50% each), single card on small screens
+                                width: {
+                                    xs: 'calc(100% - 24px)', // Single card on mobile
+                                    sm: 'calc(50% - 12px)',  // 2 cards on tablet and up
+                                    md: 'calc(50% - 12px)',  // 2 cards on desktop
+                                    lg: 'calc(50% - 12px)',  // 2 cards on large
+                                    xl: 'calc(50% - 12px)'   // 2 cards on xl
+                                },
+                                minWidth: '300px'
+                            }}
+                        >
+                            <FeaturedCard listing={listing} />
+                        </Box>
+                    ))}
+                </Box>
+            </Container>
+        </Box>
     );
 }
 

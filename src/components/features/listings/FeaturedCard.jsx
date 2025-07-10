@@ -1,15 +1,11 @@
 import {
     Card,
-    CardContent,
-    Typography,
     Box,
-    Grid
+    Chip
 } from '@mui/material';
 import {
-    LocationOn,
     Timer,
-    ThumbUp,
-    Speed
+    UnfoldMore
 } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -24,11 +20,6 @@ function FeaturedCard({ listing }) {
             currency: 'EUR',
             minimumFractionDigits: 0,
         }).format(price);
-    };
-
-    // Format kilometers
-    const formatKilometers = (km) => {
-        return new Intl.NumberFormat('de-DE').format(km) + ' km';
     };
 
     // Calculate time remaining
@@ -59,255 +50,178 @@ function FeaturedCard({ listing }) {
         };
 
         updateTimer();
-        const timer = setInterval(updateTimer, 60000); // Update every minute for featured card
+        const timer = setInterval(updateTimer, 60000);
 
         return () => clearInterval(timer);
     }, [listing.end_time]);
 
     const navigate = useNavigate();
-    // Handle card click to navigate to listing details
+
     const handleCardClick = () => {
-        console.log('Navigate to featured listing:', listing.id);
         navigate(`/listing/${listing._id}`);
     };
 
-    // Extract images from the new backend structure
+    // Extract main image
     const mainImage = (listing.images?.exterior?.[0]) || 'https://placehold.co/600x400/e0e0e0/666666?text=Car+Image';
-    const smallImages = [
-        (listing.images?.interior?.[0]) || 'https://placehold.co/200x150/e0e0e0/666666?text=Interior',
-        (listing.images?.mechanical?.[0]) || 'https://placehold.co/200x150/e0e0e0/666666?text=Engine'
-    ];
 
     return (
         <Card
             sx={{
-                maxWidth: '100%',
-                minWidth: 500,
-                height: 'auto',
+                width: '100%',
                 cursor: 'pointer',
-                transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
+                transition: 'all 0.2s ease-in-out',
                 borderRadius: 2,
                 overflow: 'hidden',
                 boxShadow: 3,
                 border: '1px solid',
                 borderColor: 'divider',
-                p: 2,
                 '&:hover': {
                     transform: 'translateY(-4px)',
-                    boxShadow: 12,
+                    boxShadow: 6,
                 },
-                mb: 4
             }}
             onClick={handleCardClick}
         >
-            {/* Image Gallery Section */}
-            <Box sx={{ display: 'flex', height: 200, gap: 1 }}>
-                {/* Main Hero Image */}
-                <Box sx={{ position: 'relative', flex: '2'}}>
+            {/* Image Container with 16:10 aspect ratio */}
+            <Box
+                sx={{
+                    position: 'relative',
+                    width: '100%',
+                    paddingTop: '62.5%', // 16:10 aspect ratio
+                    bgcolor: 'grey.100',
+                    overflow: 'hidden'
+                }}
+            >
+                <Box
+                    component="img"
+                    src={mainImage}
+                    alt={`${listing.year} ${listing.make} ${listing.model}`}
+                    sx={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover'
+                    }}
+                />
+                {/* Top Right overlay */}
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: 12,
+                        right: 12,
+                        bgcolor: 'primary.main',
+                        color: 'white',
+                        px: 1.5,
+                        py: 0.5,
+                        borderRadius: 1,
+                        fontSize: '0.75rem',
+                        fontWeight: 'bold',
+                        textTransform: 'uppercase',
+                        boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                        backdropFilter: 'blur(16px)',
+                        border: '2px solid primary.main'
+                    }}
+                >
+                    Featured
+                </Box>
+
+                {/* Bottom Left overlays */}
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        bottom: 12,
+                        left: 12,
+                        display: 'flex',
+                        gap: 1,
+                        flexDirection: 'column',
+                        alignItems: 'flex-start'
+                    }}
+                >
                     <Box
-                        component="img"
-                        src={mainImage}
-                        alt={`${listing.year} ${listing.make} ${listing.model}`}
                         sx={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                            borderRadius: '4px 0 0 4px'
-                        }}
-                    />
-                    
-                    {/* Featured Badge */}
-                    <Box
-                        sx={{
-                            position: 'absolute',
-                            top: 12,
-                            left: 12,
-                            bgcolor: 'primary.main',
+                            bgcolor: '#FA2223',
                             color: 'white',
                             px: 1.5,
                             py: 0.5,
                             borderRadius: 1,
-                            fontSize: '0.75rem',
+                            fontSize: '0.875rem',
                             fontWeight: 'bold',
-                            textTransform: 'uppercase',
-                            letterSpacing: 0.5
+                            boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                            backdropFilter: 'blur(16px)',
+                            border: '2px solid #FA2223'
                         }}
                     >
-                        Featured
+                        {formatPrice(listing.current_high_bid)}
                     </Box>
 
-                    {/* Reserve Status */}
-                    {listing.reserve_met && (
-                        <Box
-                            sx={{
-                                position: 'absolute',
-                                bottom: 12,
-                                left: 12,
-                                bgcolor: 'success.main',
-                                color: 'white',
-                                px: 1.5,
-                                py: 0.5,
-                                borderRadius: 1,
-                                fontSize: '0.75rem',
-                                fontWeight: 'bold'
-                            }}
-                        >
-                            Reserve Met
-                        </Box>
-                    )}
+                    <Box
+                        sx={{
+                            bgcolor: 'rgb(0,0,0)',
+                            color: 'white',
+                            px: 1.5,
+                            py: 0.5,
+                            borderRadius: 1,
+                            fontSize: '0.875rem',
+                            fontWeight: 'bold',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.5,
+                            backdropFilter: 'blur(16px)',
+                            boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                            border: '2px solid rgb(0,0,0)'
+                        }}
+                    >
+                        <Timer sx={{ fontSize: 16 }} />
+                        {timeRemaining}
+                    </Box>
+
+                    <Box
+                        sx={{
+                            bgcolor: 'rgba(255, 255, 255, 0.95)',
+                            color: 'text.primary',
+                            px: 1.5,
+                            py: 0.5,
+                            borderRadius: 1,
+                            fontSize: '0.875rem',
+                            fontWeight: 'bold',
+                            display: 'flex',
+                            alignItems: 'center',
+                            backdropFilter: 'blur(16px)',
+                            gap: 0.5,
+                            boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                            border: '2px solid rgba(255, 255, 255, 0.8)'
+                        }}
+                    >
+                        {listing.make} {listing.model}
+                    </Box>
                 </Box>
 
-                {/* Side Images */}
-                <Box sx={{ flex: '1', display: 'flex', flexDirection: 'column', gap: 1 }}>
-                    {smallImages.map((image, index) => (
-                        <Box 
-                            key={index}
-                            sx={{ 
-                                flex: 1, 
-                                position: 'relative',
-                                minHeight: 0
-                            }}
-                        >
-                            <Box
-                                component="img"
-                                src={image}
-                                alt={`${listing.make} ${listing.model} detail ${index + 1}`}
-                                sx={{
-                                    width: '100%',
-                                    height: '100%',
-                                    objectFit: 'cover',
-                                    borderRadius: index === 0 ? '0 4px 0 0' : '0 0 4px 0'
-                                }}
-                            />
-                        </Box>
-                    ))}
-                </Box>
-            </Box>
-
-            {/* Content Section */}
-            <CardContent sx={{ p: 2, minHeight: 200, maxHeight: 200 }}>
-                {/* Car Title */}
-                <Typography 
-                    variant="h4" 
-                    component="h2" 
-                    sx={{ 
-                        fontWeight: 'bold', 
-                        mb: 2, 
-                        lineHeight: 1.2,
-                        fontSize: { xs: '1.75rem', md: '2rem' }
+                {/* Bottom Right vote count chip */}
+                <Chip
+                    icon={<UnfoldMore sx={{ fontSize: '14px !important' }} />}
+                    label={listing.vote_count}
+                    size="small"
+                    sx={{
+                        position: 'absolute',
+                        bottom: 12,
+                        right: 12,
+                        bgcolor: 'rgba(255, 255, 255, 0.7)',
+                        color: 'text.primary',
+                        fontSize: '0.75rem',
+                        fontWeight: 'medium',
+                        backdropFilter: 'blur(16px)',
+                        boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                        '& .MuiChip-label': {
+                            px: 1
+                        },
+                        '& .MuiChip-icon': {
+                            color: 'text.primary'
+                        }
                     }}
-                >
-                    {listing.year} {listing.make} {listing.model}
-                </Typography>
-
-                {/* Three Column Layout */}
-                <Grid container spacing={3}>
-                    {/* Left Side - Basic Car Details */}
-                    <Grid item xs={12} md={4}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                <Speed sx={{ fontSize: 20, color: 'text.secondary', mr: 1 }} />
-                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                                    {formatKilometers(listing.kilometers)}
-                                </Typography>
-                            </Box>
-                            
-                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                <LocationOn sx={{ fontSize: 20, color: 'text.secondary', mr: 1 }} />
-                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                                    {listing.location}
-                                </Typography>
-                            </Box>
-
-                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                <ThumbUp sx={{ fontSize: 20, color: 'text.secondary', mr: 1 }} />
-                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                                    {listing.vote_count} votes
-                                </Typography>
-                            </Box>
-                        </Box>
-                    </Grid>
-
-                    {/* Middle - Additional Details */}
-                    <Grid item xs={12} md={4}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                            <Box>
-                                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                                    Engine
-                                </Typography>
-                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                                    {listing.engine || 'N/A'}
-                                </Typography>
-                            </Box>
-                            
-                            <Box>
-                                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                                    Transmission
-                                </Typography>
-                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                                    {listing.transmission || 'N/A'}
-                                </Typography>
-                            </Box>
-                        </Box>
-                    </Grid>
-
-                    {/* Right Side - Bidding Info */}
-                    <Grid item xs={12} md={4}>
-                        <Box sx={{ textAlign: { xs: 'left', md: 'right' } }}>
-                            {/* Time Remaining */}
-                            <Box sx={{ mb: 2 }}>
-                                <Box
-                                    sx={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: 0.5,
-                                        bgcolor: timeRemaining === 'Ended' ? 'grey.500' : 'error.main',
-                                        color: 'white',
-                                        px: 1.5,
-                                        py: 0.5,
-                                        borderRadius: 1,
-                                        fontSize: '0.875rem'
-                                    }}
-                                >
-                                    <Timer sx={{ fontSize: 16 }} />
-                                    <Typography variant="body2" sx={{ fontWeight: 'bold' }}>
-                                        {timeRemaining}
-                                    </Typography>
-                                </Box>
-                            </Box>
-
-                            {/* Current Bid */}
-                            <Box sx={{ mb: 1 }}>
-                                <Typography 
-                                    variant="body2" 
-                                    color="text.secondary" 
-                                    sx={{ 
-                                        textAlign: { xs: 'left', md: 'right' },
-                                        fontWeight: 500,
-                                        mb: 0.5
-                                    }}
-                                >
-                                    Current High Bid
-                                </Typography>
-                                <Typography
-                                    variant="h3"
-                                    component="p"
-                                    sx={{
-                                        fontWeight: 'bold',
-                                        color: 'primary.main',
-                                        textAlign: { xs: 'left', md: 'right' },
-                                        fontSize: { xs: '1.875rem', md: '2.25rem' },
-                                        lineHeight: 1.2
-                                    }}
-                                >
-                                    {formatPrice(listing.current_high_bid)}
-                                </Typography>
-                            </Box>
-
-                        </Box>
-                    </Grid>
-                </Grid>
-            </CardContent>
+                />
+            </Box>
         </Card>
     );
 }

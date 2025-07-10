@@ -26,6 +26,7 @@ function ListingWizard() {
     otherImages: [],
     thresholdPrice: '',
     endDate: '',
+    location: '',
     userID: ''
   });
   const [message, setMessage] = useState('');
@@ -262,7 +263,12 @@ function ListingWizard() {
         serviceDocuments: serviceDocUrls,
         mechanicalImages: mechanicalUrls,
         otherImages: otherUrls,
-        verificationStatus: 'pending'
+        verificationStatus: 'pending',
+        location: user.location || {
+          city: 'Garching',
+          postalCode: '85748',
+          country: 'Germany'
+        }
       };
       console.log('[handleSubmit] Submitting payload:', payload);
       const token = localStorage.getItem('token');

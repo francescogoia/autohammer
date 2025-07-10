@@ -18,6 +18,9 @@ import PaymentData from './pages/PaymentData.jsx';
 import Imprint from './pages/Imprint.jsx';
 import PictureGuide from './pages/PictureGuide.jsx';
 import AuctionSettings from './pages/AuctionSettings.jsx';
+import Faq from './pages/Faq.jsx';
+import ReviewListings from './pages/ReviewListings.jsx';
+import RejectedListings from './pages/RejectedListings.jsx';
 //Payment
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
@@ -41,12 +44,14 @@ function App() {
                         <Route path="/login" element={<LoginForm />} />
                         <Route path="/register" element={<RegisterForm />} />
                         <Route path="/sell" element={<ListingWizard />} />
-                        <Route path="/faq" element={<div>FAQ Page - Coming Soon</div>} />
+                        <Route path="/faq" element={<Faq />} />
                         <Route path="/auction-history" element={<AuctionHistory />} />
                         <Route path="/listing/:id" element={<Listing />} />
                         
                         <Route path="/listing-history" element={<ListingHistory />} />
                         <Route path="/payment-data" element={<PaymentData />} />
+                        <Route path="/review-listings" element={<ReviewListings />} />
+                        <Route path="/rejected-listings" element={<RejectedListings />} />
                         {/* Legacy routes for backward compatibility */}
                         <Route path="/LoginForm" element={<LoginForm />} />
                         <Route path="/RegisterForm" element={<RegisterForm />} />

@@ -1,4 +1,4 @@
-import { Container, Typography, Box, CircularProgress } from '@mui/material';
+import { Box, CircularProgress } from '@mui/material';
 import { useEffect, useState } from "react";
 import ListingGrid from '../components/features/listings/ListingGrid.jsx';
 import FeaturedListings from '../components/features/listings/FeaturedListings.jsx';
@@ -31,15 +31,13 @@ function LandingPage() {
                 throw new Error('Failed to fetch listing cards');
             }
             const data = await response.json();
-            console.log("Fetched data:", data);
-            console.log("Extracted cards:", data.cards);
             setListingCards(data.cards);
-            
+
             // Fetch featured cards from separate endpoint
             const featuredResponse = await fetch('http://localhost:5001/api/listings/featured', {
                 headers: headers
             });
-            
+
             if (!featuredResponse.ok) {
                 throw new Error('Failed to fetch featured cards');
             }
@@ -59,28 +57,47 @@ function LandingPage() {
 
     if (loading) {
         return (
-            <CircularProgress
-                sx={{position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)'}}
-            />
+            <Box sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                minHeight: '100vh'
+            }}>
+                <CircularProgress />
+            </Box>
         );
     }
 
     if (error) {
         return (
-            <Container maxWidth="xl" sx={{py: 4}}>
+            <Box sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                minHeight: '100vh',
+                px: 2
+            }}>
                 <h2>Error: {error}</h2>
-            </Container>
+            </Box>
         );
     }
 
     return (
-        <>
-            {/* Featured Listings - Full Width */}
-            <FeaturedListings featuredCards={featuredCards} />
-
-            {/* Regular Listings Grid */}
-            <ListingGrid listingCards={listingCards} />
-        </>
+        <div>
+            <Box sx={{ width: '100%', overflow: 'hidden' }}>
+                {/* Featured Listings */}
+                <FeaturedListings featuredCards={featuredCards} />
+            </Box>
+            <Box sx={{ width: '100%', overflow: 'hidden' }}>
+                {/* Regular Listings Grid - removed centering wrapper */}
+                <ListingGrid 
+                    listingCards={listingCards} 
+                    onSortChange={(sortedCards) => {
+                        setListingCards(sortedCards);
+                    }}
+                />
+            </Box>
+        </div>
     );
 }
 
