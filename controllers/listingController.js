@@ -82,7 +82,7 @@ export async function getListingCards(req, res) {
                     path: 'car', // populate prev only referenced car field with
                     select: 'make model modelyear kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages location' // the actual car data we select here
                 })
-                .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
+                .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at is_featured')
                 .sort(sortOptions)
                 .skip(skip)
                 .limit(limitNum)
@@ -179,7 +179,8 @@ export async function getNearbyListingCards(req, res) {
                     starting_bid: 1,
                     reserve_price: 1,
                     reserve_met: 1,
-                    created_at: 1
+                    created_at: 1,
+                    is_featured: 1
                 }
             },
             {$limit: limitNum}
@@ -215,7 +216,7 @@ export async function getFeaturedListing(req, res) {
                     path: 'car', // populate the prev referenced car field with
                     select: 'make model modelyear kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages' // the actual car data we select here
                 })
-                .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
+                .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at is_featured')
                 .lean(), // instead of mongoose document objects we only plain js object
             Listing.countDocuments(listingFilter)
         ]);

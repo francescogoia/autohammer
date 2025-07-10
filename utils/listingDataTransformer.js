@@ -35,11 +35,13 @@ export function transformListingCard(listing) {
                 country: listing.location.country,
                 coordinates: listing.location.coordinates
             }
-            : undefined,        vote_count: listing.vote_count,
+            : undefined,
+        vote_count: listing.vote_count,
         starting_bid: listing.starting_bid,
         reserve_price: listing.reserve_price,
         reserve_met: listing.reserve_met,
-        created_at: listing.created_at
+        created_at: listing.created_at,
+        is_featured: listing.is_featured
     };
 }
 
