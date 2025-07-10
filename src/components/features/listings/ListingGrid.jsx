@@ -10,9 +10,18 @@ import { useSorting } from './hooks/useSorting';
 const ListingGrid = ({ listingCards: initialListingCards, onSortChange }) => {
     const [listingCards, setListingCards] = useState(initialListingCards || []);
     const [showFilters, setShowFilters] = useState(false);
+    const [filterLoading, setFilterLoading] = useState(false);
+    const [filterError, setFilterError] = useState(null);
+
+    // Handle listings update from filters
+    const handleListingsUpdate = (newListings) => {
+        setListingCards(newListings);
+        setFilterLoading(false);
+        setFilterError(null);
+    };
 
     // Extract filter logic to custom hook
-    const filterState = useFilters();
+    const filterState = useFilters(handleListingsUpdate, setFilterLoading, setFilterError);
 
     // Extract sorting logic to custom hook
     const sortingState = useSorting((sortedCards, sortOption) => {
@@ -126,6 +135,14 @@ const ListingGrid = ({ listingCards: initialListingCards, onSortChange }) => {
                     </Box>
                 )}
                 
+                {filterError && (
+                    <Box sx={{ mb: 2, p: 2, bgcolor: 'error.light', borderRadius: 1 }}>
+                        <Typography color="error" variant="body2">
+                            Filter Error: {filterError}
+                        </Typography>
+                    </Box>
+                )}
+                
                 <Box
                     sx={{
                         display: 'flex',
@@ -133,10 +150,10 @@ const ListingGrid = ({ listingCards: initialListingCards, onSortChange }) => {
                         gap: 3,
                         justifyContent: 'flex-start',
                         position: 'relative',
-                        minHeight: sortingState.loading ? 200 : 'auto'
+                        minHeight: (sortingState.loading || filterLoading) ? 200 : 'auto'
                     }}
                 >
-                    {sortingState.loading && (
+                    {(sortingState.loading || filterLoading) && (
                         <Box sx={{
                             position: 'absolute',
                             top: 0,

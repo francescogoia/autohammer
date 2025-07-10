@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 
-export const useFilters = () => {
+export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError) => {
     // Main filter state
     const [filters, setFilters] = useState({
         price: '',
@@ -63,7 +63,7 @@ export const useFilters = () => {
         }
     };
 
-    const handlePriceRangeConfirm = () => {
+    const handlePriceRangeConfirm = async () => {
         const min = parseFloat(priceRange.min) || 0;
         const max = parseFloat(priceRange.max) || Infinity;
         
@@ -81,6 +81,55 @@ export const useFilters = () => {
         
         handleFilterChange('price', rangeString);
         setShowPriceRange(false);
+        
+        // Make API call with price filter (and preserve year filter if active)
+        if (onListingsUpdate) {
+            if (setFilterLoading) setFilterLoading(true);
+            if (setFilterError) setFilterError(null);
+            
+            try {
+                const params = new URLSearchParams();
+                
+                // Add price parameters
+                if (priceRange.min) {
+                    params.append('minPrice', priceRange.min);
+                }
+                if (priceRange.max) {
+                    params.append('maxPrice', priceRange.max);
+                }
+                
+                // Preserve existing year filter if active
+                if (filters.year) {
+                    const yearFilter = filters.year;
+                    if (yearFilter.includes('-')) {
+                        const [minYear, maxYear] = yearFilter.split('-');
+                        if (minYear) params.append('minYear', minYear);
+                        if (maxYear) params.append('maxYear', maxYear);
+                    } else if (yearFilter.includes('+')) {
+                        const minYear = yearFilter.replace('+', '');
+                        if (minYear) params.append('minYear', minYear);
+                    } else if (yearFilter.startsWith('1900-')) {
+                        const maxYear = yearFilter.replace('1900-', '');
+                        if (maxYear) params.append('maxYear', maxYear);
+                    }
+                }
+                
+                const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                onListingsUpdate(data.cards || []);
+                
+            } catch (error) {
+                console.error('Price filter error:', error);
+                if (setFilterError) setFilterError(error.message);
+                if (setFilterLoading) setFilterLoading(false);
+            }
+        }
     };
 
     const handlePriceDropdownClick = () => {
@@ -89,8 +138,8 @@ export const useFilters = () => {
 
     // Year range handlers
     const handleYearRangeChange = (field, value) => {
-        const currentYear = new Date().getFullYear();
-        if (value === '' || (!isNaN(value) && parseInt(value) >= 1900 && parseInt(value) <= currentYear)) {
+        // Allow empty string or any numeric input (validation happens on confirm)
+        if (value === '' || (!isNaN(value) && !isNaN(parseFloat(value)))) {
             setYearRange(prev => ({
                 ...prev,
                 [field]: value
@@ -98,11 +147,22 @@ export const useFilters = () => {
         }
     };
 
-    const handleYearRangeConfirm = () => {
+    const handleYearRangeConfirm = async () => {
+        const currentYear = new Date().getFullYear();
         const min = parseInt(yearRange.min) || 1900;
-        const max = parseInt(yearRange.max) || new Date().getFullYear();
+        const max = parseInt(yearRange.max) || currentYear;
         
+        // Validate year ranges
+        if (yearRange.min && (parseInt(yearRange.min) < 1900 || parseInt(yearRange.min) > currentYear)) {
+            if (setFilterError) setFilterError(`Year must be between 1900 and ${currentYear}`);
+            return;
+        }
+        if (yearRange.max && (parseInt(yearRange.max) < 1900 || parseInt(yearRange.max) > currentYear)) {
+            if (setFilterError) setFilterError(`Year must be between 1900 and ${currentYear}`);
+            return;
+        }
         if (min > max && yearRange.max !== '') {
+            if (setFilterError) setFilterError('Minimum year cannot be greater than maximum year');
             return;
         }
         
@@ -116,6 +176,55 @@ export const useFilters = () => {
         
         handleFilterChange('year', rangeString);
         setShowYearRange(false);
+        
+        // Make API call with year filter (and preserve price filter if active)
+        if (onListingsUpdate) {
+            if (setFilterLoading) setFilterLoading(true);
+            if (setFilterError) setFilterError(null);
+            
+            try {
+                const params = new URLSearchParams();
+                
+                // Add year parameters
+                if (yearRange.min) {
+                    params.append('minYear', yearRange.min);
+                }
+                if (yearRange.max) {
+                    params.append('maxYear', yearRange.max);
+                }
+                
+                // Preserve existing price filter if active
+                if (filters.price) {
+                    const priceFilter = filters.price;
+                    if (priceFilter.includes('-')) {
+                        const [minPrice, maxPrice] = priceFilter.split('-');
+                        if (minPrice) params.append('minPrice', minPrice);
+                        if (maxPrice) params.append('maxPrice', maxPrice);
+                    } else if (priceFilter.includes('+')) {
+                        const minPrice = priceFilter.replace('+', '');
+                        if (minPrice) params.append('minPrice', minPrice);
+                    } else if (priceFilter.startsWith('0-')) {
+                        const maxPrice = priceFilter.replace('0-', '');
+                        if (maxPrice) params.append('maxPrice', maxPrice);
+                    }
+                }
+                
+                const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                onListingsUpdate(data.cards || []);
+                
+            } catch (error) {
+                console.error('Year filter error:', error);
+                if (setFilterError) setFilterError(error.message);
+                if (setFilterLoading) setFilterLoading(false);
+            }
+        }
     };
 
     const handleYearDropdownClick = () => {
@@ -223,7 +332,7 @@ export const useFilters = () => {
     };
 
     // Reset all filters
-    const handleResetFilters = () => {
+    const handleResetFilters = async () => {
         setFilters({
             price: '',
             year: '',
@@ -246,6 +355,29 @@ export const useFilters = () => {
         setShowPowerRange(false);
         setShowMakeFilter(false);
         setShowModelFilter(false);
+        
+        // Reset filters by calling API without any parameters
+        if (onListingsUpdate) {
+            if (setFilterLoading) setFilterLoading(true);
+            if (setFilterError) setFilterError(null);
+            
+            try {
+                const url = 'http://localhost:5001/api/listings/cards';
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                onListingsUpdate(data.cards || []);
+                
+            } catch (error) {
+                console.error('Reset filters error:', error);
+                if (setFilterError) setFilterError(error.message);
+                if (setFilterLoading) setFilterLoading(false);
+            }
+        }
     };
 
     // Sync multi-string values with filter strings

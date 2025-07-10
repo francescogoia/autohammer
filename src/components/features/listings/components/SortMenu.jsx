@@ -7,6 +7,7 @@ const SortMenu = ({ sortOption, sortOptions, loading, onSortSelect }) => {
     const open = Boolean(anchorEl);
 
     const handleClick = (event) => {
+        event.stopPropagation();
         setAnchorEl(event.currentTarget);
     };
 
@@ -16,7 +17,11 @@ const SortMenu = ({ sortOption, sortOptions, loading, onSortSelect }) => {
 
     const handleSortSelect = async (option) => {
         handleClose();
-        await onSortSelect(option);
+        try {
+            await onSortSelect(option);
+        } catch (error) {
+            console.error('Sort selection error:', error);
+        }
     };
 
     return (
@@ -61,7 +66,13 @@ const SortMenu = ({ sortOption, sortOptions, loading, onSortSelect }) => {
                 }}
             >
                 {sortOptions.map((option) => (
-                    <MenuItem key={option} onClick={() => handleSortSelect(option)}>
+                    <MenuItem 
+                        key={option} 
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleSortSelect(option);
+                        }}
+                    >
                         {option}
                     </MenuItem>
                 ))}
