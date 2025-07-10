@@ -6,6 +6,8 @@ import { checkAuthentication } from '../middleware/authMiddleware.js'; //that i 
 const router = express.Router();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
+
+//Here we need to access the from the bidding
 router.post('/create-payment-intent', async (req, res) => {
   const { amount, currency, listingId, buyerId  } = req.body;
   console.log('Incoming payment intent request:', req.body); 
@@ -20,7 +22,7 @@ router.post('/create-payment-intent', async (req, res) => {
 
     //Write into the listing
     const updated = await Listing.findByIdAndUpdate(listingId, {
-  payment: {
+    payment: {
     paymentIntentId: paymentIntent.id,
     amount,
     buyer: buyerId,
@@ -44,17 +46,18 @@ router.post('/create-payment-intent', async (req, res) => {
   }
 });
 
+
 // Confirm the deal: Buyer or Seller confirms
 router.post('/confirm-deal',checkAuthentication, async (req, res) => {
   const { listingId } = req.body; //UserId can be buyer or seller - V2 userID not from the frontend 
   const userId = req.user.id; // Get the userId from the authenticated user _id or id
-
+  
   try {
     const listing = await Listing.findById(listingId);
     if (!listing) return res.status(404).json({ error: 'Listing not found' });
 
     // Check whether the user is the buyer or the seller
-    if (userId === String(listing.payment.buyer)) {
+    if (userId === String(listing.payment.buyer)) { 
       listing.payment.buyerConfirmed = true;
     } else if (userId === String(listing.seller)) {
       listing.payment.sellerConfirmed = true;

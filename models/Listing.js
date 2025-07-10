@@ -78,6 +78,7 @@ const listingSchema = new mongoose.Schema({
 
     // TODO
     // Auction Status
+    // TODO for now we done have a status for ended and payed
     status: {
         type: String,
         enum: ['active', 'ended', 'draft', 'cancelled'],
