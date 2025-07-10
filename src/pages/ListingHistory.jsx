@@ -1,10 +1,45 @@
 import { useEffect, useState } from 'react';
 import { Box, Card, CardContent, CardMedia, Typography, Button, Chip, Divider, Stack } from '@mui/material';
 import UserNavigation from '../components/features/user/userNavigation';
+//Auth
+import { useAuth } from '../components/features/user/AuthContext'; 
 
 export default function ListingHistory() {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  //Auth
+  const { loading: authLoading, isAuthenticated } = useAuth();
+
+  //Status
+  const STATUS_ATTRIBUTES = {
+  ended: {
+    chipLabel: 'Auction done',
+    chipColor: 'success',
+    buttonColor: 'primary',
+    buttonText: 'Yes, transaction completed!*',
+  },
+  draft: {
+    chipLabel: 'Awaiting auction',
+    chipColor: 'default',
+    buttonColor: 'inherit',
+    buttonText: 'Yes, transaction completed*',
+  },
+  cancelled: {
+    chipLabel: 'Car transferred',
+    chipColor: 'warning',
+    buttonColor: 'success',
+    buttonText: 'Transaction complete',
+  },
+  active: {
+    chipLabel: 'Active',
+    chipColor: 'info',
+    buttonColor: 'primary',
+    buttonText: 'In progress',
+  },
+};
+
+const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTRIBUTES.active;
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -24,42 +59,15 @@ export default function ListingHistory() {
       }
     };
 
-    fetchListings();
-  }, []);
+    if (!authLoading && isAuthenticated) {
+    fetchListings();}
+  }, [authLoading, isAuthenticated]);
 
-  const getStatusAttributes = (status) => {
-    const map = {
-      ended: {
-        chipLabel: 'Auction done',
-        chipColor: 'success',
-        buttonColor: 'primary',
-        buttonText: 'Yes, transaction completed!*',
-      },
-      draft: {
-        chipLabel: 'Awaiting auction',
-        chipColor: 'default',
-        buttonColor: 'inherit',
-        buttonText: 'Yes, transaction completed*',
-      },
-      cancelled: {
-        chipLabel: 'Car transferred',
-        chipColor: 'warning',
-        buttonColor: 'success',
-        buttonText: 'Transaction complete',
-      },
-      active: {
-        chipLabel: 'Active',
-        chipColor: 'info',
-        buttonColor: 'primary',
-        buttonText: 'In progress',
-      },
-    };
-
-    return map[status] || map.active;
-  };
+  
 
   //Payment
   const handleSellerConfirm = async (listingId) => {
+    if (!isAuthenticated) return alert('Not logged in');
     try {
       const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5001/api/payment/confirm-deal', {

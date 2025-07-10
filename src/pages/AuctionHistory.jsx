@@ -32,8 +32,41 @@ export default function AuctionHistory() {
       }
     };
 
+    
     fetchListings();
   }, [isAdmin]);
+
+
+  //Payment
+    const handleBuyerConfirm = async (listingId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('http://localhost:5001/api/payment/confirm-deal', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          listingId,
+          //userId,  //todo can be removed, userID is already in the backend
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error('Confirmation failed:', data.error);
+        alert('Error: ' + data.error);
+      } else {
+        alert(`Buyer confirmed. Payment status: ${data.paymentStatus}`);
+      }
+    } catch (err) {
+      console.error('Request error:', err);
+      alert('Unexpected error occurred');
+    }
+  };
+
 
   const getStatusAttributes = (status) => {
     const map = {
@@ -127,9 +160,23 @@ export default function AuctionHistory() {
             )}
           </Box>
         </CardContent>
+        
+         <Box display="flex" alignItems="flex-end" p={2}>
+          {status === 'ended' && !listing?.payment?.buyerConfirmed && (
+            <Button
+              variant="contained" 
+              color={buttonColor}
+              onClick={() => handleBuyerConfirm(_id)}
+            >
+              {buttonText}
+            </Button>
+          )}
+        </Box>
+       {/*
         <Box display="flex" alignItems="flex-end" p={2}>
           <Button variant="contained" color={buttonColor}>{buttonText}</Button>
         </Box>
+        */}
       </Card>
     );
   };
