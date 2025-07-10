@@ -30,8 +30,18 @@ const qaSchema = new mongoose.Schema({
         type: Date,
         default: null
     },
-    
-    
+    voters: [{
+        user: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+            required: true,
+        },
+        vote: {
+            type: Number, // 1 for upvote, -1 for downvote
+            enum: [1, -1],
+            required: true,
+        }
+    }]
 }, { timestamps: true });
 
 
@@ -50,7 +60,12 @@ const listingSchema = new mongoose.Schema({
             required: true,
             trim: true
         },
-        state: {
+        postalCode: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        country: {
             type: String,
             required: true,
             trim: true

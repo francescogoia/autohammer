@@ -107,12 +107,17 @@ const carSchema = new mongoose.Schema({
       description: 'The ID of the user listing the car',
       minLength: 1
     },
-    verficationStatus: {
+    verificationStatus: {
       type: String,
       title: 'Verification Status',
       description: 'The verification status of the listing',
       enum: ['pending', 'verified', 'rejected'],
       default: 'pending'
+    },
+    location: {
+      city: { type: String, required: false, default: 'Garching' },
+      postalCode: { type: String, required: false, default: '85748'},
+      country: { type: String, required: false, default: 'Germany' }
     }
   });
 
