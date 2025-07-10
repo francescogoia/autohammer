@@ -88,16 +88,46 @@ function ListingWizard() {
   };
   const uploadImages = async (files, category) => {
       console.log(`[uploadImages] Uploading files for ${category}:`, files);
+      const BATCH_SIZE = 3; // Upload 3 images at a time
       const urls = [];
-      for (let i = 0; i < files.length; i++) {
-        try {
-          const url = await uploadImage(files[i], category, i);
-          urls.push(url);
-        } catch (err) {
-          setMessage(`Error uploading image in ${category} [${i}]: ${err.message}`);
-          throw err;
+      
+      for (let i = 0; i < files.length; i += BATCH_SIZE) {
+        const batch = files.slice(i, i + BATCH_SIZE);
+        const batchPromises = batch.map(async (file, batchIndex) => {
+          const fileIndex = i + batchIndex;
+          try {
+            const url = await uploadImage(file, category, fileIndex);
+            return { success: true, url, index: fileIndex };
+          } catch (err) {
+            console.error(`Error uploading ${category} [${fileIndex}]:`, err);
+            return { success: false, error: err.message, index: fileIndex, file };
+          }
+        });
+        
+        const batchResults = await Promise.all(batchPromises);
+        
+        // Process batch results
+        for (const result of batchResults) {
+          if (result.success) {
+            urls.push(result.url);
+          } else {
+            // Retry failed upload once
+            try {
+              console.log(`[uploadImages] Retrying ${category} [${result.index}]`);
+              const retryUrl = await uploadImage(result.file, category, result.index);
+              urls.push(retryUrl);
+            } catch (retryErr) {
+              setMessage(`Failed to upload image ${result.index + 1} in ${category}: ${retryErr.message}`);
+              throw retryErr;
+            }
+          }
         }
+        
+        // Update progress message
+        const completedCount = Math.min(i + BATCH_SIZE, files.length);
+        setMessage(`Uploading ${category}... ${completedCount}/${files.length} completed`);
       }
+      
       return urls;
   };
   // function to count images and return a color later used for the traffic light circles
@@ -184,6 +214,15 @@ function ListingWizard() {
       !formData.maintenanceHistory.every(entry => entry.description && entry.description.length >= 5)
     ) {
       errors.maintenanceHistory = 'Each maintenance entry must have a description of at least 5 characters.';
+    }
+    if (formData.issuesAndWear && formData.issuesAndWear.length > 0) {
+      const invalidIssues = formData.issuesAndWear.filter(issue => {
+        const trimmedLength = issue.trim().length;
+        return trimmedLength < 5 || trimmedLength > 200;
+      });
+      if (invalidIssues.length > 0) {
+        errors.issuesAndWear = 'The issue or wear section must be between 5 and 200 characters long.';
+      }
     }
     //TODO: set image constraints live
     /*
