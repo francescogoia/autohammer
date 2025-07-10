@@ -21,7 +21,8 @@
     "mongoose": "^8.15.1",
     "multer": "2.0.1",
     "multer-storage-cloudinary": "^4.0.0",
-    "package.json": "^2.0.1"
+    "package.json": "^2.0.1",
+    "stripe": "^18.3.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.28.0",
