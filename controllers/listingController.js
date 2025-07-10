@@ -80,7 +80,7 @@ export async function getListingCards(req, res) {
             Listing.find(listingFilter)
                 .populate({
                     path: 'car', // populate prev only referenced car field with
-                    select: 'make model year kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages location' // the actual car data we select here
+                    select: 'make model modelyear kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages location' // the actual car data we select here
                 })
                 .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
                 .sort(sortOptions)
@@ -167,7 +167,7 @@ export async function getNearbyListingCards(req, res) {
                 $project: {
                     'car.make': 1,
                     'car.model': 1,
-                    'car.year': 1,
+                    'car.modelyear': 1,
                     'car.kilometers': 1,
                     'car.images': {$slice: ['$car.images', 1]},
                     current_high_bid: 1,
@@ -213,7 +213,7 @@ export async function getFeaturedListing(req, res) {
             Listing.find(listingFilter)
                 .populate({
                     path: 'car', // populate the prev referenced car field with
-                    select: 'make model year kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages' // the actual car data we select here
+                    select: 'make model modelyear kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages' // the actual car data we select here
                 })
                 .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
                 .lean(), // instead of mongoose document objects we only plain js object

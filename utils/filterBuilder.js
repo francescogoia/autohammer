@@ -8,9 +8,9 @@ export function buildCarFilter(query) {
     if (model) carFilter.model = new RegExp(model, 'i');
     
     if (minYear || maxYear) {
-        carFilter.year = {};
-        if (minYear) carFilter.year.$gte = parseInt(minYear);
-        if (maxYear) carFilter.year.$lte = parseInt(maxYear);
+        carFilter.modelyear = {};
+        if (minYear) carFilter.modelyear.$gte = parseInt(minYear);
+        if (maxYear) carFilter.modelyear.$lte = parseInt(maxYear);
     }
     
     if (minKilometers || maxKilometers) {
@@ -64,9 +64,9 @@ export function buildCarMatchConditions(query) {
     if (model) carMatchConditions['car.model'] = new RegExp(model, 'i');
     
     if (minYear || maxYear) {
-        carMatchConditions['car.year'] = {};
-        if (minYear) carMatchConditions['car.year'].$gte = parseInt(minYear);
-        if (maxYear) carMatchConditions['car.year'].$lte = parseInt(maxYear);
+        carMatchConditions['car.modelyear'] = {};
+        if (minYear) carMatchConditions['car.modelyear'].$gte = parseInt(minYear);
+        if (maxYear) carMatchConditions['car.modelyear'].$lte = parseInt(maxYear);
     }
     
     if (minKilometers || maxKilometers) {

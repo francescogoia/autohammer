@@ -17,7 +17,7 @@ export function transformListingCard(listing) {
         _id: listing._id,
         make: listing.car?.make,
         model: listing.car?.model,
-        year: listing.car?.year,
+        year: listing.car?.modelyear,
         kilometers: listing.car?.kilometers,
         images: {
             exterior: listing.car?.exteriorImages?.slice(0, 2) || [],
@@ -55,7 +55,7 @@ export function transformFeaturedListing(featured) {
         _id: featured._id,
         make: featured.car?.make,
         model: featured.car?.model,
-        year: featured.car?.year,
+        year: featured.car?.modelyear,
         kilometers: featured.car?.kilometers,
         images: featured.car?.images?.slice(0, 5) || [], // First 5 images
         first_image: featured.car?.images?.[0] || null,
