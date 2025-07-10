@@ -9,7 +9,7 @@ export default function ListingHistory() {
   const [loading, setLoading] = useState(true);
 
   //Auth
-  const { loading: authLoading, isAuthenticated } = useAuth();
+  const { loading: authLoading, isAuthenticated, token } = useAuth();
 
   //Status
   const STATUS_ATTRIBUTES = {
@@ -25,11 +25,17 @@ export default function ListingHistory() {
     buttonColor: 'inherit',
     buttonText: 'Yes, transaction completed*',
   },
-  cancelled: {
+  transferred: {
     chipLabel: 'Car transferred',
     chipColor: 'warning',
     buttonColor: 'success',
-    buttonText: 'Transaction complete',
+    buttonText: 'Car transferred',
+  },
+  cancelled: {
+    chipLabel: 'Cancelled',
+    chipColor: 'warning',
+    buttonColor: 'success',
+    buttonText: 'Cancelled',
   },
   active: {
     chipLabel: 'Active',
@@ -63,13 +69,23 @@ const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTR
     fetchListings();}
   }, [authLoading, isAuthenticated]);
 
+  // If not logged in, show loading or error
+
+  if (!isAuthenticated && !authLoading) {
+  return (
+    <UserNavigation>
+      <Typography>Please log in to view your listings.</Typography>
+    </UserNavigation>
+  );
+}
+
   
 
   //Payment
   const handleSellerConfirm = async (listingId) => {
     if (!isAuthenticated) return alert('Not logged in');
     try {
-      const token = localStorage.getItem('token');
+      //const token = localStorage.getItem('token'); use AuthContext instead
       const response = await fetch('http://localhost:5001/api/payment/confirm-deal', {
         method: 'POST',
         headers: {
@@ -101,13 +117,29 @@ const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTR
     const auctionDate = endDate ? new Date(endDate).toLocaleDateString() : 'Unknown';
     const { chipLabel, chipColor, buttonColor, buttonText } = getStatusAttributes(status);
 
+
+    const getStatusMessage = (status, auctionDate) => {
+  switch (status) {
+    case 'draft':
+      return `This auction is awaiting its desired auction date on ${auctionDate}`;
+    case 'ended':
+      return 'The amount will be transferred once the buyer receives the car!';
+    case 'transferred':
+      return 'The vehicle has been successfully transferred to the buyer.';
+    default:
+      return `This auction was completed on ${auctionDate}`;
+  }
+};
+
+
     return (
       <Card key={_id} sx={{ display: 'flex', flexDirection: 'row', p: 2 }}>
         <Box sx={{ width: 200, mr: 2 }}>
           <CardMedia
             component="img"
             height="140"
-            image={car?.exteriorImages?.[0] || 'https://cdn.pixabay.com/photo/2012/05/29/00/43/car-49278_960_720.jpg'}
+            //image={car?.exteriorImages?.[0] || 'https://cdn.pixabay.com/photo/2012/05/29/00/43/car-49278_960_720.jpg'} //Fallback image
+            image={car?.exteriorImages?.[0]}
             alt={`${car?.make} ${car?.model}`}
           />
         </Box>
@@ -115,7 +147,7 @@ const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTR
           <Stack direction="row" justifyContent="space-between" alignItems="center">
             <Chip label={chipLabel} color={chipColor} sx={{ mb: 1 }} />
             <Typography variant="h6">
-              current bid: {current_high_bid ? `${current_high_bid.toLocaleString()}€` : '-€'}
+              last bid: {current_high_bid ? `${current_high_bid.toLocaleString()}€` : '-€'}
             </Typography>
           </Stack>
           <Typography variant="h6" gutterBottom>
@@ -142,19 +174,9 @@ const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTR
             </Box>
           </Stack>
           <Box mt={2}>
-            {status === 'draft' ? (
-              <Typography variant="body2">
-                This auction is currently awaiting its desired auction date on <strong>{auctionDate}</strong>
-              </Typography>
-            ) : status === 'ended' ? (
-              <Typography variant="body2">
-                The amount will be transferred once the buyer receives the car!
-              </Typography>
-            ) : (
-              <Typography variant="body2">
-                This auction was completed on <strong>{auctionDate}</strong>
-              </Typography>
-            )}
+            <Typography variant="body2">
+            {getStatusMessage(status, auctionDate)}
+            </Typography>
           </Box>
         </CardContent>
         <Box display="flex" alignItems="flex-end" p={2}>
@@ -197,6 +219,7 @@ const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTR
       {renderSection('Draft Listings', 'draft')}
       {renderSection('Ended Listings', 'ended')}
       {renderSection('Cancelled Listings', 'cancelled')}
+      {renderSection('Transferred Listings', 'transferred')}
     </UserNavigation>
   );
 }

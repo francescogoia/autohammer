@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { Box, Card, CardContent, CardMedia, Typography, Button, Chip, Divider, Stack } from '@mui/material';
 import UserNavigation from '../components/features/user/userNavigation';
 
+//Auth
+import { useAuth } from '../components/features/user/AuthContext';
+
 export default function AuctionHistory() {
   const [listings, setListings] = useState([]);
   const user = JSON.parse(localStorage.getItem('user')) 
@@ -11,7 +14,7 @@ export default function AuctionHistory() {
   const [error, setError] = useState('');
   const [approving, setApproving] = useState(null);
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
-
+const { isAuthenticated, loading: authLoading } = useAuth();
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -36,6 +39,16 @@ export default function AuctionHistory() {
     fetchListings();
   }, [isAdmin]);
 
+  // If not logged in, show:
+
+  if (!isAuthenticated && !authLoading) {
+    return (
+      <UserNavigation>
+        <Typography>Please log in to view your auction hisory.</Typography>
+      </UserNavigation>
+    );
+  }
+  
 
   //Payment
     const handleBuyerConfirm = async (listingId) => {
