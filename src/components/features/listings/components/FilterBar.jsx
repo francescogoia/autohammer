@@ -50,6 +50,10 @@ const FilterBar = ({
     handleModelConfirm,
     handleModelDropdownClick,
     handleResetFilters,
+    handleResetPriceFilter,
+    handleResetYearFilter,
+    handleResetKilometersFilter,
+    handleResetPowerFilter,
     setShowPriceRange,
     setShowYearRange,
     setShowKilometersRange,
@@ -271,7 +275,7 @@ const FilterBar = ({
                                             range={priceRange}
                                             onRangeChange={handlePriceRangeChange}
                                             onConfirm={handlePriceRangeConfirm}
-                                            onCancel={() => setShowPriceRange(false)}
+                                            onReset={handleResetPriceFilter}
                                             rangeRef={priceRangeRef}
                                             minPlaceholder="Min"
                                             maxPlaceholder="Max"
@@ -288,7 +292,7 @@ const FilterBar = ({
                                             range={yearRange}
                                             onRangeChange={handleYearRangeChange}
                                             onConfirm={handleYearRangeConfirm}
-                                            onCancel={() => setShowYearRange(false)}
+                                            onReset={handleResetYearFilter}
                                             rangeRef={yearRangeRef}
                                             minPlaceholder="Min Year"
                                             maxPlaceholder="Max Year"
@@ -306,7 +310,7 @@ const FilterBar = ({
                                             range={kilometersRange}
                                             onRangeChange={handleKilometersRangeChange}
                                             onConfirm={handleKilometersRangeConfirm}
-                                            onCancel={() => setShowKilometersRange(false)}
+                                            onReset={handleResetKilometersFilter}
                                             rangeRef={kilometersRangeRef}
                                             minPlaceholder="Min KM"
                                             maxPlaceholder="Max KM"
@@ -324,7 +328,7 @@ const FilterBar = ({
                                             range={powerRange}
                                             onRangeChange={handlePowerRangeChange}
                                             onConfirm={handlePowerRangeConfirm}
-                                            onCancel={() => setShowPowerRange(false)}
+                                            onReset={handleResetPowerFilter}
                                             rangeRef={powerRangeRef}
                                             minPlaceholder="Min HP"
                                             maxPlaceholder="Max HP"

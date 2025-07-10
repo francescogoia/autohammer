@@ -5,7 +5,7 @@ const RangeFilter = ({
     range,
     onRangeChange,
     onConfirm,
-    onCancel,
+    onReset,
     rangeRef,
     minPlaceholder = "Min",
     maxPlaceholder = "Max",
@@ -104,7 +104,7 @@ const RangeFilter = ({
                 <Button
                     variant="outlined"
                     size="small"
-                    onClick={onCancel}
+                    onClick={onReset}
                     sx={{
                         flex: 1,
                         fontSize: '0.75rem',
@@ -112,7 +112,7 @@ const RangeFilter = ({
                         borderColor: 'grey.400'
                     }}
                 >
-                    Cancel
+                    Reset
                 </Button>
             </Box>
         </Box>

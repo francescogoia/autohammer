@@ -1,6 +1,6 @@
 import { Container, Box, Typography, IconButton, CircularProgress } from '@mui/material';
 import { Tune } from '@mui/icons-material';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import ListingCard from './ListingCard';
 import FilterBar from './components/FilterBar';
 import SortMenu from './components/SortMenu';
@@ -20,16 +20,30 @@ const ListingGrid = ({ listingCards: initialListingCards, onSortChange }) => {
         setFilterError(null);
     };
 
-    // Extract filter logic to custom hook
-    const filterState = useFilters(handleListingsUpdate, setFilterLoading, setFilterError);
+    // Create refs to hold current state for cross-hook communication
+    const currentFiltersRef = useRef({});
+    const currentSortRef = useRef('Ending soonest');
+
+    // Functions to get current state
+    const getCurrentFilters = () => currentFiltersRef.current;
+    const getCurrentSort = () => currentSortRef.current;
 
     // Extract sorting logic to custom hook
     const sortingState = useSorting((sortedCards, sortOption) => {
+        currentSortRef.current = sortOption; // Update ref when sort changes
         setListingCards(sortedCards);
         if (onSortChange) {
             onSortChange(sortedCards, sortOption);
         }
-    });
+    }, getCurrentFilters);
+
+    // Extract filter logic to custom hook
+    const filterState = useFilters(handleListingsUpdate, setFilterLoading, setFilterError, getCurrentSort);
+
+    // Update filter ref when filters change
+    useEffect(() => {
+        currentFiltersRef.current = filterState.filters;
+    }, [filterState.filters]);
 
     const handleFilterToggle = () => {
         setShowFilters(!showFilters);
@@ -119,6 +133,10 @@ const ListingGrid = ({ listingCards: initialListingCards, onSortChange }) => {
                     handleModelConfirm={filterState.handleModelConfirm}
                     handleModelDropdownClick={filterState.handleModelDropdownClick}
                     handleResetFilters={filterState.handleResetFilters}
+                    handleResetPriceFilter={filterState.handleResetPriceFilter}
+                    handleResetYearFilter={filterState.handleResetYearFilter}
+                    handleResetKilometersFilter={filterState.handleResetKilometersFilter}
+                    handleResetPowerFilter={filterState.handleResetPowerFilter}
                     setShowPriceRange={filterState.setShowPriceRange}
                     setShowYearRange={filterState.setShowYearRange}
                     setShowKilometersRange={filterState.setShowKilometersRange}

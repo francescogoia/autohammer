@@ -8,7 +8,12 @@ const SortMenu = ({ sortOption, sortOptions, loading, onSortSelect }) => {
 
     const handleClick = (event) => {
         event.stopPropagation();
-        setAnchorEl(event.currentTarget);
+        // Toggle behavior: if menu is open, close it; if closed, open it
+        if (open) {
+            setAnchorEl(null);
+        } else {
+            setAnchorEl(event.currentTarget);
+        }
     };
 
     const handleClose = () => {

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 
-export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError) => {
+export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError, getCurrentSort) => {
     // Main filter state
     const [filters, setFilters] = useState({
         price: '',
@@ -114,6 +114,23 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError) =
                     }
                 }
                 
+                // Add current sort option if available
+                if (getCurrentSort) {
+                    const currentSort = getCurrentSort();
+                    if (currentSort) {
+                        const sortMapping = {
+                            'Ending soonest': 'ending_soonest',
+                            'Newly listed': 'newly_listed',
+                            'Price: Low to High': 'price_low_to_high',
+                            'Price: High to Low': 'price_high_to_low',
+                            'Kilometers: Low to High': 'kilometers_low_to_high',
+                            'Kilometers: High to Low': 'kilometers_high_to_low'
+                        };
+                        const sortBy = sortMapping[currentSort] || 'ending_soonest';
+                        params.append('sortBy', sortBy);
+                    }
+                }
+                
                 const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
                 const response = await fetch(url);
                 
@@ -209,6 +226,23 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError) =
                     }
                 }
                 
+                // Add current sort option if available
+                if (getCurrentSort) {
+                    const currentSort = getCurrentSort();
+                    if (currentSort) {
+                        const sortMapping = {
+                            'Ending soonest': 'ending_soonest',
+                            'Newly listed': 'newly_listed',
+                            'Price: Low to High': 'price_low_to_high',
+                            'Price: High to Low': 'price_high_to_low',
+                            'Kilometers: Low to High': 'kilometers_low_to_high',
+                            'Kilometers: High to Low': 'kilometers_high_to_low'
+                        };
+                        const sortBy = sortMapping[currentSort] || 'ending_soonest';
+                        params.append('sortBy', sortBy);
+                    }
+                }
+                
                 const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
                 const response = await fetch(url);
                 
@@ -299,6 +333,149 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError) =
         setShowPowerRange(!showPowerRange);
     };
 
+    // Reset handlers for individual filters
+    const handleResetPriceFilter = async () => {
+        setPriceRange({ min: '', max: '' });
+        const updatedFilters = { ...filters, price: '' };
+        setFilters(updatedFilters);
+        setShowPriceRange(false);
+        
+        // Apply updated filters (without price) to backend
+        if (onListingsUpdate) {
+            if (setFilterLoading) setFilterLoading(true);
+            if (setFilterError) setFilterError(null);
+            
+            try {
+                const params = new URLSearchParams();
+                
+                // Preserve existing year filter if active
+                if (filters.year) {
+                    const yearFilter = filters.year;
+                    if (yearFilter.includes('-')) {
+                        const [minYear, maxYear] = yearFilter.split('-');
+                        if (minYear) params.append('minYear', minYear);
+                        if (maxYear) params.append('maxYear', maxYear);
+                    } else if (yearFilter.includes('+')) {
+                        const minYear = yearFilter.replace('+', '');
+                        if (minYear) params.append('minYear', minYear);
+                    } else if (yearFilter.startsWith('1900-')) {
+                        const maxYear = yearFilter.replace('1900-', '');
+                        if (maxYear) params.append('maxYear', maxYear);
+                    }
+                }
+                
+                // Add current sort option if available
+                if (getCurrentSort) {
+                    const currentSort = getCurrentSort();
+                    if (currentSort) {
+                        const sortMapping = {
+                            'Ending soonest': 'ending_soonest',
+                            'Newly listed': 'newly_listed',
+                            'Price: Low to High': 'price_low_to_high',
+                            'Price: High to Low': 'price_high_to_low',
+                            'Kilometers: Low to High': 'kilometers_low_to_high',
+                            'Kilometers: High to Low': 'kilometers_high_to_low'
+                        };
+                        const sortBy = sortMapping[currentSort] || 'ending_soonest';
+                        params.append('sortBy', sortBy);
+                    }
+                }
+                
+                const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                onListingsUpdate(data.cards || []);
+                
+            } catch (error) {
+                console.error('Reset price filter error:', error);
+                if (setFilterError) setFilterError(error.message);
+                if (setFilterLoading) setFilterLoading(false);
+            }
+        }
+    };
+
+    const handleResetYearFilter = async () => {
+        setYearRange({ min: '', max: '' });
+        const updatedFilters = { ...filters, year: '' };
+        setFilters(updatedFilters);
+        setShowYearRange(false);
+        
+        // Apply updated filters (without year) to backend
+        if (onListingsUpdate) {
+            if (setFilterLoading) setFilterLoading(true);
+            if (setFilterError) setFilterError(null);
+            
+            try {
+                const params = new URLSearchParams();
+                
+                // Preserve existing price filter if active
+                if (filters.price) {
+                    const priceFilter = filters.price;
+                    if (priceFilter.includes('-')) {
+                        const [minPrice, maxPrice] = priceFilter.split('-');
+                        if (minPrice) params.append('minPrice', minPrice);
+                        if (maxPrice) params.append('maxPrice', maxPrice);
+                    } else if (priceFilter.includes('+')) {
+                        const minPrice = priceFilter.replace('+', '');
+                        if (minPrice) params.append('minPrice', minPrice);
+                    } else if (priceFilter.startsWith('0-')) {
+                        const maxPrice = priceFilter.replace('0-', '');
+                        if (maxPrice) params.append('maxPrice', maxPrice);
+                    }
+                }
+                
+                // Add current sort option if available
+                if (getCurrentSort) {
+                    const currentSort = getCurrentSort();
+                    if (currentSort) {
+                        const sortMapping = {
+                            'Ending soonest': 'ending_soonest',
+                            'Newly listed': 'newly_listed',
+                            'Price: Low to High': 'price_low_to_high',
+                            'Price: High to Low': 'price_high_to_low',
+                            'Kilometers: Low to High': 'kilometers_low_to_high',
+                            'Kilometers: High to Low': 'kilometers_high_to_low'
+                        };
+                        const sortBy = sortMapping[currentSort] || 'ending_soonest';
+                        params.append('sortBy', sortBy);
+                    }
+                }
+                
+                const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                onListingsUpdate(data.cards || []);
+                
+            } catch (error) {
+                console.error('Reset year filter error:', error);
+                if (setFilterError) setFilterError(error.message);
+                if (setFilterLoading) setFilterLoading(false);
+            }
+        }
+    };
+
+    const handleResetKilometersFilter = () => {
+        setKilometersRange({ min: '', max: '' });
+        setFilters(prev => ({ ...prev, kilometers: '' }));
+        setShowKilometersRange(false);
+    };
+
+    const handleResetPowerFilter = () => {
+        setPowerRange({ min: '', max: '' });
+        setFilters(prev => ({ ...prev, power: '' }));
+        setShowPowerRange(false);
+    };
+
     // Make filter handlers
     const handleMakeValuesChange = (values) => {
         setMakeValues(values);
@@ -356,13 +533,32 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError) =
         setShowMakeFilter(false);
         setShowModelFilter(false);
         
-        // Reset filters by calling API without any parameters
+        // Reset filters by calling API without filter parameters but preserve sorting
         if (onListingsUpdate) {
             if (setFilterLoading) setFilterLoading(true);
             if (setFilterError) setFilterError(null);
             
             try {
-                const url = 'http://localhost:5001/api/listings/cards';
+                const params = new URLSearchParams();
+                
+                // Add current sort option if available to preserve sorting
+                if (getCurrentSort) {
+                    const currentSort = getCurrentSort();
+                    if (currentSort) {
+                        const sortMapping = {
+                            'Ending soonest': 'ending_soonest',
+                            'Newly listed': 'newly_listed',
+                            'Price: Low to High': 'price_low_to_high',
+                            'Price: High to Low': 'price_high_to_low',
+                            'Kilometers: Low to High': 'kilometers_low_to_high',
+                            'Kilometers: High to Low': 'kilometers_high_to_low'
+                        };
+                        const sortBy = sortMapping[currentSort] || 'ending_soonest';
+                        params.append('sortBy', sortBy);
+                    }
+                }
+                
+                const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
                 const response = await fetch(url);
                 
                 if (!response.ok) {
@@ -441,6 +637,12 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError) =
         handleModelConfirm,
         handleModelDropdownClick,
         handleResetFilters,
+        
+        // Individual reset handlers
+        handleResetPriceFilter,
+        handleResetYearFilter,
+        handleResetKilometersFilter,
+        handleResetPowerFilter,
         
         // Setters for direct control
         setShowPriceRange,
