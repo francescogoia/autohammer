@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Box, Typography, Paper, Button } from "@mui/material";
+import { Box, Typography, Paper, Button, Divider, Avatar, TextField } from "@mui/material";
 import {alpha} from '@mui/material/styles';
 
 // Example fetch function, replace with your actual API call
@@ -17,7 +17,7 @@ const fetchListingById = async (id) => {
     }
 };
 
-// TODO solve navigation issues and then improve this
+
 const Listing = () => {
     const { id } = useParams(); // route is like /listing/:id
     const [listing, setListing] = useState(null);
@@ -25,6 +25,10 @@ const Listing = () => {
     const [error, setError] = useState(null);
     //TODO: validate the token and its age instead of an user
     const [user, setUser] = useState(null);
+    const [selectedCategory, setSelectedCategory] = useState('exteriorImages');
+    const [selectedIndex, setSelectedIndex] = useState(0);
+    const [bid, setBid] = useState('');
+
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -79,28 +83,207 @@ const Listing = () => {
             isSeller = true;
         }
     }
+    const imageCategories = [
+        { key: 'exteriorImages', label: 'Exterior' },
+        { key: 'interiorImages', label: 'Interior' },
+        { key: 'mechanicalImages', label: 'Mechanical' },
+        { key: 'serviceDocuments', label: 'Documents' },
+        { key: 'otherImages', label: 'Other' }
+    ];
+    const images = listing.car?.[selectedCategory] || [];    
+    const companyColor = '#1976d2'; // Replace with your actual company color
+    const placeholderProfile = 'https://placehold.co/80x80?text=User';
+    const seller = listing.seller || {};
+    const handleBid = async () => { 
+        if (!user) {
+            alert("You must be logged in to place a bid.");
+            return;
+        }
+        if (!bid || isNaN(bid) || parseFloat(bid) <= 0) {
+            alert("Please enter a valid bid amount.");
+            return;
+        }
+        try {
+            const response = await fetch(`http://localhost:5001/api/listings/${id}/bid`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ bid: parseFloat(bid) })
+            });
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || "Failed to place bid");
+            }
+            const result = await response.json();
+            alert(`Bid placed successfully! New current bid is €${result.currentBid}`);
+            setBid('');
+            // Optionally, refresh the listing data
+            setListing(prev => ({ ...prev, currentBid: result.currentBid }));
+        } catch (error) {
+            alert(`Error placing bid: ${error.message}`);
+        }
+    }
+
 
 
     return (
-        <div className="listing-details">
-            <Paper elevation={3} sx={{ p: 3, maxWidth: 600, margin: "40px auto" }}>
-                <Typography variant="h4" gutterBottom>
-                    {listing.car?.title}
+    <div className="listing-details">
+    <Paper elevation={3} sx={{ p: 3, maxWidth: "75%", margin: "40px auto", bgcolor: '#fff' }}>
+      <Box sx={{ display: 'flex', gap: 4 , maxWidth:"75%", minWidth: "75%"}}>
+        {/* Left: Images and Info */}
+        <Box sx={{ flex: 1 , maxWidth:"75%", minWidth: "75%"}}>
+          <Box sx={{  gap: 2, mb: 2}}>
+            {imageCategories.map(cat => (
+                <Button
+                key={cat.key}
+                variant={selectedCategory === cat.key ? 'contained' : 'outlined'}
+                color="primary"
+                size="small"
+                onClick={() => {
+                    setSelectedCategory(cat.key);
+                    setSelectedIndex(0);
+                }}
+                sx={{ textTransform: 'none' }}
+                >
+                {cat.label} ({listing.car?.[cat.key]?.length || 0})
+                </Button>
+            ))}
+            </Box>
+            {/* Main Image */}
+            {images.length > 0 ? (
+            <Box sx={{ position: 'relative', mb: 1 }}>
+                <img
+                src={images[selectedIndex] || 'https://placehold.co/400x300?text=No+Image'}
+                alt={`Preview ${selectedIndex + 1}`}
+                style={{
+                    width: '100%',
+                    maxHeight: 320,
+                    objectFit: 'cover',
+                    borderRadius: 8,
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                }}
+                />
+                {/* Navigation Bar */}
+                <Box sx={{
+                position: 'absolute',
+                bottom: 8,
+                left: 0,
+                right: 0,
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: 1,
+                background: 'rgba(255,255,255,0.7)',
+                borderRadius: 4,
+                px: 2,
+                py: 1
+                }}>
+                <Button
+                    size="small"
+                    disabled={selectedIndex === 0}
+                    onClick={() => setSelectedIndex(i => Math.max(i - 1, 0))}
+                >
+                    ◀
+                </Button>
+                <Typography variant="body2" sx={{ mx: 1 }}>
+                    {selectedIndex + 1} / {images.length}
                 </Typography>
-                {/* //TODO add images */}
-                <Typography variant="body1" gutterBottom>
-                    <strong>Description:</strong> {listing.car?.description}
-                </Typography>
-                <Typography variant="body1" gutterBottom>
-                    <strong>Price:</strong> {formatPrice(listing.current_high_bid)}
-                </Typography>
-                <Typography variant="body1" gutterBottom>
-                    <strong>Location:</strong> {listing.location?.city}, {listing.location?.state}
-                </Typography>
-                {/* Add more fields as needed */}
-            </Paper>
+                <Button
+                    size="small"
+                    disabled={selectedIndex === images.length - 1}
+                    onClick={() => setSelectedIndex(i => Math.min(i + 1, images.length - 1))}
+                >
+                    ▶
+                </Button>
+                </Box>
+            </Box>
+            ) : (
+            <Typography color="text.secondary" sx={{ mb: 2 }}>
+                No images available for this category.
+            </Typography>
+            )}
+            {/* Preview Thumbnails */}
+            <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', mt: 1 , overflow:"hidden", maxWidth: "100%"}}>
+                {images.map((img, idx) => (
+                    <img
+                    key={idx}
+                    src={img}
+                    alt={`Thumbnail ${idx + 1}`}
+                    style={{
+                        width: 58,
+                        height: 58,
+                        objectFit: 'cover',
+                        borderRadius: 4,
+                        border: idx === selectedIndex ? '2px solid #1976d2' : '2px solid transparent',
+                        cursor: 'pointer',
+                        boxShadow: idx === selectedIndex ? '0 0 4px #1976d2' : undefined
+                    }}
+                    onClick={() => setSelectedIndex(idx)}
+                    />
+                ))}
+            </Box>
+          {/* Car Info */}
+          <Typography variant="h5" sx={{ color: companyColor, fontWeight: 700 }}>
+            {listing.car?.make} {listing.car?.model} ({listing.car?.modelyear})
+          </Typography>
+          <Typography variant="body1" sx={{ mb: 1 }}>
+            {listing.car?.description}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Location: {listing.location && typeof listing.location === "object"
+              ? [listing.location.postalCode, listing.location.city, listing.location.country].filter(Boolean).join(", ")
+              : listing.location || "N/A"}
+          </Typography>
+          <Divider sx={{ my: 2 }} />
+          {/* Add more car details as needed */}
+        </Box>
+
+        {/* Right: Bidding and Seller Info */}
+        <Box sx={{ flex: 1, bgcolor: '#F5F7FA', borderRadius: 3, p: 3, maxWidth: "50%", minWidth: "50%" }}>
+          {/* Bidding Stub */}
+          <Typography variant="h6" sx={{ color: companyColor, fontWeight: 600 }}>
+            Current Bid: €{listing.currentBid || listing.starting_bid || '0'}
+          </Typography>
+          <TextField
+            label="Your Bid (€)"
+            variant="outlined"
+            size="small"
+            value={bid}
+            onChange={e => setBid(e.target.value)}
+            sx={{ mt: 2, mb: 1, width: '100%' }}
+          />
+          <Button
+            variant="contained"
+            color="primary"
+            sx={{ bgcolor: companyColor, mt: 1, width: '100%' }}
+            onClick={handleBid}
+            disabled={!user || isSeller || !bid || isNaN(bid) || parseFloat(bid) <= 0}
+            
+          >
+            Place Bid
+          </Button>
+          <Divider sx={{ my: 3 }} />
+          {/* Seller Info */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Avatar
+              src={seller.profilePicture || placeholderProfile}
+              alt={seller.username || 'Seller'}
+              sx={{ width: 64, height: 64, border: `2px solid ${companyColor}` }}
+            />
+            <Box>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                {seller.username || 'Unknown Seller'}
+              </Typography>
+              {/* Add more seller info if needed */}
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+    </Paper>
             {/* Q&A section*/}
-            <Paper elevation={2} sx={{ p: 2, maxWidth: 600, margin: "24px auto 0 auto" }}>
+            <Paper elevation={2} sx={{ p: 2, maxWidth: "75%", margin: "24px auto 0 auto" }}>
                 <Typography variant="h5" gutterBottom>
                     Q&amp;A
                 </Typography>
@@ -120,9 +303,7 @@ const Listing = () => {
                             <Typography variant="caption" sx={{ ml: 2, color: "text.secondary" }}>
                                 Asked by {qa.question_user_ID?.username} on {new Date(qa.createdAt).toLocaleDateString()}
                             </Typography>
-                            {/* upvote and downvote buttons */}
-                            {/* // TODO allow a user to upvote or downvote just once */}
-                            
+                            {/* upvote and downvote buttons */}                            
                             <Typography variant="body2" sx={{ ml: 2 }}>
                                 Votes: {qa.vote_count ?? 0}
                                 {user ? (
