@@ -78,10 +78,10 @@ const listingSchema = new mongoose.Schema({
 
     // TODO
     // Auction Status
-    // TODO for now we done have a status for ended and payed
+    // AN i added tranferred
     status: {
         type: String,
-        enum: ['active', 'ended', 'draft', 'cancelled'],
+        enum: ['active', 'ended','transferred', 'draft', 'cancelled'],
         default: 'active',
         required: true
     },
