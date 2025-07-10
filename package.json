@@ -18,6 +18,8 @@
     "@emotion/styled": "^11.14.0",
     "@mui/icons-material": "^7.1.1",
     "@mui/material": "^7.1.1",
+    "@stripe/react-stripe-js": "^3.7.0",
+    "@stripe/stripe-js": "^7.4.0",
     "frontend": "file:",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

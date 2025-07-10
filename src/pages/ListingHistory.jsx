@@ -58,6 +58,36 @@ export default function ListingHistory() {
     return map[status] || map.active;
   };
 
+  //Payment
+  const handleSellerConfirm = async (listingId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('http://localhost:5001/api/payment/confirm-deal', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          listingId,
+          //userId,  //todo can be removed, userID is already in the backend
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error('Confirmation failed:', data.error);
+        alert('Error: ' + data.error);
+      } else {
+        alert(`Seller confirmed. Payment status: ${data.paymentStatus}`);
+      }
+    } catch (err) {
+      console.error('Request error:', err);
+      alert('Unexpected error occurred');
+    }
+  };
+
   const renderCard = (listing) => {
     const { car, current_high_bid, endDate, status, _id } = listing;
     const auctionDate = endDate ? new Date(endDate).toLocaleDateString() : 'Unknown';
@@ -120,7 +150,15 @@ export default function ListingHistory() {
           </Box>
         </CardContent>
         <Box display="flex" alignItems="flex-end" p={2}>
-          <Button variant="contained" color={buttonColor}>{buttonText}</Button>
+          {status === 'ended' && !listing?.payment?.sellerConfirmed && (
+            <Button
+              variant="contained"
+              color={buttonColor}
+              onClick={() => handleSellerConfirm(_id)}
+            >
+              {buttonText}
+            </Button>
+          )}
         </Box>
       </Card>
     );
