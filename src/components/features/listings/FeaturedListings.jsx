@@ -36,11 +36,14 @@ function FeaturedListings({ featuredCards = [] }) {
 
     return (
         <Box sx={{
-            bgcolor: 'background.default',
             py: 4,
             mb: 6
         }}>
-            <Container maxWidth="xl">
+            <Container maxWidth="xl" sx={{
+                bgcolor: 'grey.100',
+                borderRadius: 2,
+                py: 4
+            }}>
                 {/* Header with navigation */}
                 <Box sx={{
                     display: 'flex',

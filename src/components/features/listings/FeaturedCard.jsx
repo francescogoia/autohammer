@@ -1,9 +1,11 @@
 import {
     Card,
-    Box
+    Box,
+    Chip
 } from '@mui/material';
 import {
-    Timer
+    Timer,
+    UnfoldMore
 } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -116,7 +118,10 @@ function FeaturedCard({ listing }) {
                         borderRadius: 1,
                         fontSize: '0.75rem',
                         fontWeight: 'bold',
-                        textTransform: 'uppercase'
+                        textTransform: 'uppercase',
+                        boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                        backdropFilter: 'blur(16px)',
+                        border: '2px solid primary.main'
                     }}
                 >
                     Featured
@@ -136,6 +141,44 @@ function FeaturedCard({ listing }) {
                 >
                     <Box
                         sx={{
+                            bgcolor: '#FA2223',
+                            color: 'white',
+                            px: 1.5,
+                            py: 0.5,
+                            borderRadius: 1,
+                            fontSize: '0.875rem',
+                            fontWeight: 'bold',
+                            boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                            backdropFilter: 'blur(16px)',
+                            border: '2px solid #FA2223'
+                        }}
+                    >
+                        {formatPrice(listing.current_high_bid)}
+                    </Box>
+
+                    <Box
+                        sx={{
+                            bgcolor: 'rgb(0,0,0)',
+                            color: 'white',
+                            px: 1.5,
+                            py: 0.5,
+                            borderRadius: 1,
+                            fontSize: '0.875rem',
+                            fontWeight: 'bold',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.5,
+                            backdropFilter: 'blur(16px)',
+                            boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                            border: '2px solid rgb(0,0,0)'
+                        }}
+                    >
+                        <Timer sx={{ fontSize: 16 }} />
+                        {timeRemaining}
+                    </Box>
+
+                    <Box
+                        sx={{
                             bgcolor: 'rgba(255, 255, 255, 0.95)',
                             color: 'text.primary',
                             px: 1.5,
@@ -145,50 +188,39 @@ function FeaturedCard({ listing }) {
                             fontWeight: 'bold',
                             display: 'flex',
                             alignItems: 'center',
-                            backdropFilter: 'blur(8px)',
+                            backdropFilter: 'blur(16px)',
                             gap: 0.5,
-                            boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                            boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                            border: '2px solid rgba(255, 255, 255, 0.8)'
                         }}
                     >
                         {listing.make} {listing.model}
                     </Box>
-                    <Box
-                        sx={{
-                            bgcolor: '#FA2223',
-                            color: 'white',
-                            px: 1.5,
-                            py: 0.5,
-                            borderRadius: 1,
-                            fontSize: '0.875rem',
-                            fontWeight: 'bold',
-                            boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-                        }}
-                    >
-                        {formatPrice(listing.current_high_bid)}
-                    </Box>
-
-                    <Box
-                        sx={{
-                            bgcolor: 'rgb(118,123,141)',
-                            color: 'white',
-                            px: 1.5,
-                            py: 0.5,
-                            borderRadius: 1,
-                            fontSize: '0.875rem',
-                            fontWeight: 'bold',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 0.5,
-                            backdropFilter: 'blur(8px)',
-                            boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
-                        }}
-                    >
-                        <Timer sx={{ fontSize: 16 }} />
-                        {timeRemaining}
-                    </Box>
                 </Box>
 
-                )}
+                {/* Bottom Right vote count chip */}
+                <Chip
+                    icon={<UnfoldMore sx={{ fontSize: '14px !important' }} />}
+                    label={listing.vote_count}
+                    size="small"
+                    sx={{
+                        position: 'absolute',
+                        bottom: 12,
+                        right: 12,
+                        bgcolor: 'rgba(255, 255, 255, 0.7)',
+                        color: 'text.primary',
+                        fontSize: '0.75rem',
+                        fontWeight: 'medium',
+                        backdropFilter: 'blur(16px)',
+                        boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                        '& .MuiChip-label': {
+                            px: 1
+                        },
+                        '& .MuiChip-icon': {
+                            color: 'text.primary'
+                        }
+                    }}
+                />
             </Box>
         </Card>
     );

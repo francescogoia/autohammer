@@ -3,12 +3,15 @@ import {
     CardMedia,
     CardContent,
     Typography,
-    Box
+    Box,
+    Chip
 } from '@mui/material';
 import {
     LocationOn,
     Timer,
-    LocalOffer
+    LocalOffer,
+    Speed,
+    UnfoldMore
 } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -78,11 +81,11 @@ function ListingCard({listing}) {
             const now = new Date();
             const end = new Date(listing.end_time);
             const diff = end - now;
-            
+
             if (diff <= 0) return null; // Don't update if ended
-            
+
             const hours = Math.floor(diff / (1000 * 60 * 60));
-            
+
             // Update every second if less than 1 hour
             if (hours < 1) return 1000;
             // Update every minute if less than 24 hours
@@ -115,11 +118,13 @@ function ListingCard({listing}) {
         <Card
             sx={{
                 height: '100%',
-                minWidth: 300,
+                width: '100%',
                 display: 'flex',
                 flexDirection: 'column',
                 cursor: 'pointer',
                 transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
+                bgcolor: 'grey.50',
+                position: 'relative',
                 '&:hover': {
                     transform: 'translateY(-4px)',
                     boxShadow: 6,
@@ -127,71 +132,128 @@ function ListingCard({listing}) {
             }}
             onClick={handleCardClick}
         >
-            {/* Image */}
-            <CardMedia
-                component="img"
-                height="180"
-                image={listing.images?.exterior?.[0]}
-                alt={`${listing.make} ${listing.model}`}
-                sx={{objectFit: 'cover'}}
-            />
+            {/* Image Container */}
+            <Box sx={{ position: 'relative' }}>
+                <CardMedia
+                    component="img"
+                    height="180"
+                    image={listing.images?.exterior?.[0]}
+                    alt={`${listing.make} ${listing.model}`}
+                    sx={{objectFit: 'cover'}}
+                />
+                
+                {/* Make and model overlay - top left */}
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: 12,
+                        left: 12,
+                        bgcolor: 'white',
+                        color: 'black',
+                        px: 2,
+                        py: 0.75,
+                        borderRadius: 2,
+                        fontSize: '0.875rem',
+                        fontWeight: 'bold',
+                        boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                        backdropFilter: 'blur(16px)',
+                        border: '2px solid rgba(255, 255, 255, 0.8)',
+                        display: 'inline-block'
+                    }}
+                >
+                    {listing.year} {listing.make} {listing.model}
+                </Box>
+
+                {/* Vote count chip positioned at bottom right of image */}
+                <Chip
+                    icon={<UnfoldMore sx={{ fontSize: '14px !important' }} />}
+                    label={listing.vote_count}
+                    size="small"
+                    sx={{
+                        position: 'absolute',
+                        bottom: 12,
+                        right: 12,
+                        bgcolor: 'rgba(255, 255, 255, 0.7)',
+                        color: 'text.primary',
+                        fontSize: '0.75rem',
+                        fontWeight: 'medium',
+                        boxShadow: '0 6px 16px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)',
+                        backdropFilter: 'blur(16px)',
+                        '& .MuiChip-label': {
+                            px: 1
+                        },
+                        '& .MuiChip-icon': {
+                            color: 'text.primary'
+                        }
+                    }}
+                />
+            </Box>
             {/* Content */}
             <CardContent sx={{flexGrow: 1, display: 'flex', flexDirection: 'column'}}
-                >
-                {/* Car title */}
-                <Typography variant="h6" component="h3" sx={{fontWeight: 'bold', mb: 1}}>
-                    {listing.year} {listing.make} {listing.model}
-                </Typography>
+            >
 
                 {/* Kilometers */}
-                <Typography variant="body2" color="text.secondary" sx={{mb: 1}}>
-                    {listing.kilometers !== undefined ? formatKilometers(listing.kilometers) : ''}
-                </Typography>
+                {listing.kilometers !== undefined && (
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 'bold' }}>
+                        <Speed sx={{fontSize: 16}}/>
+                        {formatKilometers(listing.kilometers)}
+                    </Typography>
+                )}
 
                 {/* Location */}
-                <Box sx={{display: 'flex', alignItems: 'center', mb: 1}}>
-                    <LocationOn sx={{fontSize: 16, color: 'text.secondary', mr: 0.5}}/>
-                    <Typography variant="body2" color="text.secondary">
-                        {typeof listing.location === 'object'
-                            ? `${listing.location.postalCode}, ${listing.location.city} `
-                            : listing.location}
-                    </Typography>
-                </Box>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 0.5, fontWeight: 'bold' }}>
+                    <LocationOn sx={{fontSize: 16}}/>
+                    {typeof listing.location === 'object'
+                        ? `${listing.location.postalCode}, ${listing.location.city} `
+                        : listing.location}
+                </Typography>
 
-                {/* Time remaining */}
-                <Box sx={{display: 'flex', alignItems: 'center', mb: 2}}>
-                    <Timer sx={{fontSize: 16, color: 'text.secondary', mr: 0.5}}/>
-                    <Typography variant="body2" color="text.secondary">
-                        {timeRemaining}
-                    </Typography>
-                </Box>
-
-                {/* Spacer to push pricing to bottom */}
+                {/* Spacer to push bottom elements to bottom */}
                 <Box sx={{flexGrow: 1}}/>
 
-                {/* Pricing section */}
-                <Box>
-                    <Box sx={{display: 'flex', alignItems: 'center', mb: 0.5}}>
-                        <LocalOffer sx={{fontSize: 16, color: 'text.secondary', mr: 0.5}}/>
-                        <Typography variant="body2" color="text.secondary">
-                            Current Bid
-                        </Typography>
-                    </Box>
-                    <Typography
-                        variant="h5"
-                        component="p"
+                {/* Bottom row with time remaining (left) and pricing (right) */}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                    {/* Time remaining - bottom left */}
+                    <Box
                         sx={{
+                            bgcolor: 'black',
+                            color: 'white',
+                            px: 1.5,
+                            py: 0.5,
+                            borderRadius: 1,
+                            fontSize: '0.875rem',
                             fontWeight: 'bold',
-                            color: 'primary.main'
+                            boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 0.5,
+                            width: 'fit-content'
                         }}
                     >
-                        {formatPrice(listing.current_high_bid)}
-                    </Typography>
+                        <Timer sx={{fontSize: 16}}/>
+                        {timeRemaining}
+                    </Box>
 
-                    {/* Vote count */}
-                    <Typography variant="caption" color="text.secondary">
-                        {listing.vote_count} votes
-                    </Typography>
+                    {/* Pricing - bottom right */}
+                    <Box
+                        sx={{
+                            bgcolor: '#FA2223',
+                            color: 'white',
+                            px: 1.5,
+                            py: 0.5,
+                            borderRadius: 1,
+                            fontSize: '0.875rem',
+                            fontWeight: 'bold',
+                            boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 0.5,
+                            width: 'fit-content'
+                        }}
+                    >
+                        <LocalOffer sx={{fontSize: 16}}/>
+                        {formatPrice(listing.current_high_bid)}
+                    </Box>
                 </Box>
             </CardContent>
         </Card>

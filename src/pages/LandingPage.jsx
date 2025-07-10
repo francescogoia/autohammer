@@ -83,13 +83,21 @@ function LandingPage() {
     }
 
     return (
-        <Box sx={{ width: '100%', overflow: 'hidden' }}>
-            {/* Featured Listings */}
-            <FeaturedListings featuredCards={featuredCards} />
-
-            {/* Regular Listings Grid */}
-            <ListingGrid listingCards={listingCards} />
-        </Box>
+        <div>
+            <Box sx={{ width: '100%', overflow: 'hidden' }}>
+                {/* Featured Listings */}
+                <FeaturedListings featuredCards={featuredCards} />
+            </Box>
+            <Box sx={{ width: '100%', overflow: 'hidden' }}>
+                {/* Regular Listings Grid - removed centering wrapper */}
+                <ListingGrid 
+                    listingCards={listingCards} 
+                    onSortChange={(sortedCards) => {
+                        setListingCards(sortedCards);
+                    }}
+                />
+            </Box>
+        </div>
     );
 }
 
