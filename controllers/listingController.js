@@ -13,6 +13,37 @@ import {buildPagination, createEmptyResponse} from '../utils/pagination.js';
 import {handleError, handleNotFound, handleBadRequest} from '../utils/errorHandler.js';
 import {getMatchingCarIds} from '../utils/carHelpers.js';
 
+// Helper function to build sorting options
+function buildSortOptions(sortBy) {
+    const sortOptions = {};
+    
+    switch (sortBy) {
+        case 'ending_soonest':
+            sortOptions.endDate = 1; // Ascending (earliest first)
+            break;
+        case 'newly_listed':
+            sortOptions.created_at = -1; // Descending (newest first)
+            break;
+        case 'price_low_to_high':
+            sortOptions.current_high_bid = 1; // Ascending
+            break;
+        case 'price_high_to_low':
+            sortOptions.current_high_bid = -1; // Descending
+            break;
+        case 'kilometers_low_to_high':
+            // This requires a more complex aggregation since kilometers is in the car document
+            return { 'car.kilometers': 1 };
+        case 'kilometers_high_to_low':
+            // This requires a more complex aggregation since kilometers is in the car document
+            return { 'car.kilometers': -1 };
+        default:
+            // Default to ending soonest
+            sortOptions.endDate = 1;
+    }
+    
+    return sortOptions;
+}
+
 // TODO - delete this function once frontend is updated to use new endpoints
 export async function getAllListings(req, res) {
     try {
@@ -23,7 +54,7 @@ export async function getAllListings(req, res) {
     }
 }
 
-// Get listing cards with filtering support (frontend handles sorting)
+// Get listing cards with filtering and sorting support
 export async function getListingCards(req, res) {
     try {
         const carFilter = buildCarFilter(req.query);
@@ -41,6 +72,9 @@ export async function getListingCards(req, res) {
             listingFilter.car = {$in: carIds};
         }
 
+        // Build sorting options
+        const sortOptions = buildSortOptions(req.query.sortBy);
+
         // Execute queries in parallel for better performance
         const [cards, totalCount] = await Promise.all([
             Listing.find(listingFilter)
@@ -49,6 +83,7 @@ export async function getListingCards(req, res) {
                     select: 'make model year kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages location' // the actual car data we select here
                 })
                 .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at')
+                .sort(sortOptions)
                 .skip(skip)
                 .limit(limitNum)
                 .lean(),
