@@ -11,7 +11,8 @@ import {
     Timer,
     LocalOffer,
     Speed,
-    UnfoldMore
+    UnfoldMore,
+    Star
 } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -138,7 +139,7 @@ function ListingCard({listing}) {
                 {imageError || !listing.images?.exterior?.[0] ? (
                     <Box
                         sx={{
-                            height: 180,
+                            height: 240,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -151,7 +152,7 @@ function ListingCard({listing}) {
                 ) : (
                     <CardMedia
                         component="img"
-                        height="180"
+                        height="240"
                         image={listing.images?.exterior?.[0]}
                         alt={`${listing.make} ${listing.model}`}
                         sx={{objectFit: 'cover'}}
@@ -180,6 +181,32 @@ function ListingCard({listing}) {
                 >
                     {listing.year} {listing.make} {listing.model}
                 </Box>
+
+                {/* Featured icon - top right */}
+                {listing.is_featured && (
+                    <Box
+                        sx={{
+                            position: 'absolute',
+                            top: 12,
+                            right: 12,
+                            bgcolor: 'primary.main',
+                            color: 'white',
+                            p: 0.5,
+                            borderRadius: '50%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3)',
+                            backdropFilter: 'blur(16px)',
+                            border: '1px solid',
+                            borderColor: 'primary.main',
+                            width: 28,
+                            height: 28
+                        }}
+                    >
+                        <Star sx={{ fontSize: 18 }} />
+                    </Box>
+                )}
 
                 {/* Vote count chip positioned at bottom right of image */}
                 <Chip

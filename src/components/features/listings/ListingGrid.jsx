@@ -8,14 +8,23 @@ import { useFilters } from './hooks/useFilters';
 import { useSorting } from './hooks/useSorting';
 
 const ListingGrid = ({ listingCards: initialListingCards, onSortChange }) => {
-    const [listingCards, setListingCards] = useState(initialListingCards || []);
+    // Filter out ended auctions from initial cards
+    const filterActiveListings = (listings) => {
+        const now = new Date();
+        return listings.filter(listing => new Date(listing.end_time) > now);
+    };
+    
+    const [listingCards, setListingCards] = useState(() => 
+        filterActiveListings(initialListingCards || [])
+    );
     const [showFilters, setShowFilters] = useState(false);
     const [filterLoading, setFilterLoading] = useState(false);
     const [filterError, setFilterError] = useState(null);
 
     // Handle listings update from filters
     const handleListingsUpdate = (newListings) => {
-        setListingCards(newListings);
+        // Filter out ended auctions from the new listings
+        setListingCards(filterActiveListings(newListings));
         setFilterLoading(false);
         setFilterError(null);
     };
@@ -31,9 +40,11 @@ const ListingGrid = ({ listingCards: initialListingCards, onSortChange }) => {
     // Extract sorting logic to custom hook
     const sortingState = useSorting((sortedCards, sortOption) => {
         currentSortRef.current = sortOption; // Update ref when sort changes
-        setListingCards(sortedCards);
+        // Filter out ended auctions from sorted cards
+        const activeCards = filterActiveListings(sortedCards);
+        setListingCards(activeCards);
         if (onSortChange) {
-            onSortChange(sortedCards, sortOption);
+            onSortChange(activeCards, sortOption);
         }
     }, getCurrentFilters);
 
@@ -50,8 +61,20 @@ const ListingGrid = ({ listingCards: initialListingCards, onSortChange }) => {
     };
 
     useEffect(() => {
-        setListingCards(initialListingCards || []);
+        setListingCards(filterActiveListings(initialListingCards || []));
     }, [initialListingCards]);
+
+    // Set up interval to check and remove ended auctions
+    useEffect(() => {
+        const checkForEndedAuctions = () => {
+            setListingCards(current => filterActiveListings(current));
+        };
+
+        // Check every minute for ended auctions
+        const interval = setInterval(checkForEndedAuctions, 60000);
+
+        return () => clearInterval(interval);
+    }, []);
 
     return (
         <Box sx={{

@@ -1,10 +1,20 @@
 import {Box, Container, Typography, IconButton} from '@mui/material';
 import {ArrowBackIos, ArrowForwardIos} from '@mui/icons-material';
 import FeaturedCard from './FeaturedCard.jsx';
-import {useRef} from "react";
+import {useRef, useState, useEffect} from "react";
 
 function FeaturedListings({ featuredCards = [] }) {
     const scrollRef = useRef(null);
+    
+    // Filter out ended auctions
+    const filterActiveListings = (listings) => {
+        const now = new Date();
+        return listings.filter(listing => new Date(listing.end_time) > now);
+    };
+    
+    const [activeCards, setActiveCards] = useState(() => 
+        filterActiveListings(featuredCards)
+    );
 
     const scrollLeft = () => {
         if (scrollRef.current) {
@@ -30,7 +40,24 @@ function FeaturedListings({ featuredCards = [] }) {
         }
     };
 
-    if (featuredCards.length === 0) {
+    // Update active cards when props change
+    useEffect(() => {
+        setActiveCards(filterActiveListings(featuredCards));
+    }, [featuredCards]);
+    
+    // Set up interval to check and remove ended auctions
+    useEffect(() => {
+        const checkForEndedAuctions = () => {
+            setActiveCards(current => filterActiveListings(current));
+        };
+
+        // Check every minute for ended auctions
+        const interval = setInterval(checkForEndedAuctions, 60000);
+
+        return () => clearInterval(interval);
+    }, []);
+
+    if (activeCards.length === 0) {
         return null;
     }
 
@@ -91,7 +118,7 @@ function FeaturedListings({ featuredCards = [] }) {
                         },
                     }}
                 >
-                    {featuredCards.map((listing) => (
+                    {activeCards.map((listing) => (
                         <Box
                             key={`featured-${listing._id}`}
                             sx={{
