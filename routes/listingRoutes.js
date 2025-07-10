@@ -102,6 +102,36 @@ router.delete('/:id', async (req, res) => {
         res.status(500).json({ message: 'Failed to delete listing' });
     }
 });
+//            const response = await fetch(`http://localhost:5001/api/listings/${id}/bid`, {
+
+router.post('/:id/bid', async (req, res) => {
+    const { bid } = req.body;
+    try {
+        const listing = await Listing.findById(req.params.id);
+        if (!listing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+        if (listing.endDate < new Date()) {
+            return res.status(400).json({ message: 'Bidding has ended for this listing' });
+        }   
+        if (bid <= listing.current_high_bid) {
+            return res.status(400).json({ message: 'Bid must be higher than the current high bid' });
+        }
+        // Update the current high bid and bidder
+        listing.current_high_bid = bid;
+        listing.current_high_bidder = req.user._id; // Assuming req.user._id is the ID of the authenticated user
+        listing.bid_history.push({
+            bid_amount: bid,
+            bidder: req.user._id, // Assuming req.user._id is the ID of the authenticated user
+            bid_time: new Date()
+        });
+        await listing.save();
+        res.status(200).json({ message: 'Bid placed successfully', listing });
+    } catch (error) {
+        console.error('Error placing bid:', error);
+        res.status(500).json({ message: 'Failed to place bid' });
+    }
+});
 
 // Add a Q&A entry to a listing
 router.post('/:id/qa', async (req, res) => {
