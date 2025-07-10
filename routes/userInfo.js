@@ -95,14 +95,14 @@ router.put('/me/password', checkAuthentication, async (req, res) => {
 });
 
 router.put('/me', checkAuthentication, async (req, res) => {
-  const { first_name, last_name, email, current_password } = req.body;
+  const { first_name, last_name, email, current_password, location } = req.body;
   try {
     const user = await User.findById(req.user.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     if (first_name !== undefined) user.first_name = first_name;
     if (last_name !== undefined) user.last_name = last_name;
-
+    if (location !== undefined ) user.location = location;
     //Email change pw required
       if (email && email !== user.email) {
       if (!current_password) {
@@ -118,7 +118,7 @@ router.put('/me', checkAuthentication, async (req, res) => {
     }
 
     await user.save();
-    res.json({ message: 'User updated successfully', user: { first_name: user.first_name, last_name: user.last_name, email: user.email } });
+    res.json({ message: 'User updated successfully', user: { first_name: user.first_name, last_name: user.last_name, email: user.email, location: user.location } }); //sends it back to the frontend
   } catch (error) {
     console.error('Error updating user:', error);
     res.status(500).json({ message: 'Server error (Backend)', error: error.message });
