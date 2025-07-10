@@ -21,6 +21,7 @@ function ListingCard({listing}) {
     // console.log("ListingCard props:", listing);
 
     const [timeRemaining, setTimeRemaining] = useState('');
+    const [imageError, setImageError] = useState(false);
 
     // Format price to EUR
     const formatPrice = (price) => {
@@ -134,13 +135,29 @@ function ListingCard({listing}) {
         >
             {/* Image Container */}
             <Box sx={{ position: 'relative' }}>
-                <CardMedia
-                    component="img"
-                    height="180"
-                    image={listing.images?.exterior?.[0]}
-                    alt={`${listing.make} ${listing.model}`}
-                    sx={{objectFit: 'cover'}}
-                />
+                {imageError || !listing.images?.exterior?.[0] ? (
+                    <Box
+                        sx={{
+                            height: 180,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            bgcolor: 'grey.200',
+                            color: 'grey.600'
+                        }}
+                    >
+                        <Typography variant="body2">No Image Available</Typography>
+                    </Box>
+                ) : (
+                    <CardMedia
+                        component="img"
+                        height="180"
+                        image={listing.images?.exterior?.[0]}
+                        alt={`${listing.make} ${listing.model}`}
+                        sx={{objectFit: 'cover'}}
+                        onError={() => setImageError(true)}
+                    />
+                )}
                 
                 {/* Make and model overlay - top left */}
                 <Box
