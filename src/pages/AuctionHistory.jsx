@@ -213,7 +213,7 @@ const { isAuthenticated, loading: authLoading } = useAuth();
         
       <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff', margin: '0 auto' }}>
           <Typography variant="h4" component="h3" gutterBottom>
-              Active Listings
+              Auction History
           </Typography>
 
           <Typography variant="body1" color="textSecondary" component="p">

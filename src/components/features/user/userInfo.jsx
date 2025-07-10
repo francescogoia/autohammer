@@ -167,7 +167,7 @@ export default function UserInfo() {
                 fullWidth
                 size="small"
                 value={form.location?.postalCode || ''}
-              onChange={e => setForm({ ...form, postalCode: e.target.value })}
+                onChange={e => setForm({ ...form,location: { ...form.location, postalCode: e.target.value }})}
                 sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
               />
             </Box>
@@ -189,7 +189,7 @@ export default function UserInfo() {
               size="small"
               //label="Country"
               value={form.location?.country || ''}
-              onChange={e => setForm({ ...form, country: e.target.value })}
+              onChange={e => setForm({ ...form, location: { ...form.location, country: e.target.value } })}
               sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
             />
         </Box>

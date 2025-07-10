@@ -170,11 +170,12 @@ const handleRemoveProfilePic = async () => {
         body: JSON.stringify({
           first_name: form.firstName,
           last_name: form.lastName,
+          location: form.location //add location
         }),
       });
       const data = await res.json();
       if (res.ok) {
-        setUser({ ...user, first_name: form.firstName, last_name: form.lastName });
+        setUser({ ...user, first_name: form.firstName, last_name: form.lastName, location: form.location }); //update the side without refresh
         setSaveMessage('Changes saved successfully.');
         setTimeout(() => setSaveMessage(''), 2000);
       } else {
