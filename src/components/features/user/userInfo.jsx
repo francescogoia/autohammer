@@ -148,7 +148,7 @@ export default function UserInfo() {
               InputProps={{ readOnly: true, sx: { backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }}
             />
           </Box>
-          <Box>
+          <Box mb={2}>
             <Typography fontSize="14px" mb={1.5}>Email address</Typography>
             <TextField
               fullWidth
@@ -158,32 +158,38 @@ export default function UserInfo() {
               sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }
             />
           </Box>
-          <Box>
-            <Typography fontSize="14px" mb={1.5}>City</Typography>
-            <TextField
-              fullWidth
-              size="small"
-              label="City"
-              value={form.location?.city || ''}
+
+
+          <Box display="flex" gap={2} mb={2}>
+            <Box flex="1">
+              <Typography fontSize="14px" mb={1.5}>Postal Code</Typography>
+              <TextField
+                fullWidth
+                size="small"
+                value={form.location?.postalCode || ''}
+                onChange={e => setForm({ ...form,location: { ...form.location, postalCode: e.target.value }})}
+                sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
+              />
+            </Box>
+            <Box flex="1">
+              <Typography fontSize="14px" mb={1.5}>City</Typography>
+              <TextField
+                fullWidth
+                size="small"
+                value={form.location?.city || ''}
               onChange={e => setForm({ ...form, location: { ...form.location, city: e.target.value } })}
-              sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
-            />
-            <Typography fontSize="14px" mb={1.5}>Postal Code</Typography>
-            <TextField
-              fullWidth
-              size="small"
-              label="Postal Code"
-              value={form.location?.postalCode || ''}
-              onChange={e => setForm({ ...form, postalCode: e.target.value })}
-              sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
-            />
+                sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
+              />
+            </Box>
+          </Box>
+        <Box mb={2}>
             <Typography fontSize="14px" mb={1.5}>Country</Typography>
             <TextField
               fullWidth
               size="small"
-              label="Country"
+              //label="Country"
               value={form.location?.country || ''}
-              onChange={e => setForm({ ...form, country: e.target.value })}
+              onChange={e => setForm({ ...form, location: { ...form.location, country: e.target.value } })}
               sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
             />
         </Box>

@@ -1,10 +1,51 @@
 import { useEffect, useState } from 'react';
 import { Box, Card, CardContent, CardMedia, Typography, Button, Chip, Divider, Stack } from '@mui/material';
 import UserNavigation from '../components/features/user/userNavigation';
+//Auth
+import { useAuth } from '../components/features/user/AuthContext'; 
 
 export default function ListingHistory() {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  //Auth
+  const { loading: authLoading, isAuthenticated, token } = useAuth();
+
+  //Status
+  const STATUS_ATTRIBUTES = {
+  ended: {
+    chipLabel: 'Auction done',
+    chipColor: 'success',
+    buttonColor: 'primary',
+    buttonText: 'Yes, transaction completed!*',
+  },
+  draft: {
+    chipLabel: 'Awaiting auction',
+    chipColor: 'default',
+    buttonColor: 'inherit',
+    buttonText: 'Yes, transaction completed*',
+  },
+  transferred: {
+    chipLabel: 'Car transferred',
+    chipColor: 'warning',
+    buttonColor: 'success',
+    buttonText: 'Car transferred',
+  },
+  cancelled: {
+    chipLabel: 'Cancelled',
+    chipColor: 'warning',
+    buttonColor: 'success',
+    buttonText: 'Cancelled',
+  },
+  active: {
+    chipLabel: 'Active',
+    chipColor: 'info',
+    buttonColor: 'primary',
+    buttonText: 'In progress',
+  },
+};
+
+const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTRIBUTES.active;
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -24,38 +65,51 @@ export default function ListingHistory() {
       }
     };
 
-    fetchListings();
-  }, []);
+    if (!authLoading && isAuthenticated) {
+    fetchListings();}
+  }, [authLoading, isAuthenticated]);
 
-  const getStatusAttributes = (status) => {
-    const map = {
-      ended: {
-        chipLabel: 'Auction done',
-        chipColor: 'success',
-        buttonColor: 'primary',
-        buttonText: 'Yes, transaction completed!*',
-      },
-      draft: {
-        chipLabel: 'Awaiting auction',
-        chipColor: 'default',
-        buttonColor: 'inherit',
-        buttonText: 'Yes, transaction completed*',
-      },
-      cancelled: {
-        chipLabel: 'Car transferred',
-        chipColor: 'warning',
-        buttonColor: 'success',
-        buttonText: 'Transaction complete',
-      },
-      active: {
-        chipLabel: 'Active',
-        chipColor: 'info',
-        buttonColor: 'primary',
-        buttonText: 'In progress',
-      },
-    };
+  // If not logged in, show loading or error
 
-    return map[status] || map.active;
+  if (!isAuthenticated && !authLoading) {
+  return (
+    <UserNavigation>
+      <Typography>Please log in to view your listings.</Typography>
+    </UserNavigation>
+  );
+}
+
+  
+
+  //Payment
+  const handleSellerConfirm = async (listingId) => {
+    if (!isAuthenticated) return alert('Not logged in');
+    try {
+      //const token = localStorage.getItem('token'); use AuthContext instead
+      const response = await fetch('http://localhost:5001/api/payment/confirm-deal', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          listingId,
+          //userId,  //todo can be removed, userID is already in the backend
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error('Confirmation failed:', data.error);
+        alert('Error: ' + data.error);
+      } else {
+        alert(`Seller confirmed. Payment status: ${data.paymentStatus}`);
+      }
+    } catch (err) {
+      console.error('Request error:', err);
+      alert('Unexpected error occurred');
+    }
   };
 
   const renderCard = (listing) => {
@@ -63,13 +117,29 @@ export default function ListingHistory() {
     const auctionDate = endDate ? new Date(endDate).toLocaleDateString() : 'Unknown';
     const { chipLabel, chipColor, buttonColor, buttonText } = getStatusAttributes(status);
 
+
+    const getStatusMessage = (status, auctionDate) => {
+  switch (status) {
+    case 'draft':
+      return `This auction is awaiting its desired auction date on ${auctionDate}`;
+    case 'ended':
+      return 'The amount will be transferred once the buyer receives the car!';
+    case 'transferred':
+      return 'The vehicle has been successfully transferred to the buyer.';
+    default:
+      return `This auction was completed on ${auctionDate}`;
+  }
+};
+
+
     return (
       <Card key={_id} sx={{ display: 'flex', flexDirection: 'row', p: 2 }}>
         <Box sx={{ width: 200, mr: 2 }}>
           <CardMedia
             component="img"
             height="140"
-            image={car?.exteriorImages?.[0] || 'https://cdn.pixabay.com/photo/2012/05/29/00/43/car-49278_960_720.jpg'}
+            //image={car?.exteriorImages?.[0] || 'https://cdn.pixabay.com/photo/2012/05/29/00/43/car-49278_960_720.jpg'} //Fallback image
+            image={car?.exteriorImages?.[0]}
             alt={`${car?.make} ${car?.model}`}
           />
         </Box>
@@ -77,7 +147,7 @@ export default function ListingHistory() {
           <Stack direction="row" justifyContent="space-between" alignItems="center">
             <Chip label={chipLabel} color={chipColor} sx={{ mb: 1 }} />
             <Typography variant="h6">
-              current bid: {current_high_bid ? `${current_high_bid.toLocaleString()}€` : '-€'}
+              last bid: {current_high_bid ? `${current_high_bid.toLocaleString()}€` : '-€'}
             </Typography>
           </Stack>
           <Typography variant="h6" gutterBottom>
@@ -104,23 +174,21 @@ export default function ListingHistory() {
             </Box>
           </Stack>
           <Box mt={2}>
-            {status === 'draft' ? (
-              <Typography variant="body2">
-                This auction is currently awaiting its desired auction date on <strong>{auctionDate}</strong>
-              </Typography>
-            ) : status === 'ended' ? (
-              <Typography variant="body2">
-                The amount will be transferred once the buyer receives the car!
-              </Typography>
-            ) : (
-              <Typography variant="body2">
-                This auction was completed on <strong>{auctionDate}</strong>
-              </Typography>
-            )}
+            <Typography variant="body2">
+            {getStatusMessage(status, auctionDate)}
+            </Typography>
           </Box>
         </CardContent>
         <Box display="flex" alignItems="flex-end" p={2}>
-          <Button variant="contained" color={buttonColor}>{buttonText}</Button>
+          {status === 'ended' && !listing?.payment?.sellerConfirmed && (
+            <Button
+              variant="contained"
+              color={buttonColor}
+              onClick={() => handleSellerConfirm(_id)}
+            >
+              {buttonText}
+            </Button>
+          )}
         </Box>
       </Card>
     );
@@ -151,6 +219,7 @@ export default function ListingHistory() {
       {renderSection('Draft Listings', 'draft')}
       {renderSection('Ended Listings', 'ended')}
       {renderSection('Cancelled Listings', 'cancelled')}
+      {renderSection('Transferred Listings', 'transferred')}
     </UserNavigation>
   );
 }

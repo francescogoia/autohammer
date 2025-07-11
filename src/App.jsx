@@ -21,7 +21,14 @@ import AuctionSettings from './pages/AuctionSettings.jsx';
 import Faq from './pages/Faq.jsx';
 import ReviewListings from './pages/ReviewListings.jsx';
 import RejectedListings from './pages/RejectedListings.jsx';
+//Payment
+import { Elements } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
+import CheckoutForm from './components/CheckoutForm.jsx';
 
+const stripePromise = loadStripe('pk_test_51RiFryPrv0gzLtIeZupjnzQnr4DGAuUpop9X97wrAXEg3P7QBUr6SlgT22u1XvfcrZfkgCSKB4qhTLfspXPn2RW000uif220P6', {
+    locale: 'en', // Set the locale to English no matter the user's browser settings
+}); 
 
 function App() {
     return (
@@ -30,6 +37,7 @@ function App() {
                 <Header />
                 
                 <Box component="main" sx={{ flexGrow: 1 }}>
+                    <Elements stripe={stripePromise}>  {/* The <Elements> provider initializes Stripe.js and provides context for Stripe components like CardElement and useStripe(). */}
                     <Routes>
                         <Route path="/" element={<LandingPage />} />
                         <Route path="/listings" element={<div>Listings Page - Coming Soon</div>} />
@@ -49,7 +57,8 @@ function App() {
                         <Route path="/RegisterForm" element={<RegisterForm />} />
                         <Route path="/ListingWizard" element={<ListingWizard />} />
                         <Route path="/user-info" element={<Userinfo />} />
-
+                        {/* Stripe */}
+                        <Route path="/checkout" element={<CheckoutForm />} />
                         {/* Footer */}
                         <Route path="/Imprint" element={<Imprint />} />
                         <Route path="/PictureGuide" element={<PictureGuide />} />
@@ -57,6 +66,7 @@ function App() {
                         {/* 404 Not Found */}
                         <Route path="*" element={<div>404 - Page Not Found</div>} />
                     </Routes>
+                    </Elements>
                 </Box>
                 
                 <Footer />

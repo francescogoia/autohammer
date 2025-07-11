@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { Box, Card, CardContent, CardMedia, Typography, Button, Chip, Divider, Stack } from '@mui/material';
 import UserNavigation from '../components/features/user/userNavigation';
 
+//Auth
+import { useAuth } from '../components/features/user/AuthContext';
+
 export default function AuctionHistory() {
   const [listings, setListings] = useState([]);
   const user = JSON.parse(localStorage.getItem('user')) 
@@ -11,7 +14,7 @@ export default function AuctionHistory() {
   const [error, setError] = useState('');
   const [approving, setApproving] = useState(null);
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
-
+const { isAuthenticated, loading: authLoading } = useAuth();
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -32,8 +35,51 @@ export default function AuctionHistory() {
       }
     };
 
+    
     fetchListings();
   }, [isAdmin]);
+
+  // If not logged in, show:
+
+  if (!isAuthenticated && !authLoading) {
+    return (
+      <UserNavigation>
+        <Typography>Please log in to view your auction hisory.</Typography>
+      </UserNavigation>
+    );
+  }
+  
+
+  //Payment
+    const handleBuyerConfirm = async (listingId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch('http://localhost:5001/api/payment/confirm-deal', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          listingId,
+          //userId,  //todo can be removed, userID is already in the backend
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error('Confirmation failed:', data.error);
+        alert('Error: ' + data.error);
+      } else {
+        alert(`Buyer confirmed. Payment status: ${data.paymentStatus}`);
+      }
+    } catch (err) {
+      console.error('Request error:', err);
+      alert('Unexpected error occurred');
+    }
+  };
+
 
   const getStatusAttributes = (status) => {
     const map = {
@@ -127,9 +173,23 @@ export default function AuctionHistory() {
             )}
           </Box>
         </CardContent>
+        
+         <Box display="flex" alignItems="flex-end" p={2}>
+          {status === 'ended' && !listing?.payment?.buyerConfirmed && (
+            <Button
+              variant="contained" 
+              color={buttonColor}
+              onClick={() => handleBuyerConfirm(_id)}
+            >
+              {buttonText}
+            </Button>
+          )}
+        </Box>
+       {/*
         <Box display="flex" alignItems="flex-end" p={2}>
           <Button variant="contained" color={buttonColor}>{buttonText}</Button>
         </Box>
+        */}
       </Card>
     );
   };
@@ -153,7 +213,7 @@ export default function AuctionHistory() {
         
       <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff', margin: '0 auto' }}>
           <Typography variant="h4" component="h3" gutterBottom>
-              Active Listings
+              Auction History
           </Typography>
 
           <Typography variant="body1" color="textSecondary" component="p">
