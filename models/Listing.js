@@ -78,9 +78,10 @@ const listingSchema = new mongoose.Schema({
 
     // TODO
     // Auction Status
+    // AN i added tranferred
     status: {
         type: String,
-        enum: ['active', 'ended', 'draft', 'cancelled'],
+        enum: ['active', 'ended','transferred', 'draft', 'cancelled'],
         default: 'active',
         required: true
     },
@@ -157,11 +158,45 @@ const listingSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     },
-    qa: [qaSchema] // Array of Q&A objects
+    qa: [qaSchema], // Array of Q&A objects
+
+    //Bid Payment
+    payment: {
+        paymentIntentId: {
+            type: String,
+            required: false,
+        },
+        amount: {
+            type: Number, // in cents
+            required: false,
+        },
+        buyer: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+            required: false,
+        },
+        buyerConfirmed: {
+            type: Boolean,
+            default: false,
+        },
+        sellerConfirmed: {
+            type: Boolean,
+            default: false,
+        },
+        status: {
+            type: String,
+            enum: ['authorized', 'captured', 'canceled'],
+            default: 'authorized',
+        },
+        confirmedAt: Date,
+    }
+ 
     
 }, {
     timestamps: {createdAt: 'created_at', updatedAt: 'updated_at'}
 });
+
+
 
 // Indexes for optimal performance: MongoDB indexes automatically uses best index for filtering and sorting
 listingSchema.index({status: 1, endDate: 1}); // first index for active listings sorted by end date
