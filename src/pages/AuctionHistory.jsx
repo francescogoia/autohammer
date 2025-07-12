@@ -10,6 +10,7 @@ export default function AuctionHistory() {
   const user = JSON.parse(localStorage.getItem('user')) 
   const isAdmin = user && user.isAdmin ? user.isAdmin : false; // Check if user is admin
   const [cars, setCars] = useState([]);
+  const { token } = useAuth(); //replaces localStorage
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [approving, setApproving] = useState(null);
@@ -19,7 +20,7 @@ const { isAuthenticated, loading: authLoading } = useAuth();
   useEffect(() => {
     const fetchListings = async () => {
       try {
-        const token = localStorage.getItem('token');
+        //const token = localStorage.getItem('token');
         const endpoint = isAdmin ?  'http://localhost:5001/api/listings/' : 'http://localhost:5001/api/listings/history';
         const response = await fetch(endpoint, {
           headers: {
@@ -53,7 +54,7 @@ const { isAuthenticated, loading: authLoading } = useAuth();
   //Payment
     const handleBuyerConfirm = async (listingId) => {
     try {
-      const token = localStorage.getItem('token');
+      
       const response = await fetch('http://localhost:5001/api/payment/confirm-deal', {
         method: 'POST',
         headers: {

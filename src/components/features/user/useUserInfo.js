@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 
+//Auth
+import { useAuth } from '../../features/user/AuthContext'; 
 const API_BASE = 'http://localhost:5001/api';
 
 export default function useUserInfo() {
@@ -17,10 +19,10 @@ export default function useUserInfo() {
   });
   const [error, setError] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
-  const [pwForm, setPwForm] = useState({ oldPassword: '', newPassword: '' });
+  const [pwForm, setPwForm] = useState({ oldPassword: '', confirmPassword: '' , newPassword: '' });
   const [pwError, setPwError] = useState('');
   const [pwSuccess, setPwSuccess] = useState('');
-
+  const { token } = useAuth(); //instead of localStorage.getitem("Token") 
   //Upload Profile Picture
   const [uploading, setUploading] = useState(false); //Loading screen
   const handleProfilePicChange = async (e) => {
@@ -30,7 +32,7 @@ export default function useUserInfo() {
     const formData = new FormData();
     formData.append('image', file);
     formData.append('type', 'profile'); //saves it into the profile folder
-    //loadfing
+    //loading
     setUploading(true); // Start
     setSaveMessage('Picture will be uploaded...');
 
@@ -43,7 +45,7 @@ export default function useUserInfo() {
       const data = await res.json();
       const imageUrl = data.url;
 
-      const token = localStorage.getItem('token');
+      
       const userRes = await fetch('http://localhost:5001/api/me', {
         
         method: 'PATCH',
@@ -221,6 +223,10 @@ const handleRemoveProfilePic = async () => {
       setPwError('No token found.');
       return;
     }
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+  setPwError("New passwords do not match.");
+  return;
+}
 
     try {
       const res = await fetch(`${API_BASE}/me/password`, {
@@ -234,7 +240,7 @@ const handleRemoveProfilePic = async () => {
       const data = await res.json();
       if (res.ok) {
         setPwSuccess('Password changed successfully.');
-        setPwForm({ oldPassword: '', newPassword: '' });
+        setPwForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
       } else {
         setPwError(data.message || 'Password change failed.');
       }

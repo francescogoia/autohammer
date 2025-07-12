@@ -5,7 +5,8 @@ const AuthContext = createContext();
 export function AuthProvider({ children }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-
+  //Test to remove localStorage everywhere
+   const [token, setToken] = useState(localStorage.getItem('token'));
   
   const [loading, setLoading] = useState(true); //prevents flickering while checking token
 
@@ -44,17 +45,19 @@ export function AuthProvider({ children }) {
   const login = (token, user) => {
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));
+    setToken(token); //set the new token
     setIsAuthenticated(true);
   };
 
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    setToken(null);
     setIsAuthenticated(false);
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, login, logout, loading }}>
+    <AuthContext.Provider value={{ isAuthenticated, login, logout, loading, token }}>
       {children}
     </AuthContext.Provider>
   );

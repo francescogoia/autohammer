@@ -16,12 +16,9 @@ export default function UserInfo() {
   const [emailPassword, setEmailPassword] = useState('');
 
   const navigate = useNavigate();
-  const { logout } = useAuth(); 
 
-  const handleLogout = () => {
-    logout();             // isAuthenticated = false remove entfernt localStorage
-    navigate('/login');   
-  };
+
+  
 
   const {
     user,
@@ -42,6 +39,16 @@ export default function UserInfo() {
     handleRemoveProfilePic,
     uploading,
   } = useUserInfo();
+
+  //Test
+  const { logout, isAuthenticated, loading } = useAuth();
+  if (loading) return <Typography>Loading...</Typography>;
+  if (!isAuthenticated) return <Navigate to="/login" />; //if token is not valid you get redirectet to login
+
+  const handleLogout = () => {
+    logout();             // isAuthenticated = false remove entfernt localStorage
+    navigate('/');   //to landing page
+  };
 
 
 
@@ -291,6 +298,7 @@ export default function UserInfo() {
         <DialogContent>
           <TextField margin="dense" label="Old Password" type="password" fullWidth value={pwForm.oldPassword} onChange={e => setPwForm({ ...pwForm, oldPassword: e.target.value })} />
           <TextField margin="dense" label="New Password" type="password" fullWidth value={pwForm.newPassword} onChange={e => setPwForm({ ...pwForm, newPassword: e.target.value })} />
+          <TextField margin="dense" label="Confirm New Password" type="password" fullWidth value={pwForm.confirmPassword} onChange={e => setPwForm({ ...pwForm, confirmPassword: e.target.value })} />  
           {pwError && <Typography color="error">{pwError}</Typography>}
           {pwSuccess && <Typography color="success.main">{pwSuccess}</Typography>}
         </DialogContent>

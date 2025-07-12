@@ -7,7 +7,7 @@ import { useAuth } from '../components/features/user/AuthContext';
 export default function ListingHistory() {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  
   //Auth
   const { loading: authLoading, isAuthenticated, token } = useAuth();
 
@@ -50,7 +50,7 @@ const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTR
   useEffect(() => {
     const fetchListings = async () => {
       try {
-        const token = localStorage.getItem('token');
+       // const token = localStorage.getItem('token');
         const response = await fetch('http://localhost:5001/api/listings/history', {
           headers: {
             Authorization: `Bearer ${token}`,
