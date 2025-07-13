@@ -3,10 +3,13 @@ import { useParams } from "react-router-dom";
 import { Box, Typography, Paper, Button, Divider, Avatar, TextField } from "@mui/material";
 import { alpha } from '@mui/material/styles';
 
-// Example fetch function, replace with your actual API call
 const fetchListingById = async (id) => {
-    // Replace with your API endpoint
-    const response = await fetch(`http://localhost:5001/api/listings/${id}`);
+    const token = localStorage.getItem('token');
+    const response = await fetch(`http://localhost:5001/api/listings/${id}`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
     if (!response.ok) throw new Error("Failed to fetch listing");
     const text = await response.text();
     try {
@@ -118,9 +121,9 @@ const Listing = () => {
                 throw new Error(errorData.message || "Failed to place bid");
             }
             const result = await response.json();
-            alert(`Bid placed successfully! New current bid is €${result.currentBid}`);
-            setBid(''); // <-- Always reset to empty string
-            setListing(prev => ({ ...prev, currentBid: result.currentBid }));
+            alert(`Bid placed successfully! New current bid is €${result.listing.current_high_bid}`);
+            setBid('');
+            setListing(prev => ({ ...prev, current_high_bid: result.listing.current_high_bid }));
         } catch (error) {
             alert(`Error placing bid: ${error.message}`);
             setBid(''); // <-- Optionally reset on error as well
@@ -340,7 +343,7 @@ const Listing = () => {
                     <Box sx={{ flex: 1, bgcolor: '#F5F7FA', borderRadius: 3, p: 3, maxWidth: "50%", minWidth: "50%" }}>
                         {/* Bidding Stub */}
                         <Typography variant="h6" sx={{ color: companyColor, fontWeight: 600 }}>
-                            Current Bid: €{listing.currentBid || listing.starting_bid || '0'}
+                            Current Bid: €{listing.current_high_bid || listing.starting_bid || '0'}
                         </Typography>
                         <TextField
                             label="Your Bid (€)"
