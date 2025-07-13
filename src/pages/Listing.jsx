@@ -178,7 +178,7 @@ const Listing = () => {
                                     justifyContent: 'center',
                                     alignItems: 'center',
                                     gap: 1,
-                                    background: 'rgba(255,255,255,0.7)',
+                                    //background: 'rgba(255,255,255,0.7)',
                                     borderRadius: 4,
                                     px: 2,
                                     py: 1
@@ -191,7 +191,7 @@ const Listing = () => {
                                     >
                                         ◀
                                     </Button>
-                                    <Typography variant="body2" sx={{ mx: 1 }}>
+                                    <Typography variant="body2" color="common.white" sx={{ mx: 1, background: 'rgba(0,0,0,0.5)', padding: '2px 4px', borderRadius: 2 }}>
                                         {selectedIndex + 1} / {images.length}
                                     </Typography>
                                     <Button
@@ -219,7 +219,30 @@ const Listing = () => {
                         
                         )}
                         {/* Preview Thumbnails */}
-                        <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', mt: 1, overflow: "hidden", maxWidth: "100%" }}>
+                        <Box sx={{ 
+                            display: 'flex', 
+                            gap: 1, 
+                            mt: 1, 
+                            overflowX: "auto", 
+                            overflowY: "hidden",
+                            maxWidth: "100%",
+                            justifyContent: images.length <= 6 ? 'center' : 'flex-start',
+                            pb: 1,
+                            '&::-webkit-scrollbar': {
+                                height: '6px',
+                            },
+                            '&::-webkit-scrollbar-track': {
+                                background: '#f1f1f1',
+                                borderRadius: '3px',
+                            },
+                            '&::-webkit-scrollbar-thumb': {
+                                background: '#888',
+                                borderRadius: '3px',
+                            },
+                            '&::-webkit-scrollbar-thumb:hover': {
+                                background: '#555',
+                            },
+                        }}>
                             {images.map((img, idx) => (
                                 <img
                                     key={idx}
