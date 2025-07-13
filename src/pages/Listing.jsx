@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Box, Typography, Paper, Button, Divider, Avatar, TextField } from "@mui/material";
+import { Box, Typography, Paper, Button, Divider, TextField } from "@mui/material";
 import { alpha } from '@mui/material/styles';
+import SellerInfoCard from '../components/common/SellerInfoCard.jsx';
 
 const fetchListingById = async (id) => {
     const token = localStorage.getItem('token');
@@ -146,26 +147,40 @@ const Listing = () => {
 
     return (
         <div className="listing-details">
-            <Paper elevation={3} sx={{ p: 3, maxWidth: "75%", margin: "40px auto", bgcolor: '#fff' }}>
-                 {/* Title */}
-                <Typography variant="h5" sx={{ color: "company.main", fontWeight: 700, mb: 2 }}>
-                    {listing.car?.make} {listing.car?.model} ({listing.car?.modelyear})
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 4, maxWidth: "75%", minWidth: "75%" }}>
-                    {/* Left: Images and Info */}
-                    <Box sx={{ flex: 1, maxWidth: "80%", minWidth: "80%" }}>
+            {/* Image and Bidding section side by side */}
+            <Box sx={{ display: 'flex', justifyContent: 'center', px: 3, mb: 4 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, maxWidth: '70vw' }}>
+                    {/* Title */}
+                    <Typography variant="h4" sx={{ color: "black", fontWeight: 700, textAlign: 'left', mt: 4 }}>
+                        {listing.car?.make} {listing.car?.model} ({listing.car?.modelyear})
+                    </Typography>
+                    
+                    <Box sx={{ display: 'flex', gap: 4, alignItems: 'flex-start' }}>
+                    {/* Left: Images Section - 50% screen width, landscape aspect ratio */}
+                    <Box sx={{ width: '45vw', maxWidth: '1000px' }}>
+                        <Paper elevation={3} sx={{ bgcolor: '#fff', borderRadius: 2, p: 3 }}>
                         {/* Main Image */}
                         {images.length > 0 ? (
-                            <Box sx={{ position: 'relative', mb: 1 }}>
+                            <Box sx={{ 
+                                position: 'relative', 
+                                width: '100%',
+                                paddingTop: '62.5%', // 16:10 aspect ratio
+                                bgcolor: 'grey.100',
+                                overflow: 'hidden',
+                                borderRadius: 2,
+                                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                                mb: 1 
+                            }}>
                                 <img
                                     src={images[selectedIndex] || 'https://placehold.co/400x300?text=No+Image'}
                                     alt={`Preview ${selectedIndex + 1}`}
                                     style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: 0,
                                         width: '100%',
-                                        maxHeight: 320,
-                                        objectFit: 'cover',
-                                        borderRadius: 8,
-                                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                                        height: '100%',
+                                        objectFit: 'cover'
                                     }}
                                 />
                                 {/* Navigation Bar */}
@@ -178,7 +193,6 @@ const Listing = () => {
                                     justifyContent: 'center',
                                     alignItems: 'center',
                                     gap: 1,
-                                    //background: 'rgba(255,255,255,0.7)',
                                     borderRadius: 4,
                                     px: 2,
                                     py: 1
@@ -205,18 +219,29 @@ const Listing = () => {
                                 </Box>
                             </Box>
                         ) : (
-                            <img
-                                src='https://placehold.co/400x300?text=No+Image+available+for+this+category'
-                                alt="No Image Available"
-                                sx={{
-                                    width: '100%',
-                                    maxHeight: 320,
-                                    objectFit: 'cover',
-                                    borderRadius: 8,
-                                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-                                }}
-                            />
-                        
+                            <Box sx={{ 
+                                position: 'relative', 
+                                width: '100%',
+                                paddingTop: '62.5%', // 16:10 aspect ratio
+                                bgcolor: 'grey.100',
+                                overflow: 'hidden',
+                                borderRadius: 2,
+                                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                                mb: 1 
+                            }}>
+                                <img
+                                    src='https://placehold.co/400x300?text=No+Image+available+for+this+category'
+                                    alt="No Image Available"
+                                    style={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: 0,
+                                        width: '100%',
+                                        height: '100%',
+                                        objectFit: 'cover'
+                                    }}
+                                />
+                            </Box>
                         )}
                         {/* Preview Thumbnails */}
                         <Box sx={{ 
@@ -279,154 +304,145 @@ const Listing = () => {
                                 </Button>
                             ))}
                         </Box>
-                        {/* Car Info */}
-                        <Box  sx={{display:"flex", mt: 2 , alignItems:"center", justifyContent:"center", minWidth:"100%", maxWidth:"100%", mb:4, gap:0.5, ml:1}}>
-                            <Box sx={{minWidth: "20%", display:"flex", flexDirection:"column", alignItems:"left", justifyContent:"center"}}>
-                                <Typography sx={{flex:1}}>
-                                    <strong>Make:<br></br></strong> {listing.car?.make || 'N/A'}
-                                </Typography>
-                                <Typography sx={{flex:1}}>
-                                    <strong>Model:<br></br></strong> {listing.car?.model || 'N/A'}
-                                </Typography>
-                            </Box>
-                            <Box sx={{minWidth: "20%", display:"flex", flexDirection:"column", alignItems:"left", justifyContent:"center"}}>
-                                <Typography sx={{flex:1}}>
-                                    <strong>Model Year:<br></br></strong> {listing.car?.modelyear || 'N/A'}
-                                </Typography>
-                                <Typography sx={{flex:1}}>
-                                    <strong>Power:<br></br></strong> {listing.car?.power || 'N/A'}
-                                </Typography>
-                            </Box>
-                            <Box sx={{minWidth: "20%", display:"flex", flexDirection:"column", alignItems:"left"}}>
-                                <Typography sx={{flex:1}}>
-                                    <strong>Transmission:<br></br></strong> {listing.car?.transmission || 'N/A'}
-                                </Typography>
-                                 <Typography sx={{flex:1}}>
-                                    <strong>Kilometers:<br></br></strong> {listing.car?.kilometers || 'N/A'}
-                                </Typography>
-                            </Box>
-                            <Box sx={{minWidth: "20%", display:"flex", flexDirection:"column", alignItems:"left"}}>
-                                <Typography sx={{flex:1}}>
-                                    <strong>Fuel Type:<br></br></strong> {listing.car?.fueltype || 'N/A'}
-                                </Typography>
-                            </Box>
-                               <Box sx={{minWidth: "20%", display:"flex", flexDirection:"column", alignItems:"left"}}>
-                                <Typography sx={{flex:1}}>
-                                    <strong>Upvote <br />123<br />Downvote</strong>
-                                </Typography>
-                            </Box>                            
-                        </Box>
-                        <Typography variant="body1" sx={{ mb: 1 }}>
-                            {shortDesc}
-                            {description.length > descLimit && !descExpanded && (
-                                <Button
-                                variant="text"
-                                size="small"
-                                sx={{ ml: 1, color: 'primary.main', textTransform: 'none', p: 0, minWidth: 0 }}
-                                onClick={() => setDescExpanded(true)}
-                                >
-                                Read more
-                                </Button>
-                            )}
-                            {descExpanded && (
-                                <Button
-                                variant="text"
-                                size="small"
-                                sx={{ ml: 1, color: 'primary.main', textTransform: 'none', p: 0, minWidth: 0 }}
-                                onClick={() => setDescExpanded(false)}
-                                >
-                                Show less
-                                </Button>
-                            )}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                           Options: {listing.car?.options?.length > 0 ? listing.car.options.join(', ') : 'None'}
-                        </Typography>
-                        {/* Display options in a two column list; depending on the options array that divides options in half */}
-                        <Divider sx={{ my: 2 }} />
-                        <Box sx={{ display: 'flex', gap: 4, mt: 2 }}>
-                            <Box sx={{ flex: 1 }}>
-                                {leftColumn.map((opt, idx) => (
-                                <Typography key={idx} variant="body2" sx={{ mb: 1 }}>
-                                    {opt}
-                                </Typography>
-                                ))}
-                            </Box>
-                            <Box sx={{ flex: 1 }}>
-                                {rightColumn.map((opt, idx) => (
-                                <Typography key={idx} variant="body2" sx={{ mb: 1 }}>
-                                    {opt}
-                                </Typography>
-                                ))}
-                            </Box>
-                        </Box>
+                        </Paper>
                     </Box>
 
-                    {/* Right: Bidding and Seller Info */}
-                    <Box sx={{ flex: 1, bgcolor: '#F5F7FA', borderRadius: 3, p: 3, maxWidth: "50%", minWidth: "50%" }}>
-                        {/* Bidding Stub */}
-                        <Typography variant="h6" sx={{ color: companyColor, fontWeight: 600 }}>
-                            Current Bid: €{listing.current_high_bid || listing.starting_bid || '0'}
-                        </Typography>
-                        <TextField
-                            label="Your Bid (€)"
-                            variant="outlined"
-                            size="small"
-                            value={bid}
-                            onChange={e => {
-                                // Only allow numbers and decimal point
-                                const val = e.target.value;
-                                if (/^\d*\.?\d*$/.test(val)) {
-                                    setBid(val);
-                                }
-                            }}
-                            sx={{ mt: 2, mb: 1, width: '100%' }}
-                            inputProps={{ inputMode: 'decimal', pattern: '[0-9]*' }}
-                        />
-                        <Button
-                            variant="contained"
-                            color="primary"
-                            sx={{ bgcolor: companyColor, mt: 1, width: '100%' }}
-                            onClick={handleBid}
-                            disabled={!user || isSeller || !bid || isNaN(bid) || parseFloat(bid) <= 0}
-
-                        >
-                            Place Bid
-                        </Button>
-                        <Divider sx={{ my: 3 }} />
-                        {/* Seller Info */}
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                            <Avatar
-                                src={seller.profilePicture || placeholderProfile}
-                                alt={seller.username || 'Seller'}
-                                sx={{ width: 64, height: 64, border: '2px solid company.main' }}
-                            />
-                            <Box>
-                                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                                    {seller.username || 'Unknown Seller'}
+                    {/* Right: Bidding Section */}
+                    <Box sx={{ flex: 1 }}>
+                        <Box sx={{maxWidth:'20vw', position: 'sticky', top: 20 }}>
+                            {/* Bidding Section */}
+                            <Paper elevation={2} sx={{ p: 3, mb: 3, bgcolor: '#F5F7FA' }}>
+                                <Typography variant="h6" sx={{ color: companyColor, fontWeight: 600, mb: 2 }}>
+                                    Current Bid: €{listing.current_high_bid || listing.starting_bid || '0'}
                                 </Typography>
-                                <Typography variant="body2" color="text.secondary">
-                                    Location: {listing.location && typeof listing.location === "object"
-                                        ? [listing.location.postalCode, listing.location.city, listing.location.country].filter(Boolean).join(", ")
-                                        : listing.location || "N/A"}
-                                 </Typography>
-                                 <Typography>
-                                    {seller?.verified ? `Verified: ${seller.verified}` : 'not verified'}
-                                 </Typography>
-                                 <Typography>
-                                    {listing.seller?.rating ? `Rating: ${listing.seller.rating}` : 'No rating available'}
-                                 </Typography>
-                                {/* Add more seller info if needed */}
-                            </Box>
+                                <TextField
+                                    label="Your Bid (€)"
+                                    variant="outlined"
+                                    size="small"
+                                    value={bid}
+                                    onChange={e => {
+                                        const val = e.target.value;
+                                        if (/^\d*\.?\d*$/.test(val)) {
+                                            setBid(val);
+                                        }
+                                    }}
+                                    sx={{ mb: 2, width: '100%' }}
+                                    inputProps={{ inputMode: 'decimal', pattern: '[0-9]*' }}
+                                />
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    sx={{ bgcolor: companyColor, width: '100%', py: 1.5 }}
+                                    onClick={handleBid}
+                                    disabled={!user || isSeller || !bid || isNaN(bid) || parseFloat(bid) <= 0}
+                                >
+                                    Place Bid
+                                </Button>
+                            </Paper>
+
+                            {/* Seller Info */}
+                            <SellerInfoCard 
+                                seller={seller}
+                                listing={listing}
+                                placeholderProfile={placeholderProfile}
+                            />
                         </Box>
+                    </Box>
                     </Box>
                 </Box>
-            </Paper>
-            {/* Q&A section*/}
-            <Paper elevation={2} sx={{ p: 2, maxWidth: "75%", margin: "24px auto 0 auto" }}>
-                <Typography variant="h5" gutterBottom>
-                    Q&amp;A
-                </Typography>
+            </Box>
+
+            {/* Content section below - Car details and description */}
+            <Box sx={{ maxWidth: "1200px", margin: "0 auto", p: 3 }}>
+                <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+                    <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                        Vehicle Details
+                    </Typography>
+                    <Box sx={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 2, mb: 3 }}>
+                        <Box>
+                            <Typography variant="body2" color="text.secondary">Make</Typography>
+                            <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.make || 'N/A'}</Typography>
+                        </Box>
+                        <Box>
+                            <Typography variant="body2" color="text.secondary">Model</Typography>
+                            <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.model || 'N/A'}</Typography>
+                        </Box>
+                        <Box>
+                            <Typography variant="body2" color="text.secondary">Year</Typography>
+                            <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.modelyear || 'N/A'}</Typography>
+                        </Box>
+                        <Box>
+                            <Typography variant="body2" color="text.secondary">Power</Typography>
+                            <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.power || 'N/A'}</Typography>
+                        </Box>
+                        <Box>
+                            <Typography variant="body2" color="text.secondary">Transmission</Typography>
+                            <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.transmission || 'N/A'}</Typography>
+                        </Box>
+                        <Box>
+                            <Typography variant="body2" color="text.secondary">Kilometers</Typography>
+                            <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.kilometers || 'N/A'}</Typography>
+                        </Box>
+                        <Box>
+                            <Typography variant="body2" color="text.secondary">Fuel Type</Typography>
+                            <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.fueltype || 'N/A'}</Typography>
+                        </Box>
+                    </Box>
+
+                    {/* Description */}
+                    <Divider sx={{ my: 2 }} />
+                    <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                        Description
+                    </Typography>
+                    <Typography variant="body1" sx={{ mb: 2, lineHeight: 1.6 }}>
+                        {shortDesc}
+                        {description.length > descLimit && !descExpanded && (
+                            <Button
+                                variant="text"
+                                size="small"
+                                sx={{ ml: 1, color: 'text.secondary', textTransform: 'none', p: 0, minWidth: 0 }}
+                                onClick={() => setDescExpanded(true)}
+                            >
+                                Read more
+                            </Button>
+                        )}
+                        {descExpanded && (
+                            <Button
+                                variant="text"
+                                size="small"
+                                sx={{ ml: 1, color: 'text.secondary', textTransform: 'none', p: 0, minWidth: 0 }}
+                                onClick={() => setDescExpanded(false)}
+                            >
+                                Show less
+                            </Button>
+                        )}
+                    </Typography>
+
+                    {/* Options */}
+                    {optionsArray.length > 0 && (
+                        <>
+                            <Divider sx={{ my: 2 }} />
+                            <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                                Features & Options
+                            </Typography>
+                            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 1 }}>
+                                {optionsArray.map((opt, idx) => (
+                                    <Typography key={idx} variant="body2" sx={{ mb: 0.5 }}>
+                                        • {opt}
+                                    </Typography>
+                                ))}
+                            </Box>
+                        </>
+                    )}
+                </Paper>
+            </Box>
+
+            {/* Q&A Section - Full width within content area */}
+            <Box sx={{ maxWidth: "1200px", margin: "0 auto", p: 3 }}>
+                <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+                    <Typography variant="h6" sx={{ mb: 3, fontWeight: 600 }}>
+                        Questions & Answers
+                    </Typography>
                 {listing.qa && listing.qa.length > 0 ? (
                     listing.qa
                         .sort((a, b) => (b.vote_count) - (a.vote_count))
@@ -618,9 +634,10 @@ const Listing = () => {
                         No Q&amp;A yet, post your question.
                     </Typography>
                 )}
-            </Paper>
-            <Paper elevation={2} sx={{ p: 2, maxWidth: 600, margin: "24px auto" }}>
-                <Typography variant="h6" gutterBottom>
+
+                {/* Ask a Question Section */}
+                <Divider sx={{ my: 3 }} />
+                <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
                     Ask a Question
                 </Typography>
                 {user ? (
@@ -690,7 +707,8 @@ const Listing = () => {
                         Please log in to ask a question and vote on answers.
                     </Typography>
                 )}
-            </Paper>
+                </Paper>
+            </Box>
         </div>
     );
 };
