@@ -127,7 +127,7 @@ router.post('/:id/qa', async (req, res) => {
 
 // Update a Q&A entry in a listing --> answering a question and change vote count
 router.put('/:id/qa/:qaId', async (req, res) => {
-    const { vote_count, answer, userId } = req.body;
+    const { vote, answer, userId } = req.body;
 
     try {
         const listing = await Listing.findById(req.params.id);
@@ -138,30 +138,43 @@ router.put('/:id/qa/:qaId', async (req, res) => {
         if (!qaEntry) {
         return res.status(404).json({ message: 'Q&A entry not found' });
         }
+
         //  Handle voting logic
-        if (typeof vote_count === 'number') {
+        if (typeof vote === 'number') {
             if (!userId) {
                 return res.status(400).json({ message: 'Missing user ID' });
             }
 
-            if (![1, 0, -1].includes(vote_count)) {
+            if (![1, 0, -1].includes(vote)) {
                 return res.status(400).json({ message: 'Invalid vote value' });
             }
-
-            const existingVote = qaEntry.voters.find(v => v.user.toString() === String(userId));
-
-            if (vote_count === 0 && existingVote) {
-                // Toggle off existing vote
-                qaEntry.vote_count -= existingVote.vote;
-                qaEntry.voters = qaEntry.voters.filter(v => v.user.toString() !== userId);
-            } else if (!existingVote && vote_count !== 0) {
+            
+            const userIdStr = String(userId);
+            const existingVote = qaEntry.voters.find(v => String(v.user) === userIdStr);
+            if (existingVote){
+                // User has already voted
+                if (vote=== 0) {
+                    // Remove vote (cancel previous vote)
+                    qaEntry.vote_count -= existingVote.vote;
+                    qaEntry.voters = qaEntry.voters.filter(v => String(v.user) !== userIdStr);
+                } else if (vote !== existingVote.vote) {
+                    // Change vote (from +1 to -1 or vice versa)
+                    qaEntry.vote_count -= existingVote.vote; // Remove old vote
+                    qaEntry.vote_count += vote; // Add new vote
+                    existingVote.vote = vote; // Update existing vote
+                }
+                // If vote === existing.vote, do nothing (same vote)
+            } else {
                 // First-time vote
-                qaEntry.vote_count += vote_count;
-                qaEntry.voters.push({ user: userId, vote: vote_count });
-            } else if (existingVote && vote_count !== 0 && existingVote.vote !== vote_count) {
-                // Change vote
-                qaEntry.vote_count += 2 * vote_count; // from -1 to 1 → +2, or vice versa
-                existingVote.vote = vote_count;
+                if (vote !== 0) {
+                    qaEntry.vote_count += vote; // Add new vote
+                    qaEntry.voters.push({ user: userId, vote: vote });
+                }
+            }
+            
+            // Ensure vote_count never goes negative
+            if (qaEntry.vote_count < 0) {
+                qaEntry.vote_count = 0;
             }
         }
         // Handle answering the question logic
@@ -169,6 +182,7 @@ router.put('/:id/qa/:qaId', async (req, res) => {
             qaEntry.answer = answer;
             qaEntry.answered_at = new Date(); // Set answered_at to current time
         }
+
         await listing.save();
         res.status(200).json(qaEntry);
     } catch (error) {
