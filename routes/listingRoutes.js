@@ -104,12 +104,15 @@ router.delete('/:id', async (req, res) => {
 });
 //            const response = await fetch(`http://localhost:5001/api/listings/${id}/bid`, {
 
-router.post('/:id/bid', async (req, res) => {
+router.post('/:id/bid',checkAuthentication, async (req, res) => {
     const { bid } = req.body;
     try {
         const listing = await Listing.findById(req.params.id);
         if (!listing) {
             return res.status(404).json({ message: 'Listing not found' });
+        }
+        if (!req.user || !req.user._id){ // Use req.user._id if authenticated
+            return res.status(401).json({ message: 'User not authenticated' });
         }
         if (listing.endDate < new Date()) {
             return res.status(400).json({ message: 'Bidding has ended for this listing' });
@@ -119,10 +122,10 @@ router.post('/:id/bid', async (req, res) => {
         }
         // Update the current high bid and bidder
         listing.current_high_bid = bid;
-        listing.current_high_bidder = req.user._id; // Assuming req.user._id is the ID of the authenticated user
+        listing.current_high_bidder = bid.user._id || req.user._id, // Use req.user._id if authenticated
         listing.bid_history.push({
             bid_amount: bid,
-            bidder: req.user._id, // Assuming req.user._id is the ID of the authenticated user
+            bidder: req.user._id,
             bid_time: new Date()
         });
         await listing.save();
