@@ -109,7 +109,7 @@ const Listing = () => {
                     .sort((a, b) => (b.vote_count) - (a.vote_count))
                     .map((qa, idx) => {
                         const currentVote = user && qa.voters
-                            ? qa.voters.find(v => v.user === user._id || v.user === user.id)?.vote
+                            ? qa.voters.find(v => String(v.user) === String(user._id) || String(v.user) === String(user.id))?.vote || 0
                             : 0;
                     
                         return (    
@@ -127,7 +127,7 @@ const Listing = () => {
                                 Votes: {qa.vote_count ?? 0}
                                 {user ? (
                                     <>
-                                    {qa.question_user_ID === user._id || qa.question_user_ID === user.id ? (
+                                    {String(qa.question_user_ID?._id) === String(user._id || user.id) ? (
                                         <span style={{ marginLeft: 8, color: "gray" }}>You asked this question</span>
                                     ) : (
                                         
@@ -136,20 +136,20 @@ const Listing = () => {
                                             size="small"
                                             onClick={async () => {
                                                 try {
-                                                    let votePayload;
+                                                    let voteValue;
                                                     if (currentVote === 1) {
-                                                        votePayload = 0; // remove upvote
-                                                    } else if (currentVote === -1) {
-                                                        votePayload = 1; // switch from down to up
+                                                        // User has already upvoted, remove the upvote (go neutral)
+                                                        voteValue = 0;
                                                     } else {
-                                                        votePayload = 1; // new upvote
+                                                        // User has'nt upvoted (eithe neutral or downvoted), so upvote
+                                                        voteValue = 1;
                                                     }
 
                                                     const res = await fetch(`http://localhost:5001/api/listings/${id}/qa/${qa._id}`, {
                                                         method: "PUT",
                                                         headers: { "Content-Type": "application/json" },
                                                         body: JSON.stringify({
-                                                            vote_count: votePayload,
+                                                            vote: voteValue,
                                                             userId: user._id || user.id
                                                         })
                                                     });
@@ -168,7 +168,10 @@ const Listing = () => {
                                                 marginLeft: 1,
                                                 minWidth: 32,
                                                 padding: 0,
-                                                color: currentVote === 1 ? 'green' : 'gray'
+                                                color: currentVote === 1 ? 'green' : 'gray',
+                                                '&:hover': {
+                                                    bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
+                                                }
                                             }}
                                         >
                                             ▲
@@ -177,20 +180,20 @@ const Listing = () => {
                                             size="small"
                                             onClick={async () => {
                                                 try {
-                                                    let votePayload;
+                                                    let voteValue;
                                                     if (currentVote === -1) {
-                                                        votePayload = 0; // remove downvote
-                                                    } else if (currentVote === 1) {
-                                                        votePayload = -1; // switch from up to down
+                                                        // User already downvoted, remove the downvote (go to neutral)
+                                                        voteValue = 0;
                                                     } else {
-                                                        votePayload = -1; // new downvote
+                                                        // User hasn't downvoted (either neutral or upvoted), so downvote
+                                                        voteValue = -1;
                                                     }
 
                                                     const res = await fetch(`http://localhost:5001/api/listings/${id}/qa/${qa._id}`, {
                                                         method: "PUT",
                                                         headers: { "Content-Type": "application/json" },
                                                         body: JSON.stringify({
-                                                            vote_count: votePayload,
+                                                            vote: voteValue,
                                                             userId: user._id || user.id
                                                         })
                                                     });
@@ -209,7 +212,10 @@ const Listing = () => {
                                                 marginLeft: 1,
                                                 minWidth: 32,
                                                 padding: 0,
-                                                color: currentVote === -1 ? 'red' : 'gray'
+                                                color: currentVote === -1 ? 'red' : 'gray',
+                                                '&:hover': {
+                                                    bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
+                                                }
                                             }}
                                         >
                                             ▼
