@@ -114,6 +114,15 @@ const listingSchema = new mongoose.Schema({
             return this.starting_bid;
         }
     },
+    current_high_bidder: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+    },
+    bid_history: [{
+        bid_amount: { type: Number, required: true },
+        bidder: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        bid_time: { type: Date, default: Date.now }
+    }],
     reserve_price: {
         type: Number,
         min: 0
