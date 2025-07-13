@@ -445,21 +445,130 @@ const Listing = () => {
                     </Typography>
                 {listing.qa && listing.qa.length > 0 ? (
                     listing.qa
-                        .sort((a, b) => (b.vote_count) - (a.vote_count))
-                        .map((qa, idx) => {
-                            const currentVote = user && qa.voters
-                                ? qa.voters.find(v => v.user === user._id || v.user === user.id)?.vote
-                                : 0;
+                    .sort((a, b) => (b.vote_count) - (a.vote_count))
+                    .map((qa, idx) => {
+                        const currentVote = user && qa.voters
+                            ? qa.voters.find(v => String(v.user) === String(user._id) || String(v.user) === String(user.id))?.vote || 0
+                            : 0;
+                    
+                        return (    
+                        <Box key={idx} sx={{ mb: 2 }}>
+                            <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
+                                {qa.question}
+                            </Typography>
+                            <Typography variant="caption" sx={{ ml: 2, color: "text.secondary" }}>
+                                Asked by {qa.question_user_ID?.username} on {new Date(qa.createdAt).toLocaleDateString()}
+                            </Typography>
+                            {/* upvote and downvote buttons */}
+                            {/* // TODO allow a user to upvote or downvote just once */}
+                            
+                            <Typography variant="body2" sx={{ ml: 2 }}>
+                                Votes: {qa.vote_count ?? 0}
+                                {user ? (
+                                    <>
+                                    {String(qa.question_user_ID?._id) === String(user._id || user.id) ? (
+                                        <span style={{ marginLeft: 8, color: "gray" }}>You asked this question</span>
+                                    ) : (
+                                        
+                                        <> 
+                                        <Button
+                                            size="small"
+                                            onClick={async () => {
+                                                try {
+                                                    let voteValue;
+                                                    if (currentVote === 1) {
+                                                        // User has already upvoted, remove the upvote (go neutral)
+                                                        voteValue = 0;
+                                                    } else {
+                                                        // User has'nt upvoted (eithe neutral or downvoted), so upvote
+                                                        voteValue = 1;
+                                                    }
 
-                            return (
-                                <Box key={idx} sx={{ mb: 2 }}>
-                                    <Typography variant="subtitle1" sx={{ fontWeight: "bold" }}>
-                                        {qa.question}
-                                    </Typography>
-                                    <Typography variant="caption" sx={{ ml: 2, color: "text.secondary" }}>
-                                        Asked by {qa.question_user_ID?.username} on {new Date(qa.createdAt).toLocaleDateString()}
-                                    </Typography>
-                                    {/* upvote and downvote buttons */}
+                                                    const res = await fetch(`http://localhost:5001/api/listings/${id}/qa/${qa._id}`, {
+                                                        method: "PUT",
+                                                        headers: { "Content-Type": "application/json" },
+                                                        body: JSON.stringify({
+                                                            vote: voteValue,
+                                                            userId: user._id || user.id
+                                                        })
+                                                    });
+
+                                                    if (!res.ok) throw new Error((await res.json()).message);
+                                                    const updatedQa = await res.json();
+                                                    setListing((prev) => {
+                                                        const newQa = prev.qa.map((item) => item._id === qa._id ? updatedQa : item);
+                                                        return { ...prev, qa: newQa };
+                                                    });
+                                                } catch (err) {
+                                                    alert("Upvote error: " + err.message);
+                                                }
+                                            }}
+                                            sx={{
+                                                marginLeft: 1,
+                                                minWidth: 32,
+                                                padding: 0,
+                                                color: currentVote === 1 ? 'green' : 'gray',
+                                                '&:hover': {
+                                                    bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
+                                                }
+                                            }}
+                                        >
+                                            ▲
+                                        </Button>
+                                        <Button
+                                            size="small"
+                                            onClick={async () => {
+                                                try {
+                                                    let voteValue;
+                                                    if (currentVote === -1) {
+                                                        // User already downvoted, remove the downvote (go to neutral)
+                                                        voteValue = 0;
+                                                    } else {
+                                                        // User hasn't downvoted (either neutral or upvoted), so downvote
+                                                        voteValue = -1;
+                                                    }
+
+                                                    const res = await fetch(`http://localhost:5001/api/listings/${id}/qa/${qa._id}`, {
+                                                        method: "PUT",
+                                                        headers: { "Content-Type": "application/json" },
+                                                        body: JSON.stringify({
+                                                            vote: voteValue,
+                                                            userId: user._id || user.id
+                                                        })
+                                                    });
+
+                                                    if (!res.ok) throw new Error((await res.json()).message);
+                                                    const updatedQa = await res.json();
+                                                    setListing((prev) => {
+                                                        const newQa = prev.qa.map((item) => item._id === qa._id ? updatedQa : item);
+                                                        return { ...prev, qa: newQa };
+                                                    });
+                                                } catch (err) {
+                                                    alert("Downvote error: " + err.message);
+                                                }
+                                            }}
+                                            sx={{
+                                                marginLeft: 1,
+                                                minWidth: 32,
+                                                padding: 0,
+                                                color: currentVote === -1 ? 'red' : 'gray',
+                                                '&:hover': {
+                                                    bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
+                                                }
+                                            }}
+                                        >
+                                            ▼
+                                        </Button>
+
+
+                                        </>
+                                    )}
+                                    </>
+                                ) : null}
+                            </Typography>
+
+                            {qa.answer ? (
+                                <>
                                     <Typography variant="body2" sx={{ ml: 2 }}>
                                         Votes: {qa.vote_count ?? 0}
                                         {user ? (
