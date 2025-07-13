@@ -915,7 +915,7 @@ function ListingWizard() {
               </Box>
               <Box display="flex" alignItems="center" mb={2}>
                 <Box width={200} mr={2}>
-                  <Typography variant="caption">Describe your car in detail.</Typography>
+                  <Typography variant="caption">End date of your auction</Typography>
                 </Box>
                 <TextField
                   name="endDate"
