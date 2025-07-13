@@ -2,14 +2,14 @@ import express from 'express';
 import Listing from '../models/Listing.js';
 
 //AN
-import { checkAuthentication } from '../middleware/authMiddleware.js';
+import {checkAuthentication} from '../middleware/authMiddleware.js';
 
 const router = express.Router();
-import { 
-    getAllListings, 
-    getListingCards, 
-    getNearbyListingCards, 
-    getFeaturedListing 
+import {
+    getAllListings,
+    getListingCards,
+    getNearbyListingCards,
+    getFeaturedListing
 } from "../controllers/listingController.js";
 
 // GET /api/listings - Get all listings (full data)
@@ -32,7 +32,7 @@ router.post('/', async (req, res) => {
         res.status(201).json(newListing);
     } catch (error) {
         console.error('Error creating listing:', error);
-        res.status(500).json({ message: 'Failed to create listing' });
+        res.status(500).json({message: 'Failed to create listing'});
     }
 });
 
@@ -45,14 +45,14 @@ router.get('/history', checkAuthentication, async (req, res) => {
     try {
         const userId = req.user.id; // Extracted from the JWT token
 
-        const listings = await Listing.find({ seller: userId })
+        const listings = await Listing.find({seller: userId})
             .populate('car')
-            .sort({ endDate: -1 }); //descending 
+            .sort({endDate: -1}); //descending
 
         res.status(200).json(listings);
     } catch (error) {
         console.error('Error fetching listing history:', error);
-        res.status(500).json({ message: 'Failed to fetch listing history' });
+        res.status(500).json({message: 'Failed to fetch listing history'});
     }
 });
 
@@ -64,28 +64,28 @@ router.get('/:id', async (req, res) => {
             .populate('car')
             .populate('seller', 'username email') // Populate seller with username and email
             .populate('qa.question_user_ID', 'username'); // Populate question user ID with username
-            
+
         if (!listing) {
-            return res.status(404).json({ message: 'Listing not found' });
+            return res.status(404).json({message: 'Listing not found'});
         }
         res.status(200).json(listing);
     } catch (error) {
         console.error('Error fetching listing:', error);
-        res.status(500).json({ message: 'Failed to fetch listing' });
+        res.status(500).json({message: 'Failed to fetch listing'});
     }
 });
 
 // PUT /api/listings/:id - Update a listing by ID
 router.put('/:id', async (req, res) => {
     try {
-        const updatedListing = await Listing.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        const updatedListing = await Listing.findByIdAndUpdate(req.params.id, req.body, {new: true});
         if (!updatedListing) {
-            return res.status(404).json({ message: 'Listing not found' });
+            return res.status(404).json({message: 'Listing not found'});
         }
         res.status(200).json(updatedListing);
     } catch (error) {
         console.error('Error updating listing:', error);
-        res.status(500).json({ message: 'Failed to update listing' });
+        res.status(500).json({message: 'Failed to update listing'});
     }
 });
 
@@ -94,45 +94,45 @@ router.delete('/:id', async (req, res) => {
     try {
         const deletedListing = await Listing.findByIdAndDelete(req.params.id);
         if (!deletedListing) {
-            return res.status(404).json({ message: 'Listing not found' });
+            return res.status(404).json({message: 'Listing not found'});
         }
-        res.status(200).json({ message: 'Listing deleted successfully' });
+        res.status(200).json({message: 'Listing deleted successfully'});
     } catch (error) {
         console.error('Error deleting listing:', error);
-        res.status(500).json({ message: 'Failed to delete listing' });
+        res.status(500).json({message: 'Failed to delete listing'});
     }
 });
 //            const response = await fetch(`http://localhost:5001/api/listings/${id}/bid`, {
 
-router.post('/:id/bid',checkAuthentication, async (req, res) => {
-    const { bid } = req.body;
+router.post('/:id/bid', checkAuthentication, async (req, res) => {
+    const {bid} = req.body;
     try {
         const listing = await Listing.findById(req.params.id);
         if (!listing) {
-            return res.status(404).json({ message: 'Listing not found' });
+            return res.status(404).json({message: 'Listing not found'});
         }
-        if (!req.user || !req.user._id){ // Use req.user._id if authenticated
-            return res.status(401).json({ message: 'User not authenticated' });
+        if (!req.user || !req.user.id) { // Use req.user.id from JWT token
+            return res.status(401).json({message: 'User not authenticated'});
         }
         if (listing.endDate < new Date()) {
-            return res.status(400).json({ message: 'Bidding has ended for this listing' });
-        }   
+            return res.status(400).json({message: 'Bidding has ended for this listing'});
+        }
         if (bid <= listing.current_high_bid) {
-            return res.status(400).json({ message: 'Bid must be higher than the current high bid' });
+            return res.status(400).json({message: 'Bid must be higher than the current high bid'});
         }
         // Update the current high bid and bidder
         listing.current_high_bid = bid;
-        listing.current_high_bidder = bid.user._id || req.user._id, // Use req.user._id if authenticated
+        listing.current_high_bidder = req.user.id; // Use req.user.id from authenticated user
         listing.bid_history.push({
-            bid_amount: bid,
-            bidder: req.user._id,
-            bid_time: new Date()
-        });
+                bid_amount: bid,
+                bidder: req.user.id,
+                bid_time: new Date()
+            });
         await listing.save();
-        res.status(200).json({ message: 'Bid placed successfully', listing });
+        res.status(200).json({message: 'Bid placed successfully', currentBid: listing.current_high_bid, listing});
     } catch (error) {
         console.error('Error placing bid:', error);
-        res.status(500).json({ message: 'Failed to place bid' });
+        res.status(500).json({message: 'Failed to place bid'});
     }
 });
 
@@ -141,44 +141,44 @@ router.post('/:id/qa', async (req, res) => {
     try {
         const listing = await Listing.findById(req.params.id);
         if (!listing) {
-            return res.status(404).json({ message: 'Listing not found' });
+            return res.status(404).json({message: 'Listing not found'});
         }
         listing.qa.push({
             question: req.body.question,
             question_user_ID: req.body.question_user_ID || req.user._id, // Use req.user._id if authenticated
             question_user_name: req.body.question_user_name,
             asked_at: new Date(),
-            
+
         });
         await listing.save();
         res.status(201).json(listing.qa);
     } catch (error) {
         console.error('Error adding Q&A:', error);
-        res.status(500).json({ message: 'Failed to add Q&A' });
+        res.status(500).json({message: 'Failed to add Q&A'});
     }
 });
 
 // Update a Q&A entry in a listing --> answering a question and change vote count
 router.put('/:id/qa/:qaId', async (req, res) => {
-    const { vote_count, answer, userId } = req.body;
+    const {vote_count, answer, userId} = req.body;
 
     try {
         const listing = await Listing.findById(req.params.id);
         if (!listing) {
-        return res.status(404).json({ message: 'Listing not found' });
+            return res.status(404).json({message: 'Listing not found'});
         }
         const qaEntry = listing.qa.id(req.params.qaId);
         if (!qaEntry) {
-        return res.status(404).json({ message: 'Q&A entry not found' });
+            return res.status(404).json({message: 'Q&A entry not found'});
         }
         //  Handle voting logic
         if (typeof vote_count === 'number') {
             if (!userId) {
-                return res.status(400).json({ message: 'Missing user ID' });
+                return res.status(400).json({message: 'Missing user ID'});
             }
 
             if (![1, 0, -1].includes(vote_count)) {
-                return res.status(400).json({ message: 'Invalid vote value' });
+                return res.status(400).json({message: 'Invalid vote value'});
             }
 
             const existingVote = qaEntry.voters.find(v => v.user.toString() === String(userId));
@@ -190,7 +190,7 @@ router.put('/:id/qa/:qaId', async (req, res) => {
             } else if (!existingVote && vote_count !== 0) {
                 // First-time vote
                 qaEntry.vote_count += vote_count;
-                qaEntry.voters.push({ user: userId, vote: vote_count });
+                qaEntry.voters.push({user: userId, vote: vote_count});
             } else if (existingVote && vote_count !== 0 && existingVote.vote !== vote_count) {
                 // Change vote
                 qaEntry.vote_count += 2 * vote_count; // from -1 to 1 → +2, or vice versa
@@ -206,11 +206,9 @@ router.put('/:id/qa/:qaId', async (req, res) => {
         res.status(200).json(qaEntry);
     } catch (error) {
         console.error('Error updating Q&A:', error);
-        res.status(500).json({ message: 'Failed to update Q&A' });
+        res.status(500).json({message: 'Failed to update Q&A'});
     }
-    });
-
-
+});
 
 
 export default router;
