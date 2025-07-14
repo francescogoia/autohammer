@@ -79,8 +79,6 @@ const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTR
   );
 }
 
-  
-
   //Payment
   const handleSellerConfirm = async (listingId) => {
     if (!isAuthenticated) return alert('Not logged in');
