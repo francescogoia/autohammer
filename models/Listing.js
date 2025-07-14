@@ -138,6 +138,18 @@ const listingSchema = new mongoose.Schema({
         default: 0,
         min: 0
     },
+    voters: [{
+        user: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+            required: true,
+        },
+        vote: {
+            type: Number, // 1 for upvote, -1 for downvote
+            enum: [1, -1],
+            required: true,
+        }
+    }],
     view_count: {
         type: Number,
         default: 0,
