@@ -57,6 +57,26 @@ router.get('/history', checkAuthentication, async (req, res) => {
 });
 
 
+// GET /api/listings/active
+router.get('/active', checkAuthentication, async (req, res) => {
+    console.log(' /auctionhistory route hit');          // log route hit
+    console.log('Authenticated user:', req.user); // check decoded token
+    try {
+        const userId = req.user.id; // Extracted from the JWT token
+
+        const listings = await Listing.find({"bid_history.bidder": userId}) //bid_history 
+            .populate('car')
+            .sort({endDate: -1}); //descending
+
+        res.status(200).json(listings);
+    } catch (error) {
+        console.error('Error fetching listing history:', error);
+        res.status(500).json({message: 'Failed to fetch listing history'});
+    }
+});
+
+
+
 // GET /api/listings/:id - Get a listing by ID
 router.get('/:id', async (req, res) => {
     try {
