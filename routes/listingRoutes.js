@@ -66,7 +66,8 @@ router.get('/active', checkAuthentication, async (req, res) => {
 
         const listings = await Listing.find({"bid_history.bidder": userId}) //bid_history 
             .populate('car')
-            .sort({endDate: -1}); //descending
+            .sort({endDate: 1}); //nearest on top
+
 
         res.status(200).json(listings);
     } catch (error) {
