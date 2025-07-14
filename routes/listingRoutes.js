@@ -208,6 +208,7 @@ router.put('/:id/qa/:qaId', async (req, res) => {
             // Ensure vote_count never goes negative
             if (qaEntry.vote_count < 0) {
                 qaEntry.vote_count = 0;
+                return res.status(400).json({message: 'Vote count cannot be negative'});
             }
         }
         // Handle answering the question logic
@@ -221,6 +222,61 @@ router.put('/:id/qa/:qaId', async (req, res) => {
     } catch (error) {
         console.error('Error updating Q&A:', error);
         res.status(500).json({message: 'Failed to update Q&A'});
+    }
+});
+
+// PUT /api/listings/:id/vote - Change vote count on listing
+router.put('/:id/vote', async (req, res) => {
+    const { vote, userId } = req.body;
+
+    try {
+        const listing = await Listing.findById(req.params.id);
+        if (!listing) {
+            return res.status(404).json({message: 'Listing not found'});
+        }
+
+        if (typeof vote !== 'number' || ![1, 0, -1].includes(vote)) {
+            return res.status(400).json({message: 'Invalid vote value'});
+        }
+
+        if (!userId) {
+            return res.status(400).json({message: 'Missing user ID'});
+        }
+
+        const userIdStr = String(userId);
+        const existingVote = listing.voters.find(v => String(v.user) === userIdStr);
+
+        if (existingVote) {
+            // User has already voted
+            if (vote === 0) {
+                // Remove vote
+                listing.vote_count -= existingVote.vote;
+                listing.voters = listing.voters.filter(v => String(v.user) !== userIdStr);
+            } else if (vote !== existingVote.vote) {
+                // Change vote
+                listing.vote_count -= existingVote.vote; // Remove old vote
+                listing.vote_count += vote; // Add new vote
+                existingVote.vote = vote; // Update existing vote
+            }
+        } else {
+            // First-time vote
+            if (vote !== 0) {
+                listing.vote_count += vote; // Add new vote
+                listing.voters.push({ user: userId, vote: vote });
+            }
+        }
+
+        // Ensure vote_count never goes negative
+        if (listing.vote_count < 0) {
+            listing.vote_count = 0;
+            return res.status(400).json({message: 'Vote count cannot be negative'});
+        }
+
+        await listing.save();
+        res.status(200).json(listing);
+    } catch (error) {
+        console.error('Error updating vote:', error);
+        res.status(500).json({message: 'Failed to update vote'});
     }
 });
 
