@@ -3,7 +3,10 @@ import {
     buildCarFilter,
     buildListingFilter,
     buildAggregationMatchConditions,
-    buildCarMatchConditions
+    buildCarMatchConditions,
+    buildSearchAggregationPipeline,
+    buildEnhancedSearchAggregationPipeline,
+    buildSequentialSearchPipelines
 } from '../utils/filterBuilder.js';
 import {
     transformListingCard,
@@ -201,6 +204,121 @@ export async function getNearbyListingCards(req, res) {
 
     } catch (err) {
         handleError(res, err, 'Failed to fetch nearby listing cards');
+    }
+}
+
+// Search listings using sequential search strategy to avoid MongoDB OR+TEXT limitation
+export async function searchListings(req, res) {
+    try {
+        const { q: searchQuery, limit = '20', page = '1' } = req.query;
+        
+        // Validate search query
+        if (!searchQuery || searchQuery.trim() === '') {
+            return handleBadRequest(res, 'Search query is required');
+        }
+
+        const { pageNum, limitNum, skip } = buildPagination(req.query.page, req.query.limit);
+        
+        // Get sequential search pipelines
+        const { textPipeline, regexPipeline } = buildSequentialSearchPipelines(searchQuery);
+        
+        const Car = (await import('../models/Car.js')).default;
+        let matchingCars = [];
+        let searchType = 'none';
+        
+        // Sequential search strategy
+        if (textPipeline.length > 0) {
+            // Try text search first
+            try {
+                const textResults = await Car.aggregate([
+                    ...textPipeline,
+                    { $limit: limitNum * 2 } // Get extra results for better selection
+                ]);
+                
+                if (textResults.length > 0) {
+                    matchingCars = textResults;
+                    searchType = 'text';
+                } else {
+                    // Fallback to regex search if no text results
+                    matchingCars = await Car.aggregate([
+                        ...regexPipeline,
+                        { $limit: limitNum * 2 }
+                    ]);
+                    searchType = 'regex';
+                }
+            } catch (textError) {
+                console.warn('Text search failed, falling back to regex:', textError.message);
+                // Fallback to regex search
+                matchingCars = await Car.aggregate([
+                    ...regexPipeline,
+                    { $limit: limitNum * 2 }
+                ]);
+                searchType = 'regex';
+            }
+        } else {
+            // Short queries: use only regex
+            matchingCars = await Car.aggregate([
+                ...regexPipeline,
+                { $limit: limitNum * 2 }
+            ]);
+            searchType = 'regex';
+        }
+        
+        if (matchingCars.length === 0) {
+            return res.json(createEmptyResponse(req.query, { pageNum, limitNum }));
+        }
+        
+        // Extract car IDs and create a score map
+        const carIds = matchingCars.map(car => car._id);
+        const scoreMap = matchingCars.reduce((map, car) => {
+            map[car._id.toString()] = car.searchScore || 1;
+            return map;
+        }, {});
+        
+        // Build listing filter
+        const listingFilter = buildListingFilter(req.query);
+        listingFilter.car = { $in: carIds };
+        
+        // Find listings and add search scores
+        const [listings, totalCount] = await Promise.all([
+            Listing.find(listingFilter)
+                .populate({
+                    path: 'car',
+                    select: 'make model modelyear kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages location'
+                })
+                .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at is_featured')
+                .lean(),
+            Listing.countDocuments(listingFilter)
+        ]);
+        
+        // Add search scores and sort by relevance
+        const listingsWithScores = listings.map(listing => ({
+            ...listing,
+            searchScore: scoreMap[listing.car._id.toString()] || 0
+        })).sort((a, b) => b.searchScore - a.searchScore);
+        
+        // Apply pagination to sorted results
+        const paginatedListings = listingsWithScores.slice(skip, skip + limitNum);
+        
+        // Transform listings
+        const transformedCards = paginatedListings.map(transformListingCard);
+        const finalPagination = buildPagination(req.query.page, req.query.limit, totalCount);
+        
+        res.json({
+            cards: transformedCards,
+            pagination: finalPagination.pagination,
+            search_query: searchQuery,
+            search_type: searchType, // Debugging info
+            filters_applied: {
+                ...req.query,
+                total_results: totalCount,
+                sorted_by: 'relevance'
+            }
+        });
+        
+    } catch (err) {
+        console.error('Search error details:', err);
+        handleError(res, err, 'Failed to search listings');
     }
 }
 
