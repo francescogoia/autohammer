@@ -54,7 +54,6 @@ const Listing = () => {
             })
             .catch(() => setUser(null));
     }, []);
-    // console.log("User:", user);
 
     useEffect(() => {
         fetchListingById(id)
@@ -82,7 +81,7 @@ const Listing = () => {
     };
 
     if (user) {
-        const seller_id = listing.seller;
+        const seller_id = listing?.seller._id || listing?.seller?.id;
         var isSeller = null;
         if (seller_id === user._id || seller_id === user.id) {
             isSeller = true;
@@ -154,7 +153,11 @@ const Listing = () => {
                     <Typography variant="h4" sx={{ color: "black", fontWeight: 700, textAlign: 'left', mt: 4 }}>
                         {listing.car?.make} {listing.car?.model} ({listing.car?.modelyear})
                     </Typography>
-                    
+                    {isSeller && (
+                        <Typography variant="subtitle1" sx={{ color: 'company.main', fontWeight: 500, mt: 1 }}>
+                            You are the seller of this car.
+                        </Typography>
+                    )}
                     <Box sx={{ display: 'flex', gap: 4, alignItems: 'flex-start' }}>
                     {/* Left: Images Section - 50% screen width, landscape aspect ratio */}
                     <Box sx={{ width: '45vw', maxWidth: '1000px' }}>
@@ -346,6 +349,116 @@ const Listing = () => {
                                 listing={listing}
                                 placeholderProfile={placeholderProfile}
                             />
+                            {/* Listing voting*/}
+                            {/* Listing voting */}
+                            <Box sx={{ mt: 2, mb: 2 }}>
+                                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                                    Listing Votes: {listing.vote_count ?? 0}
+                                </Typography>
+                                {user ? (
+                                    (() => {
+                                        const currentVote = listing.voters
+                                            ? listing.voters.find(v => String(v.user) === String(user._id) || String(v.user) === String(user.id))?.vote || 0
+                                            : 0;
+                                        // Hide voting buttons if user is the seller
+                                        if (isSeller) {
+                                            return (
+                                            <Typography>
+                                                You cannot vote on your own listing.
+                                                        </Typography>
+                                            );
+                                        }
+                                        return (
+                                            <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
+                                                <Button
+                                                    size="small"
+                                                    onClick={async () => {
+                                                        try {
+                                                            let voteValue;
+                                                            if (currentVote === 1) {
+                                                                voteValue = 0;
+                                                            } else {
+                                                                voteValue = 1;
+                                                            }
+                                                            const res = await fetch(`http://localhost:5001/api/listings/${id}/vote`, {
+                                                                method: "PUT",
+                                                                headers: { "Content-Type": "application/json" },
+                                                                body: JSON.stringify({
+                                                                    vote: voteValue,
+                                                                    userId: user._id || user.id
+                                                                })
+                                                            });
+                                                            if (!res.ok) throw new Error((await res.json()).message);
+                                                            const updatedListing = await res.json();
+                                                            setListing(prev => ({
+                                                                ...prev,
+                                                                vote_count: updatedListing.vote_count,
+                                                                voters: updatedListing.voters
+                                                            }));
+                                                        } catch (err) {
+                                                            alert("Upvote error: " + err.message);
+                                                        }
+                                                    }}
+                                                    sx={{
+                                                        color: currentVote === 1 ? 'green' : 'gray',
+                                                        minWidth: 32,
+                                                        padding: 0,
+                                                        '&:hover': {
+                                                            bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
+                                                        }
+                                                    }}
+                                                >
+                                                    ▲
+                                                </Button>
+                                                <Button
+                                                    size="small"
+                                                    onClick={async () => {
+                                                        try {
+                                                            let voteValue;
+                                                            if (currentVote === -1) {
+                                                                voteValue = 0;
+                                                            } else {
+                                                                voteValue = -1;
+                                                            }
+                                                            const res = await fetch(`http://localhost:5001/api/listings/${id}/vote`, {
+                                                                method: "PUT",
+                                                                headers: { "Content-Type": "application/json" },
+                                                                body: JSON.stringify({
+                                                                    vote: voteValue,
+                                                                    userId: user._id || user.id
+                                                                })
+                                                            });
+                                                            if (!res.ok) throw new Error((await res.json()).message);
+                                                            const updatedListing = await res.json();
+                                                            setListing(prev => ({
+                                                                ...prev,
+                                                                vote_count: updatedListing.vote_count,
+                                                                voters: updatedListing.voters
+                                                            }));
+                                                        } catch (err) {
+                                                            alert("Downvote error: " + err.message);
+                                                        }
+                                                    }}
+                                                    sx={{
+                                                        color: currentVote === -1 ? 'red' : 'gray',
+                                                        minWidth: 32,
+                                                        padding: 0,
+                                                        '&:hover': {
+                                                            bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
+                                                        }
+                                                    }}
+                                                >
+                                                    ▼
+                                                </Button>
+                                            </Box>
+                                        );
+                                    })()
+                                ) : (
+                                    <Typography variant="body2" color="text.secondary">
+                                        Please log in to vote on this listing.
+                                    </Typography>
+                                )}
+                            </Box>
                         </Box>
                     </Box>
                     </Box>
@@ -372,7 +485,7 @@ const Listing = () => {
                             <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.modelyear || 'N/A'}</Typography>
                         </Box>
                         <Box>
-                            <Typography variant="body2" color="text.secondary">Power</Typography>
+                            <Typography variant="body2" color="text.secondary">Power (HP)</Typography>
                             <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.power || 'N/A'}</Typography>
                         </Box>
                         <Box>
@@ -675,6 +788,7 @@ const Listing = () => {
                                         qa: [...(prev.qa || []), { question, answer: null }],
                                     }));
                                     form.reset();
+                                    window.location.reload();   // Reload to fetch the updated Q&A
                                 } catch (err) {
                                     alert("Error posting question: " + err.message);
                                 }
