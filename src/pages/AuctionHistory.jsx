@@ -15,13 +15,13 @@ export default function AuctionHistory() {
   const [error, setError] = useState('');
   const [approving, setApproving] = useState(null);
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
-const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading } = useAuth();
 
   useEffect(() => {
     const fetchListings = async () => {
       try {
         //const token = localStorage.getItem('token');
-        const endpoint = isAdmin ?  'http://localhost:5001/api/listings/' : 'http://localhost:5001/api/listings/history';
+        const endpoint = isAdmin ?  'http://localhost:5001/api/listings/' : 'http://localhost:5001/api/listings/active';
         const response = await fetch(endpoint, {
           headers: {
             Authorization: `Bearer ${token}`,
