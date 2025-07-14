@@ -57,6 +57,55 @@ const theme = createTheme({
         },
     },
     
+    components: {
+        // Override TextField to use black focus colors globally
+        MuiTextField: {
+            styleOverrides: {
+                root: {
+                    '& .MuiOutlinedInput-root': {
+                        '&.Mui-focused fieldset': {
+                            borderColor: '#000000', // black border when focused
+                        },
+                    },
+                    '& .MuiInputLabel-root': {
+                        '&.Mui-focused': {
+                            color: '#000000', // black label when focused
+                        },
+                    },
+                },
+            },
+        },
+        // Override OutlinedInput for consistency
+        MuiOutlinedInput: {
+            styleOverrides: {
+                root: {
+                    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                        borderColor: '#000000', // black border when focused
+                    },
+                },
+            },
+        },
+        // Override Input for consistency (if you use standard variant)
+        MuiInput: {
+            styleOverrides: {
+                root: {
+                    '&.Mui-focused:after': {
+                        borderBottomColor: '#000000', // black underline when focused
+                    },
+                },
+            },
+        },
+        // Override InputLabel for consistency
+        MuiInputLabel: {
+            styleOverrides: {
+                root: {
+                    '&.Mui-focused': {
+                        color: '#000000', // black label when focused
+                    },
+                },
+            },
+        },
+    },
 });
 
 export default theme;
