@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError, getCurrentSort) => {
+    const [searchParams] = useSearchParams();
+    const searchQuery = searchParams.get('q');
     // Main filter state
     const [filters, setFilters] = useState({
         price: '',
@@ -44,6 +47,19 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError, g
     const makeButtonRef = useRef(null);
     const modelFilterRef = useRef(null);
     const modelButtonRef = useRef(null);
+
+    // Helper function to build API URL based on search query
+    const buildApiUrl = (params) => {
+        const endpoint = searchQuery ? '/search' : '/cards';
+        const baseUrl = `http://localhost:5001/api/listings${endpoint}`;
+        
+        // Add search query if present
+        if (searchQuery && endpoint === '/search') {
+            params.append('q', searchQuery);
+        }
+        
+        return `${baseUrl}${params.toString() ? `?${params.toString()}` : ''}`;
+    };
 
     // Filter change handler
     const handleFilterChange = (filterName, value) => {
@@ -131,7 +147,7 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError, g
                     }
                 }
                 
-                const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
+                const url = buildApiUrl(params);
                 const response = await fetch(url);
                 
                 if (!response.ok) {
@@ -243,7 +259,7 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError, g
                     }
                 }
                 
-                const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
+                const url = buildApiUrl(params);
                 const response = await fetch(url);
                 
                 if (!response.ok) {
@@ -381,7 +397,7 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError, g
                     }
                 }
                 
-                const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
+                const url = buildApiUrl(params);
                 const response = await fetch(url);
                 
                 if (!response.ok) {
@@ -446,7 +462,7 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError, g
                     }
                 }
                 
-                const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
+                const url = buildApiUrl(params);
                 const response = await fetch(url);
                 
                 if (!response.ok) {
@@ -558,7 +574,7 @@ export const useFilters = (onListingsUpdate, setFilterLoading, setFilterError, g
                     }
                 }
                 
-                const url = `http://localhost:5001/api/listings/cards${params.toString() ? `?${params.toString()}` : ''}`;
+                const url = buildApiUrl(params);
                 const response = await fetch(url);
                 
                 if (!response.ok) {

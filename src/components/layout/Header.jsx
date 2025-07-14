@@ -3,12 +3,16 @@ import { alpha } from '@mui/material/styles';
 import SearchIcon from '@mui/icons-material/Search';
 import AutoHammerIcon from '../../assets/autoHammerIcon.jsx';
 import UserIcon from '../../assets/userIcon.jsx';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/user/AuthContext'; 
 import AdminLogo from '../../assets/adminLogo.jsx';
+import { useState } from 'react';
 
 const Header = () => {
   const { isAuthenticated,loading } = useAuth(); 
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
+  
   //error safe function as user can be null
   const user = (() => {
   try {
@@ -19,6 +23,27 @@ const Header = () => {
   }
 })(); 
   const isAdmin = user && user.isAdmin ? user.isAdmin : false; // Check if user is admin  
+  
+  // Handle search form submission
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/listings?q=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
+  // Handle search input change
+  const handleSearchChange = (e) => {
+    setSearchQuery(e.target.value);
+  };
+
+  // Handle search icon click
+  const handleSearchIconClick = () => {
+    if (searchQuery.trim()) {
+      navigate(`/listings?q=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
   if (loading) return null;
   return (
     <AppBar
@@ -68,6 +93,8 @@ const Header = () => {
         {/* Center: Search */}
         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
           <Box
+            component="form"
+            onSubmit={handleSearchSubmit}
             sx={{
               position: 'relative',
               borderRadius: 1,
@@ -83,17 +110,21 @@ const Header = () => {
                 padding: (theme) => theme.spacing(0, 2),
                 height: '100%',
                 position: 'absolute',
-                pointerEvents: 'none',
+                pointerEvents: 'auto',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                cursor: 'pointer',
               }}
+              onClick={handleSearchIconClick}
             >
               <SearchIcon sx={{ color: 'search.text' }} />
             </Box>
             <InputBase
-              placeholder="Search…"
+              placeholder="Search cars, models, makes..."
               inputProps={{ 'aria-label': 'search' }}
+              value={searchQuery}
+              onChange={handleSearchChange}
               sx={(theme) => ({
                 color: 'search.text',
                 width: '100%',
