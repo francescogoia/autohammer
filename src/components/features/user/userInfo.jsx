@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import useUserInfo from './useUserInfo';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom'; //hook
+import { Navigate } from 'react-router-dom'; //component
 import { useAuth } from '../../features/user/AuthContext'; 
 import UserNavigation from './userNavigation';
+
 import {
   Avatar, Box, Button, Divider, TextField, Typography, Link,
   Dialog, DialogContent, DialogTitle, DialogActions
@@ -15,10 +17,13 @@ export default function UserInfo() {
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const [emailPassword, setEmailPassword] = useState('');
 
-  const navigate = useNavigate();
-
-
   
+  const navigate = useNavigate();
+  const { logout, isAuthenticated, loading } = useAuth();
+
+  if (loading) return <Typography>Loading...</Typography>;
+  if (!isAuthenticated) return <Navigate to="/login" />; //if token is not valid you get redirectet to login
+
 
   const {
     user,
@@ -40,15 +45,16 @@ export default function UserInfo() {
     uploading,
   } = useUserInfo();
 
+  
   //Test
-  const { logout, isAuthenticated, loading } = useAuth();
-  if (loading) return <Typography>Loading...</Typography>;
-  if (!isAuthenticated) return <Navigate to="/login" />; //if token is not valid you get redirectet to login
-
+  
+  
   const handleLogout = () => {
     logout();             // isAuthenticated = false remove entfernt localStorage
     navigate('/');   //to landing page
   };
+
+
 
 
 

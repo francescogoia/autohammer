@@ -22,7 +22,7 @@ export default function useUserInfo() {
   const [pwForm, setPwForm] = useState({ oldPassword: '', confirmPassword: '' , newPassword: '' });
   const [pwError, setPwError] = useState('');
   const [pwSuccess, setPwSuccess] = useState('');
-  const { token } = useAuth(); //instead of localStorage.getitem("Token") 
+  const { token  } = useAuth(); //instead of localStorage.getitem("Token") 
   //Upload Profile Picture
   const [uploading, setUploading] = useState(false); //Loading screen
   const handleProfilePicChange = async (e) => {
@@ -75,7 +75,7 @@ export default function useUserInfo() {
 
   //remove picture
 const handleRemoveProfilePic = async () => {
-  const token = localStorage.getItem('token');
+  //const token = localStorage.getItem('token');
   if (!token) return alert('No token found.');
 
   try {
@@ -119,7 +119,7 @@ const handleRemoveProfilePic = async () => {
         }
       }
 
-      const token = localStorage.getItem('token');
+      //const token = localStorage.getItem('token');
       if (!token) {
         setError('No token found. Please log in.');
         return;
@@ -156,7 +156,7 @@ const handleRemoveProfilePic = async () => {
 
   const handleSaveChanges = async () => {
     setError('');
-    const token = localStorage.getItem('token');
+    //const token = localStorage.getItem('token');
     if (!token) {
       setError('No token found.');
       return;
@@ -189,7 +189,7 @@ const handleRemoveProfilePic = async () => {
   };
 
   const handleDeleteAccount = async () => {
-    const token = localStorage.getItem('token');
+    //const token = localStorage.getItem('token');
     if (!token) {
       alert('No token found.');
       return;
@@ -218,7 +218,7 @@ const handleRemoveProfilePic = async () => {
   const handleChangePassword = async () => {
     setPwError('');
     setPwSuccess('');
-    const token = localStorage.getItem('token');
+    //const token = localStorage.getItem('token');
     if (!token) {
       setPwError('No token found.');
       return;
