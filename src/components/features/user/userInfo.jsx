@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import useUserInfo from './useUserInfo';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom'; //hook
+import { Navigate } from 'react-router-dom'; //component
 import { useAuth } from '../../features/user/AuthContext'; 
 import UserNavigation from './userNavigation';
+
 import {
   Avatar, Box, Button, Divider, TextField, Typography, Link,
   Dialog, DialogContent, DialogTitle, DialogActions
@@ -15,13 +17,13 @@ export default function UserInfo() {
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const [emailPassword, setEmailPassword] = useState('');
 
+  
   const navigate = useNavigate();
-  const { logout } = useAuth(); 
+  const { logout, isAuthenticated, loading } = useAuth();
 
-  const handleLogout = () => {
-    logout();             // isAuthenticated = false remove entfernt localStorage
-    navigate('/login');   
-  };
+  if (loading) return <Typography>Loading...</Typography>;
+  if (!isAuthenticated) return <Navigate to="/login" />; //if token is not valid you get redirectet to login
+
 
   const {
     user,
@@ -42,6 +44,17 @@ export default function UserInfo() {
     handleRemoveProfilePic,
     uploading,
   } = useUserInfo();
+
+  
+  //Test
+  
+  
+  const handleLogout = () => {
+    logout();             // isAuthenticated = false remove entfernt localStorage
+    navigate('/');   //to landing page
+  };
+
+
 
 
 
@@ -291,6 +304,7 @@ export default function UserInfo() {
         <DialogContent>
           <TextField margin="dense" label="Old Password" type="password" fullWidth value={pwForm.oldPassword} onChange={e => setPwForm({ ...pwForm, oldPassword: e.target.value })} />
           <TextField margin="dense" label="New Password" type="password" fullWidth value={pwForm.newPassword} onChange={e => setPwForm({ ...pwForm, newPassword: e.target.value })} />
+          <TextField margin="dense" label="Confirm New Password" type="password" fullWidth value={pwForm.confirmPassword} onChange={e => setPwForm({ ...pwForm, confirmPassword: e.target.value })} />  
           {pwError && <Typography color="error">{pwError}</Typography>}
           {pwSuccess && <Typography color="success.main">{pwSuccess}</Typography>}
         </DialogContent>

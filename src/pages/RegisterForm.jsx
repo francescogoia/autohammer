@@ -36,7 +36,14 @@ function RegisterForm() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (['city', 'postalCode', 'country'].includes(name)) { //nested object
+      setFormData(prev => ({...prev, location: {
+        ...prev.location,
+        [name]: value  }
+    }));
+  } else {
     setFormData(prev => ({ ...prev, [name]: value }));
+  }
   };
 
   const handleRegister = async (e) => {
@@ -105,6 +112,7 @@ function RegisterForm() {
           value={formData.username}
           onChange={handleChange}
           margin="normal"
+          required
           />
         <TextField
           label="Email"
@@ -113,6 +121,7 @@ function RegisterForm() {
           value={formData.email}
           onChange={handleChange}
           margin="normal"
+          required
           />
         <TextField
           label="Password"
@@ -152,8 +161,7 @@ function RegisterForm() {
           color="company"
           fullWidth
           sx={{ mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff', '&:hover': {
-                                bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),
-                            }, }}
+            bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), }, }}
           >
           Register
         </Button>
