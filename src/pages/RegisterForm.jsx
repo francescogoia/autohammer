@@ -10,6 +10,8 @@ import {
   Paper
 } from '@mui/material';
 import {alpha} from '@mui/material/styles';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../components/features/user/AuthContext';
 
 
 
@@ -31,6 +33,9 @@ const initialState = {
 };
 
 function RegisterForm() {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState(initialState);
   const [message, setMessage] = useState(null);
 
@@ -49,6 +54,8 @@ function RegisterForm() {
   const handleRegister = async (e) => {
     e.preventDefault();
     setMessage(null);
+    setLoading(true);
+    
    
     try {
       const response = await fetch('http://localhost:5001/api/register', {
@@ -59,7 +66,9 @@ function RegisterForm() {
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && data.token) {
+        await login(data.token); 
+        navigate('/');
         setMessage({ type: 'success', text: 'Registration successful!' });
         setFormData(initialState);
       } else {
