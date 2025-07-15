@@ -12,14 +12,23 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
     first_name,
     last_name,
     profile_picture,        
-    stripe_account_id,
-    verified
+    stripe_account_id, //dont use it for now
+    verified, //not used
+    location: {
+    city,
+    postalCode,
+    country
+  }
+    
   } = req.body;
 
   try {
     // check mandatory fields
     if (!email || !password || !username) {
       return res.status(400).json({ error: 'Email, password and username are required' });
+    }
+    if (!location){
+      return res.status(400).json({ error: 'Location required' });
     }
 
     // Check email, maybe also username
@@ -39,7 +48,11 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
       last_name,
       profile_picture,
       stripe_account_id,
-      verified
+      verified,
+      location: {
+      city,
+      postalCode,
+      country}
     });
 
     await user.save();

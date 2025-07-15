@@ -20,6 +20,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/listings', listingRoutes);
+app.use('/api/active', listingRoutes);
 app.use('/api', loginRoutes);
 app.use('/api', registerRoutes);
 app.use('/api', userInfo);
