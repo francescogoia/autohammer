@@ -17,7 +17,16 @@ const userSchema = new mongoose.Schema({
     postalCode: { type: String, required: false, default: '85748' }, // Default postal code
     country: { type: String, required: false, default: 'Germany' } // Default to Germany
   },
-  isAdmin: { type: Boolean, default: false }, // only set to true manually
+  isAdmin: { type: Boolean, default: false }, // only set to true manually,
+  stripeAccountId: {
+    type: String,
+    required: false, // Not required for all users,
+    default: null
+  },
+  stripeOnboardingComplete: {
+    type: Boolean,
+    default: false
+  },
 });
 
 const User = mongoose.model('User', userSchema);
