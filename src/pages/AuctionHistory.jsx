@@ -274,13 +274,12 @@ const renderCard = (listing) => {
   return (
     <UserNavigation>
         
-      <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff', margin: '0 auto' }}>
-          <Typography variant="h4" component="h3" gutterBottom>
+      <Box sx={{ flexGrow: 1, padding: 0, backgroundColor: '#fff', margin: '0 auto' }}>
+          <Typography variant="h5" mb={2}>
               Auction History
           </Typography>
-
-          <Typography variant="body1" color="textSecondary" component="p">
-              {isAdmin ? 'Here you can see all currently active listings.' : 'Here you can see your active listings and their current status.'}
+          <Typography variant="body1" color="textSecondary" component="p" mb={3}>
+              {isAdmin ? 'Here you can see all currently active listings.' : 'Here you can see your auction history and their current status.'}
           </Typography>
           {/*fetch all active listings*/}
           {loading && <Typography>Loading...</Typography>}
@@ -288,11 +287,12 @@ const renderCard = (listing) => {
         {listings.length === 0 && !loading && (
             <Typography>No listings to show.</Typography>
         )}
-      </Box>
-      {renderSection('Ended Listings', 'ended')}
+        {renderSection('Ended Listings', 'ended')}
       {renderSection('Active Listings', 'active')}
       {renderSection('Draft Listings', 'draft')}
       {renderSection('Cancelled Listings', 'cancelled')}
+      </Box >
+      
     </UserNavigation>
   );
 }

@@ -211,7 +211,13 @@ const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTR
   return (
     <UserNavigation>
       <Typography variant="h5" mb={2}>Listing History</Typography>
-      {listings.length === 0? <Typography>No listings found.</Typography>:null}
+      <Typography variant="body1" color="textSecondary" component="p">
+              {'Here you can see your listing history and and their current status.'}
+          </Typography>
+          {loading && <Typography>Loading...</Typography>}
+
+          {listings.length === 0 && !loading && (
+       <Typography>No listings found.</Typography>)}
 
       {renderSection('Active Listings', 'active')}
       {renderSection('Draft Listings', 'draft')}
