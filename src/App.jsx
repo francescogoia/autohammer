@@ -21,6 +21,7 @@ import AuctionSettings from './pages/AuctionSettings.jsx';
 import Faq from './pages/Faq.jsx';
 import ReviewListings from './pages/ReviewListings.jsx';
 import RejectedListings from './pages/RejectedListings.jsx';
+import StripeConnect from './pages/StripeConnect.jsx';
 //Payment
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
@@ -52,6 +53,7 @@ function App() {
                         <Route path="/payment-data" element={<PaymentData />} />
                         <Route path="/review-listings" element={<ReviewListings />} />
                         <Route path="/rejected-listings" element={<RejectedListings />} />
+                        <Route path="/stripe-connect" element={<StripeConnect />} />
                         {/* Legacy routes for backward compatibility */}
                         <Route path="/LoginForm" element={<LoginForm />} />
                         <Route path="/RegisterForm" element={<RegisterForm />} />

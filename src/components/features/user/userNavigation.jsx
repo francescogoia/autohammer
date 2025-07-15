@@ -18,6 +18,7 @@ export default function UserNavigation({ children }) {
     ['Auction history', HistoryIcon, '/auction-history'],
     ['Listing History', ListAltIcon, '/listing-history'],
     ['Payment data', PaymentIcon, '/payment-data'],
+    ['Stripe Connect', PaymentIcon, '/stripe-connect'], // Add Stripe Connect link
   ];
   const adminItems = [
     ['User profile', PersonOutlineIcon, '/user-info'],
