@@ -225,10 +225,12 @@ const renderCard = (listing) => {
       Time remaining: <strong>{timeLeft}</strong>
     </Typography>
   )}
+
+  
 </Box>
       </CardContent>
 
-      <Box display="flex" alignItems="flex-end" p={2}>
+      <Box display="flex" alignItems="flex-end" p={2}> 
         {status === 'ended' && current_high_bidder === userId && !listing?.payment?.buyerConfirmed && (
     <Button
       variant="contained"
@@ -239,6 +241,19 @@ const renderCard = (listing) => {
     </Button>
   )}
 
+  {status === 'active' && !isUserHighest && (
+  <Box mt={2}>
+    <Button
+      variant="contained"
+      color="error"
+      href={`/listing/${_id}`}
+    >
+      You’ve been overbid – Bid again
+    </Button>
+  </Box>
+)}
+
+{/* Todo can maybe be removed */}
   {status === 'ended' && listing.seller === userId && !listing?.payment?.sellerConfirmed && (
     <Button
       variant="contained"
@@ -285,9 +300,13 @@ const renderCard = (listing) => {
           {loading && <Typography>Loading...</Typography>}
         {error && <Typography color="error">{error}</Typography>}
         {listings.length === 0 && !loading && (
-            <Typography>No listings to show.</Typography>
+            <Typography variant="body1" sx={{ fontWeight: 'bold', mt: 2, textAlign: 'left'}}>
+            Currently you don’t have any auction history. Once you start bidding you will see it here.
+            </Typography>
+
+            
         )}
-        {renderSection('Ended Listings', 'ended')}
+      {renderSection('Ended Listings', 'ended')}
       {renderSection('Active Listings', 'active')}
       {renderSection('Draft Listings', 'draft')}
       {renderSection('Cancelled Listings', 'cancelled')}

@@ -217,7 +217,13 @@ const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTR
           {loading && <Typography>Loading...</Typography>}
 
           {listings.length === 0 && !loading && (
-       <Typography>No listings found.</Typography>)}
+       <Typography variant="body1" sx={{ fontWeight: 'bold', mt: 2, textAlign: 'left'}}>
+            Currently you don’t have any listings to show.
+            </Typography>
+       
+       
+       
+       )}
 
       {renderSection('Active Listings', 'active')}
       {renderSection('Draft Listings', 'draft')}
