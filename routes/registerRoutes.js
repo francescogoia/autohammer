@@ -14,11 +14,7 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
     profile_picture,        
     stripe_account_id, //dont use it for now
     verified, //not used
-    location: {
-    city,
-    postalCode,
-    country
-  }
+    location,
     
   } = req.body;
 
@@ -27,9 +23,14 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
     if (!email || !password || !username) {
       return res.status(400).json({ error: 'Email, password and username are required' });
     }
-    if (!location){
+    if (!location.city ||
+  !location.postalCode ||
+  !location.country){
       return res.status(400).json({ error: 'Location required' });
     }
+
+    const { city, postalCode, country } = location;
+
 
     // Check email, maybe also username
     const exists = await User.findOne({ email: email.toLowerCase() }); // Emails are always lowercase in the DB
