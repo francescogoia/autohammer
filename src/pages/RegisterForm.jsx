@@ -55,7 +55,12 @@ function RegisterForm() {
     e.preventDefault();
     setMessage(null);
     setLoading(true);
-    
+
+    if (formData.password.length < 6) {
+      setMessage({ type: 'error', text:"Password must have at least 6 characters long"})
+      setLoading(false);
+      return;
+    }
    
     try {
       const response = await fetch('http://localhost:5001/api/register', {
@@ -99,7 +104,7 @@ function RegisterForm() {
       <Typography variant="title" sx={{ mb: 3 }}>
         Register for free
       </Typography>
-      <Box component="form" onSubmit={handleRegister} noValidate>
+      <Box component="form" onSubmit={handleRegister} > {/* removed noValidate */}
 
         <TextField
           label="First Name"

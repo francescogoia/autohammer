@@ -21,8 +21,7 @@ export default function UserInfo() {
   const navigate = useNavigate();
   const { logout, isAuthenticated, loading } = useAuth();
 
-  if (loading) return <Typography>Loading...</Typography>;
-  if (!isAuthenticated) return <Navigate to="/login" />; //if token is not valid you get redirectet to login
+  
 
 
   const {
@@ -45,6 +44,9 @@ export default function UserInfo() {
     uploading,
   } = useUserInfo();
 
+  if (loading) return <Typography>Loading...</Typography>;
+  if (!isAuthenticated) return <Navigate to="/login" />; //if token is not valid you get redirectet to login
+
   
   //Test
   
@@ -63,7 +65,7 @@ export default function UserInfo() {
 
   return (
     <UserNavigation>
-      <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff',  margin: '0 auto' }}>
+      <Box sx={{ flexGrow: 1, padding: 2, backgroundColor: '#fff',  margin: '0 auto' }}>
         <Typography fontWeight={600} fontSize="16px">Profile Photo</Typography>
         <Box mt={3} display="flex" flexWrap="wrap" alignItems="flex-start">
           <Box sx={{ flexBasis: { xs: '100%', sm: '250px' }, flexGrow: 1, display: 'flex', alignItems: 'center', mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
@@ -101,13 +103,6 @@ export default function UserInfo() {
                 Upload running...
               </Typography>
             )}
-
-              {saveMessage && !uploading &&(
-              <Typography sx={{ mt: 1, fontSize: '14px' }} color="success.main">
-                {saveMessage}
-              </Typography>
-)}
-
             </Box>
           </Box>
           <Box sx={{ flexBasis: { xs: '100%', sm: '350px' }, flexGrow: 2, mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
@@ -194,8 +189,7 @@ export default function UserInfo() {
                 sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
               />
             </Box>
-          </Box>
-        <Box mb={2}>
+            <Box flex="1">
             <Typography fontSize="14px" mb={1.5}>Country</Typography>
             <TextField
               fullWidth
@@ -206,6 +200,8 @@ export default function UserInfo() {
               sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
             />
         </Box>
+          </Box>
+        
         </Box>
 
         <Box display="flex" justifyContent="space-between" alignItems="center" mt={4} flexWrap="wrap">
