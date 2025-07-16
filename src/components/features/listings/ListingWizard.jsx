@@ -451,7 +451,7 @@ function ListingWizard() {
           <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
             <Typography variant="subtitle1">{title} {minImages && `(min. ${minImages})`}</Typography>
             {isDragging && (
-                <Typography variant="body2" color="primary" fontWeight="bold">
+                <Typography variant="body2" color="company.main" fontWeight="bold">
                   Drop images here!
                 </Typography>
             )}
