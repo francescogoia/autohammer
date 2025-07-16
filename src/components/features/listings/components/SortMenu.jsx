@@ -2,7 +2,7 @@ import { Box, Typography, IconButton, Menu, MenuItem, CircularProgress } from '@
 import { SwapVert } from '@mui/icons-material';
 import { useState } from 'react';
 
-const SortMenu = ({ sortOption, sortOptions, loading, onSortSelect }) => {
+const SortMenu = ({ sortOption = 'Ending soonest', sortOptions = [], loading = false, onSortSelect }) => {
     const [anchorEl, setAnchorEl] = useState(null);
     const open = Boolean(anchorEl);
 
