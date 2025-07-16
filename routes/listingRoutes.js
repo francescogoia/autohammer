@@ -76,6 +76,32 @@ router.get('/active', checkAuthentication, async (req, res) => {
     }
 });
 
+//delete draft listing
+router.delete('/:id', checkAuthentication, async (req, res) => {
+    try {
+        const listing = await Listing.findById(req.params.id);
+
+        if (!listing) {
+            return res.status(404).json({ error: 'Listing not found' });
+        }
+
+        // Only allow deleting draft listings
+        if (listing.status !== 'draft') {
+            return res.status(400).json({ error: 'Only draft listings can be deleted' });
+        }
+
+        // Ensure the logged-in user is the listing owner
+        if (listing.seller.toString() !== req.user.id) {
+            return res.status(403).json({ error: 'Not authorized to delete this listing' });
+        }
+
+        await listing.deleteOne();
+        res.status(200).json({ message: 'Listing deleted successfully' });
+    } catch (error) {
+        console.error('Error deleting listing:', error);
+        res.status(500).json({ error: 'Failed to delete listing' });
+    }
+});
 
 
 // GET /api/listings/:id - Get a listing by ID
