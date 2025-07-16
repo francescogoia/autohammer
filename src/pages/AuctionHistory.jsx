@@ -93,7 +93,7 @@ export default function AuctionHistory() {
 
 
 
-
+ //TODO Can be removed
   const getStatusAttributes = (status) => {
     const map = {
       ended: {
@@ -174,86 +174,97 @@ const renderCard = (listing) => {
 
     return (
     <Card key={_id} sx={{ display: 'flex', flexDirection: 'row', p: 2 }}>
-      <Box sx={{ width: 200, mr: 2 }}>
-        <CardMedia
-          component="img"
-          height="140"
-          image={car?.exteriorImages?.[0] || 'https://cdn.pixabay.com/photo/2012/05/29/00/43/car-49278_960_720.jpg'}
-          alt={`${car?.make} ${car?.model}`}
-        />
-      </Box>
-      <CardContent sx={{ flex: 1 }}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Chip label={chipLabel} color={chipColor} sx={{ mb: 1, fontWeight: 'bold' }} />
-          <Typography variant="h6">
-            last bid: {current_high_bid ? `${current_high_bid.toLocaleString()}€` : '-€'}
-          </Typography>
-        </Stack>
-
-        <Typography variant="h6" gutterBottom>
-          {car?.make} {car?.model} {car?.title ? `- ${car?.title}` : ''}
-        </Typography>
-
-        <Stack direction="row" spacing={4}>
-          <Box>
-            <Typography variant="body2">Model Year</Typography>
-            <Typography>{car?.modelyear ?? 'N/A'}</Typography>
-            <Typography variant="body2">Power</Typography>
-            <Typography>{car?.power ? `${car.power} PS` : 'N/A'}</Typography>
-          </Box>
-          <Box>
-            <Typography variant="body2">Transmission</Typography>
-            <Typography>{car?.transmission ?? 'N/A'}</Typography>
-            <Typography variant="body2">Kilometers</Typography>
-            <Typography>{car?.kilometers ? `${car.kilometers.toLocaleString()} km` : 'N/A'}</Typography>
-          </Box>
-          <Box>
-            <Typography variant="body2">Fuel Type</Typography>
-            <Typography>{car?.fueltype ?? 'N/A'}</Typography>
-            <Typography variant="body2">Lighting System</Typography>
-            <Typography>LED Headlights</Typography>
-          </Box>
-        </Stack>
-
-        <Box mt={2}>
-  {ended ? (
-    <Typography variant="body2" color="textSecondary">
-      Auction ended
-    </Typography>
-  ) : (
-    <Typography variant="body2" color="textSecondary">
-      Time remaining: <strong>{timeLeft}</strong>
-    </Typography>
-  )}
-
-  
-</Box>
-      </CardContent>
-
-      <Box display="flex" alignItems="flex-end" p={2}> 
-        {status === 'ended' && current_high_bidder === userId && !listing?.payment?.buyerConfirmed && (
-    <Button
-      variant="contained"
-      color="primary"
-      onClick={() => handleBuyerConfirm(_id)}
-    >
-      Yes, transaction completed*
-    </Button>
-  )}
-
-  {status === 'active' && !isUserHighest && (
-  <Box mt={2}>
-    <Button
-      variant="contained"
-      color="error"
-      href={`/listing/${_id}`}
-    >
-      You’ve been overbid – Bid again
-    </Button>
+  <Box sx={{ width: 200, mr: 2 }}>
+    <CardMedia
+      component="img"
+      height="140"
+      image={car?.exteriorImages?.[0] || 'https://cdn.pixabay.com/photo/2012/05/29/00/43/car-49278_960_720.jpg'}
+      alt={`${car?.make} ${car?.model}`}
+    />
   </Box>
-)}
 
-{/* Todo can maybe be removed */}
+  <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
+    <CardContent sx={{ flex: '1 1 auto', pb: 0 }}>
+      {/* Top Row: Chip & Last Bid */}
+      <Box display="flex" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1 }}>
+        <Chip label={chipLabel} color={chipColor} sx={{ fontWeight: 'bold' }} />
+        <Typography variant="h6">
+          last bid: {current_high_bid ? `${current_high_bid.toLocaleString()}€` : '-€'}
+        </Typography>
+      </Box>
+
+      {/* Car Info */}
+      <Typography variant="h6" gutterBottom>
+        {car?.make} {car?.model} {car?.title ? `- ${car?.title}` : ''}
+      </Typography>
+
+      <Stack direction="row" spacing={4}>
+        <Box>
+          <Typography variant="body2">Model Year</Typography>
+          <Typography>{car?.modelyear ?? 'N/A'}</Typography>
+          <Typography variant="body2">Power</Typography>
+          <Typography>{car?.power ? `${car.power} PS` : 'N/A'}</Typography>
+        </Box>
+        <Box>
+          <Typography variant="body2">Transmission</Typography>
+          <Typography>{car?.transmission ?? 'N/A'}</Typography>
+          <Typography variant="body2">Kilometers</Typography>
+          <Typography>{car?.kilometers ? `${car.kilometers.toLocaleString()} km` : 'N/A'}</Typography>
+        </Box>
+        <Box>
+          <Typography variant="body2">Fuel Type</Typography>
+          <Typography>{car?.fueltype ?? 'N/A'}</Typography>
+          <Typography variant="body2">Lighting System</Typography>
+          <Typography>LED Headlights</Typography>
+        </Box>
+      </Stack>
+
+      {/* Timer */}
+      <Box mt={2}>
+        {ended ? (
+          <Typography variant="body2" color="textSecondary">
+            Auction ended
+          </Typography>
+        ) : (
+          <Typography variant="body2" color="textSecondary">
+            Time remaining: <strong>{timeLeft}</strong>
+          </Typography>
+        )}
+      </Box>
+    </CardContent>
+
+    {/* Bottom Row: Button aligned right */}
+    <Box display="flex" justifyContent="flex-end" alignItems="center" p={2}>
+      {status === 'ended' && current_high_bidder === userId && !listing?.payment?.buyerConfirmed && (
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={() => handleBuyerConfirm(_id)}
+        >
+          YES, TRANSACTION COMPLETED*
+        </Button>
+      )}
+      {status === 'active' && !isUserHighest && (
+        <Button
+          variant="contained"
+          color="error"
+          href={`/listing/${_id}`}
+        >
+          You’ve been overbid – Bid again
+        </Button>
+      )}
+    </Box>
+  </Box>
+</Card>
+
+  );
+};
+
+
+
+
+/*
+{/* Todo can maybe be removed *//*}
   {status === 'ended' && listing.seller === userId && !listing?.payment?.sellerConfirmed && (
     <Button
       variant="contained"
@@ -263,10 +274,7 @@ const renderCard = (listing) => {
       {buttonText}
     </Button>
   )}
-      </Box>
-    </Card>
-  );
-};
+*/
 
 
   
