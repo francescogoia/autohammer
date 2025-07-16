@@ -35,9 +35,14 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
 
 
     // Check email, maybe also username
-    const exists = await User.findOne({ email: email.toLowerCase() }); // Emails are always lowercase in the DB
-    if (exists) {
+    const existsEmail = await User.findOne({ email: email.toLowerCase() }); // Emails are always lowercase in the DB
+    if (existsEmail) {
       return res.status(400).json({ error: 'Email already registered' });
+    }
+
+    const existUser = await User.findOne({ username });
+    if (existUser) {
+      return res.status(400).json({ error: "Username already taken"});
     }
 
     const hashedPassword = await bcrypt.hash(password, 10); // Hashing happens here
