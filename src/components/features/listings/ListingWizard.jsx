@@ -47,6 +47,12 @@ function ListingWizard() {
     mechanicalImages: [],
     otherImages: []
   });
+  const carMakes = [
+    "Audi", "BMW", "Chevrolet", "Citroën", "Dacia", "Fiat", "Ford", "Honda", "Hyundai", "Jaguar",
+    "Jeep", "Kia", "Lexus", "Mazda", "Mercedes-Benz", "Mini", "Mitsubishi", "Nissan", "Opel",
+    "Peugeot", "Porsche", "Renault", "Seat", "Škoda", "Smart", "Subaru", "Suzuki", "Tesla",
+    "Toyota", "Volkswagen", "Volvo"
+  ];
   //constants to handle the maintenance histroy entry
   const handleMaintenanceChange = (idx, field, value) => {
     const updated = maintenanceHistory.map((entry, i) =>
@@ -170,7 +176,7 @@ function ListingWizard() {
     });
     setFormErrors({
       ...formErrors,
-      [name]: ''
+      [name]: validateField(name, value)
     }
     )
   };
@@ -249,6 +255,14 @@ function ListingWizard() {
       errors.thresholdPrice = 'Threshold price must be a positive number.';
     }
     return errors;
+  };
+  const validateField = (name, value) => {
+    // Create a copy of formData with the updated field value
+    const updatedFormData = { ...formData, [name]: value };
+    // Run the full validate function
+    const errors = validate(updatedFormData);
+    // Return only the error for the specific field
+    return errors[name] || '';
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -444,15 +458,21 @@ function ListingWizard() {
               <Box width={200} mr={2}>
                 <Typography variant="caption">Make</Typography>
               </Box>
-              <TextField
-                name="make"
-                label="Make *"
-                value={formData.make}
-                onChange={handleChange}
-                error={!!formErrors.make}
-                helperText={formErrors.make}
-                fullWidth
-              />
+              <FormControl fullWidth error={!!formErrors.make}>
+                <InputLabel id="make-label">Make *</InputLabel>
+                <Select
+                  labelId="make-label"
+                  name="make"
+                  value={formData.make}
+                  label="Make *"
+                  onChange={handleChange}
+                >
+                  {carMakes.map(make => (
+                    <MenuItem key={make} value={make}>{make}</MenuItem>
+                  ))}
+                </Select>
+                {formErrors.make && <FormHelperText>{formErrors.make}</FormHelperText>}
+              </FormControl>
             </Box>
             <Box display="flex" alignItems="center" mb={2}>
               <Box width={200} mr={2}>
