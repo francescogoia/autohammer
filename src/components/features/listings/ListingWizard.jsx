@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link } from '@mui/material';
+import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link, FormControlLabel, Checkbox, FormHelperText } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useRef } from 'react';
 
@@ -34,6 +34,8 @@ function ListingWizard() {
   const [optionsInput, setOptionsInput] = useState('');
   const [issuesInput, setIssuesInput] = useState('');
   const [maintenanceHistory, setMaintenanceHistory] = useState([{ date: '', description: '' }]);
+  const [checked, setChecked] = useState(false);
+  const [checkboxError, setCheckboxError] = useState('');
   const [user, setUser] = useState(() => {
     const localUser = localStorage.getItem('user');
     return localUser ? JSON.parse(localUser) : null;
@@ -172,6 +174,12 @@ function ListingWizard() {
     }
     )
   };
+  const handleCheckboxChange = (e) => {
+    setChecked(e.target.checked);
+    if (e.target.checked) {
+      setCheckboxError('');
+    }
+  };
   //ref as reference to make scroll to error field possible
   const informationRef = useRef(null);
   const detailRefTop = useRef(null)
@@ -260,6 +268,10 @@ function ListingWizard() {
     }
     if (formErrors.exteriorImages || formErrors.interiorImages || formErrors.serviceDocuments || formErrors.mechanicalImages || formErrors.otherImages) {
       pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (!checked) {
+      setCheckboxError('You must agree to continue.');
       return;
     }
     // TODO: debug thresholdPrice as there are currently no requirements for this value
@@ -388,7 +400,7 @@ function ListingWizard() {
 
       <div>
         <h2 style={{ textAlign: 'center' }}>Create a Car Listing</h2>
-        <form onSubmit={handleSubmit} style={{ maxWidth: '600px', margin: '0 auto' }}>
+        <form onSubmit={handleSubmit} noValidate style={{ maxWidth: '600px', margin: '0 auto' }}>
           {/* Box for Basic Information */}
           <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
             <Typography variant="h6" mb={2}>Basic Information</Typography>
@@ -398,10 +410,9 @@ function ListingWizard() {
               </Box>
               <TextField
                 name="title"
-                label="Title"
+                label="Title *"
                 value={formData.title}
                 onChange={handleChange}
-                required
                 error={!!formErrors.title}
                 helperText={formErrors.title}
                 fullWidth
@@ -414,10 +425,9 @@ function ListingWizard() {
               </Box>
               <TextField
                 name="description"
-                label="Description"
+                label="Description *"
                 value={formData.description}
                 onChange={handleChange}
-                required
                 multiline
                 rows={3}
                 error={!!formErrors.description}
@@ -436,10 +446,9 @@ function ListingWizard() {
               </Box>
               <TextField
                 name="make"
-                label="Make"
+                label="Make *"
                 value={formData.make}
                 onChange={handleChange}
-                required
                 error={!!formErrors.make}
                 helperText={formErrors.make}
                 fullWidth
@@ -451,10 +460,9 @@ function ListingWizard() {
               </Box>
               <TextField
                 name="model"
-                label="Model"
+                label="Model *"
                 value={formData.model}
                 onChange={handleChange}
-                required
                 error={!!formErrors.model}
                 helperText={formErrors.model}
                 fullWidth
@@ -919,26 +927,50 @@ function ListingWizard() {
                 </Box>
                 <TextField
                   name="endDate"
-                  label="End Date"
+                  label="End Date *"
                   type="date"
                   value={formData.endDate}
                   onChange={handleChange}
-                  required
+                  error={!!formErrors.endDate}
+                  helperText={formErrors.endDate}
                   InputLabelProps={{ shrink: true }}
                   fullWidth
                 />
               </Box>
             </Box>
-            <Button
-              type="submit"
-              variant="contained"
-              color="company"
-              sx={{
-                mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
-                '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
-              }}>
-              Submit Listing
-            </Button>
+            <Box display="flex"mt={2} mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+              <Box mt={2} flex="1" alignItems="center" textAlign="left" mb={2} ref={auctionRef}>
+                {/* checkbox with Link to terms and conditions */}
+                <FormControl error={!!checkboxError}>
+                    <FormControlLabel
+                      control={<Checkbox checked={checked} onChange={handleCheckboxChange} />}
+                       label={
+                        <span>
+                          I agree to the{' '}
+                          <Link href="/terms-and-conditions" target="_blank" rel="noopener">
+                            terms and conditions
+                          </Link>
+                        </span>
+                      } 
+                    />
+                    {checkboxError && (
+                      <FormHelperText>{checkboxError}</FormHelperText>
+                    )}
+                </FormControl>
+              </Box>
+              <Box flex="" alignItems="right" textAlign="right" mb={2}>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  color="company"
+                  sx={{
+                    mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
+                    '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
+                  }}>
+                  Submit Listing
+                </Button>
+              </Box>
+             </Box> 
             {Object.values(formErrors).some(Boolean) && (
               <Typography color="error" sx={{ mt: 2 }}>
                 Please correct the highlighted errors above.
