@@ -52,15 +52,27 @@ router.post('/create-connect-account', async (req, res) => {
 // Check account status
 router.get('/account-status/:accountId', async (req, res) => {
   try {
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const account = await stripe.accounts.retrieve(req.params.accountId);
+    
+    // ✅ If account is ready, mark onboarding as complete
+    if (account.charges_enabled && account.details_submitted && account.payouts_enabled) {
+      // Find user and update status
+      await User.findOneAndUpdate(
+        { stripeAccountId: req.params.accountId },
+        { stripeOnboardingComplete: true }
+      );
+      console.log('✅ Marked Stripe onboarding as complete');
+    }
+    
     res.json({
       chargesEnabled: account.charges_enabled,
       detailsSubmitted: account.details_submitted,
       payoutsEnabled: account.payouts_enabled
     });
-  } catch (err) {
-    console.error('Account status error:', err);
-    res.status(500).json({ error: err.message });
+  } catch (error) {
+    console.error('Error checking account status:', error);
+    res.status(500).json({ error: 'Failed to check account status' });
   }
 });
 
@@ -71,8 +83,17 @@ router.post('/create-payment-intent', async (req, res) => {
     
     // Get listing and seller info
     const listing = await Listing.findById(listingId).populate('seller');
-    if (!listing || !listing.seller.stripeAccountId) {
+    if (!listing) {
+      return res.status(404).json({ error: 'Listing not found' });
+    }
+    
+    if (!listing.seller.stripeAccountId) {
       return res.status(400).json({ error: 'Seller not connected to Stripe' });
+    }
+    // Verify seller's Stripe account is ready
+    const account = await stripe.accounts.retrieve(listing.seller.stripeAccountId);
+    if (!account.charges_enabled || !account.details_submitted) {
+      return res.status(400).json({ error: 'Seller Stripe account not ready for payments' });
     }
 
     // Calculate platform fee (e.g., 5%)
@@ -84,7 +105,7 @@ router.post('/create-payment-intent', async (req, res) => {
       payment_method_types: ['card'],
       application_fee_amount: platformFee,
       transfer_data: {
-        destination: listing.seller.stripeAccountId,
+        destination: listing.seller.stripeAccountId, // Transfer to seller's account
       },
       metadata: {
         listingId: listingId,
@@ -92,9 +113,21 @@ router.post('/create-payment-intent', async (req, res) => {
         sellerId: listing.seller._id.toString()
       }
     });
+    console.log('Created payment intent:', paymentIntent.id);
+
+    // ✅ Update listing with payment info
+    await Listing.findByIdAndUpdate(listingId, {
+      'payment.paymentIntentId': paymentIntent.id,
+      'payment.amount': amount,
+      'payment.buyer': buyerId,
+      'payment.status': 'authorized',
+      'payment.buyerConfirmed': false,
+      'payment.sellerConfirmed': false,
+    });
 
     res.json({
-      clientSecret: paymentIntent.client_secret
+      clientSecret: paymentIntent.client_secret,
+      paymentIntentId: paymentIntent.id
     });
   } catch (err) {
     console.error('Payment intent error:', err);
@@ -102,15 +135,27 @@ router.post('/create-payment-intent', async (req, res) => {
   }
 });
 
-// Check account status
-router.get('/account-status/:accountId', async (req, res) => {
+
+
+// Complete onboarding
+router.post('/complete-onboarding', async (req, res) => {
   try {
-    const account = await stripe.accounts.retrieve(req.params.accountId);
-    res.json({
-      chargesEnabled: account.charges_enabled,
-      detailsSubmitted: account.details_submitted,
-      payoutsEnabled: account.payouts_enabled
-    });
+    const { sellerId, accountId } = req.body;
+    
+    // Check if account is fully set up
+    const account = await stripe.accounts.retrieve(accountId);
+    
+    if (account.charges_enabled && account.details_submitted) {
+      // Update user as onboarding complete
+      await User.findByIdAndUpdate(sellerId, {
+        stripeAccountId: accountId,
+        stripeOnboardingComplete: true
+      });
+      
+      res.json({ success: true, message: 'Onboarding completed' });
+    } else {
+      res.json({ success: false, message: 'Onboarding not yet complete' });
+    }
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

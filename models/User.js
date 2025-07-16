@@ -4,7 +4,6 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   username: { type: String, required: true, unique: true },
-  stripe_account_id: { type: String },
   joinDate: { type: Date, default: Date.now }, // Automatically set current date on creation
   verified: { type: Boolean, default: false }, // Default is "false"
   listing_history: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Listing' }], // Array of Listing references

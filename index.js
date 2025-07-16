@@ -13,6 +13,8 @@ import imageRoutes from './routes/imageRoutes.js';
 import paymentRoutes from './routes/payment.js';
 // Stripe Connect
 import stripeConnectRoutes from './routes/stripeConnectRoutes.js'
+// User Information (Stripe)
+import userRoutes from './routes/userRoutes.js';
 
 //dotenv.config();
 const app = express();
@@ -30,6 +32,7 @@ app.use('/api/cars', carRoutes);
 app.use('/api/upload', imageRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/stripe', stripeConnectRoutes)
+app.use('/api/users', userRoutes);
 mongoose.connect(process.env.MONGO_URI)
 
     .then(() => {
