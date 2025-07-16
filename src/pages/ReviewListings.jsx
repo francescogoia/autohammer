@@ -1,5 +1,5 @@
 import UserNavigation from '../components/features/user/userNavigation';
-import { Box, Typography, Button, Card, CardMedia, CardContent, Stack } from '@mui/material';
+import { Box, Typography, Button, Card, CardMedia, CardContent, Stack, Chip } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Snackbar, Alert } from '@mui/material';
@@ -12,6 +12,9 @@ export default function ReviewListings() {
   const [error, setError] = useState('');
   const [approving, setApproving] = useState(null);
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
+
+    const [approvalResults, setApprovalResults] = useState({});
+    const navigate = useNavigate();
 
   useEffect(() => {
     const fetchCars = async () => {
@@ -46,14 +49,40 @@ export default function ReviewListings() {
             headers,
         });
         if (!res.ok) throw new Error('Failed to approve car');
-        setSnackbar({ open: true, message: 'Car approved and published', severity: 'success' });
+        const result = await res.json();
+      console.log('Approval result:', result); // ✅ Debug log
+      
+      // ✅ Handle different approval outcomes
+      if (result.requiresStripe) {
+        setSnackbar({ 
+          open: true, 
+          message: `Car approved but seller needs to complete Stripe setup. Listing will go live once Stripe is connected.`, 
+          severity: 'warning' 
+        });
+        setApprovalResults(prev => ({
+             ...prev, 
+             [carId]: 'pending_stripe', 
+            message: 'Pending Stripe setup'
+        }));
+    } else {
+        setSnackbar({ 
+          open: true, 
+          message: 'Car approved and listing is live!', 
+          severity: 'success' 
+        });
         setCars((prev) => prev.filter((car) => car._id !== carId));
-    } catch (err) {
-        setError(err.message);
-    } finally {
-        setApproving(null);
     }
-  };
+ } catch (err) {
+        setError(err.message);setSnackbar({ 
+        open: true, 
+        message: `Error: ${err.message}`, 
+        severity: 'error' 
+      });
+  } finally {
+    setApproving(null);
+  }
+}
+
 const handleDisapprove = async (carId) => {
     setError('');
     setApproving(carId);
@@ -76,9 +105,48 @@ const handleDisapprove = async (carId) => {
     }
 };
 
+  // Helper function to get Stripe status
+  const getStripeStatus = (car) => {
+    const seller = car.userID;
+    if (!seller) return { hasStripe: false, chip: null };
+    
+    const hasStripe = seller.stripeAccountId && seller.stripeOnboardingComplete;
+    
+    if (hasStripe) {
+      return {
+        hasStripe: true,
+        chip: <Chip label="Stripe Ready" color="success" size="small" />
+      };
+    } else {
+      return {
+        hasStripe: false,
+        chip: <Chip label="Stripe Setup Required" color="warning" size="small" />
+      };
+    }
+  };
+
+  // Helper function to get button text
+  const getButtonText = (car, isApproving) => {
+    if (isApproving) return 'Approving...';
+    
+    const { hasStripe } = getStripeStatus(car);
+    return hasStripe ? 'Approve & Publish' : 'Approve (Pending Stripe)';
+  };
+
+  // ✅ Add handler for card clicks
+  const handleCardClick = (car) => {
+    // Navigate to listing page if it exists, or show car details
+    if (car.listingId) {
+      navigate(`/listing/${car.listingId}`);
+    } else {
+      // If no listing exists yet, show car preview
+      navigate(`/car-preview/${car._id}`);
+    }
+  };
 
   return (
     <UserNavigation>
+
       <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff', margin: '0 auto' }}>
         <Typography variant="h4" component="h3" gutterBottom>
             Review Listings
@@ -98,7 +166,21 @@ const handleDisapprove = async (carId) => {
          <Typography variant="body2" color="textSecondary" component="p">
             * If you have any questions or need assistance, please contact support.
         </Typography>
+        {/* ✅ Updated notes to include Stripe info */}
+        <Typography variant="h6" component="h4" gutterBottom sx={{ mt: 2 }}>
+          Approval Process:
+        </Typography>
+        <Typography variant="body2" color="textSecondary" component="p">
+          * ✅ <strong>Stripe Ready:</strong> Car will be approved and immediately published
+        </Typography>
+        <Typography variant="body2" color="textSecondary" component="p">
+          * ⚠️ <strong>Stripe Required:</strong> Car will be approved but listing waits for seller's Stripe setup
+        </Typography>
+        <Typography variant="body2" color="textSecondary" component="p">
+          * ❌ <strong>Reject:</strong> Car will be marked as rejected
+        </Typography>
     </Box>
+
     <Box sx={{ padding: 2, backgroundColor: '#fff'}}>
         {loading && <Typography>Loading...</Typography>}
         {error && <Typography color="error">{error}</Typography>}
@@ -108,7 +190,7 @@ const handleDisapprove = async (carId) => {
         <Stack spacing={3} mt={2}>
             <Snackbar
                 open={snackbar.open}
-                autoHideDuration={3000}
+                autoHideDuration={6000}
                 onClose={() => setSnackbar({ ...snackbar, open: false })}
                 anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
                 >
@@ -116,8 +198,26 @@ const handleDisapprove = async (carId) => {
                     {snackbar.message}
                 </Alert>
                 </Snackbar>
-            {cars.map((car) => (
-            <Card key={car._id} sx={{ display: 'flex', flexDirection: 'row', p: 2 }}>
+            {cars.map((car) => {
+                const { hasStripe, chip } = getStripeStatus(car);
+            const approvalResult = approvalResults[car._id];
+            return (
+            <Card 
+                key={car._id} 
+                sx={{ 
+                  display: 'flex', 
+                  flexDirection: 'row', 
+                  p: 2,
+                  cursor: 'pointer', // ✅ Show it's clickable
+                  '&:hover': { // ✅ Add hover effect
+                    backgroundColor: '#f5f5f5',
+                    transform: 'translateY(-2px)',
+                    boxShadow: 3
+                  },
+                  transition: 'all 0.2s ease-in-out'
+                }}
+                onClick={() => handleCardClick(car)} // ✅ Make card clickable
+              >
                 <Box sx={{ width: 200, mr: 2 }}>
                 <CardMedia
                     component="img"
@@ -127,26 +227,54 @@ const handleDisapprove = async (carId) => {
                 />
                 </Box>
                 <CardContent sx={{ flex: 1 }}>
-                <Typography variant="h6">{car.make} {car.model} ({car.modelyear})</Typography>
-                <Typography variant="body2" color="text.secondary">{car.description}</Typography>
-                <Typography variant="body2">Kilometers: {car.kilometers}</Typography>
-                <Typography variant="body2">Power: {car.power} PS</Typography>
-                <Typography variant="body2">Transmission: {car.transmission}</Typography>
-                <Typography variant="body2">Fuel: {car.fueltype}</Typography>
-                <Typography variant="body2">Options: {car.options?.join(', ')}</Typography>
-                <Stack direction="row" spacing={1} mt={1}>
-                    {car.exteriorImages?.map((img, idx) => (
-                    <img key={idx} src={img} alt="exterior" style={{ width: 60, height: 40, objectFit: 'cover', borderRadius: 4 }} />
-                    ))}
-                </Stack>
+                    {/* ✅ Header with title and Stripe status */}
+                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={2}>
+                    <Typography variant="h6">
+                        {car.make} {car.model} ({car.modelyear})
+                    </Typography>
+                    {chip}
+                    </Stack>
+                    {/* ✅ Show seller info */}
+                        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                        <strong>Seller:</strong> {car.userID?.username || car.userID?.email || 'Unknown'}
+                    </Typography>
+                    {/* ✅ Condensed key info only */}
+                    <Stack direction="row" spacing={3} sx={{ mb: 2 }}>
+                        <Typography variant="body2">
+                            <strong>Price:</strong> €{car.thresholdPrice?.toLocaleString()}
+                        </Typography>
+                        <Typography variant="body2">
+                            <strong>Power:</strong> {car.power} PS
+                        </Typography>
+                        <Typography variant="body2">
+                            <strong>Km:</strong> {car.kilometers?.toLocaleString()}
+                        </Typography>
+                        <Typography variant="body2">
+                            <strong>Fuel:</strong> {car.fueltype}
+                        </Typography>
+                    </Stack>
+                {/* ✅ Show approval result if exists */}
+                  {approvalResult && (
+                    <Alert severity="info" sx={{ mt: 2, mb: 2 }}>
+                      <strong>Status:</strong> {approvalResult.message}
+                    </Alert>
+                  )}
+                  {/* ✅ Warning for no Stripe */}
+                  {!hasStripe && !approvalResult && (
+                    <Alert severity="warning" sx={{ mt: 2, mb: 2 }}>
+                      <strong>Note:</strong> Seller hasn't completed Stripe setup. Approval will create a pending listing that goes live once they connect Stripe.
+                    </Alert>
+                  )}
+                  
+                  <Box sx={{ mt: 2 }} onClick={(e) => e.stopPropagation()}>
                 <Button
                     variant="contained"
                     color="success"
                     sx={{ mt: 2 }}
-                    disabled={approving === car._id}
+                    disabled={approving === car._id || approvalResult?.status === 'approved'}
                     onClick={() => handleApprove(car._id)}
                     >
-                    {approving === car._id ? 'Approving...' : 'Approve & Publish'}
+                      {getButtonText(car, approving === car._id)}
                 </Button>
                 <Button
                     variant="contained"
@@ -157,9 +285,11 @@ const handleDisapprove = async (carId) => {
                     >
                     {approving === car._id ? 'Processing...' : 'Disapprove'}
                     </Button>
+                    </Box>
                 </CardContent>
             </Card>
-            ))}
+            );
+            })}
         </Stack>
     </Box>
     

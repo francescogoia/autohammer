@@ -72,6 +72,45 @@ export default function StripeConnect({ onComplete }) {
           🎉 Welcome back! Checking your Stripe account status...
         </Alert>
         {/* The useEffect will check the account status */}
+        <Typography variant="body2" color="text.secondary">
+          Please wait while we verify your account.
+        </Typography>
+        <Button
+          variant="contained"
+          onClick={checkAccountStatus}
+          disabled={loading}
+          sx={{ mt: 2 }}
+        >
+          {loading ? 'Checking...' : 'Check Account Status'}
+        </Button>
+        {accountStatus && (
+          <Box mt={2}>
+            <Typography variant="body2" color="text.secondary">
+              Account Status: {accountStatus.chargesEnabled ? 'Ready to receive payments!' : 'Pending setup'}
+            </Typography>
+          </Box>
+        )}
+        {error && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {error}
+          </Alert>
+        )}
+        <Button
+          variant="outlined"
+          onClick={() => window.location.href = '/'}
+          sx={{ mt: 2 }}
+        >
+          Go to Home
+        </Button>
+        {onComplete && (
+          <Button
+            variant="contained"
+            onClick={onComplete}
+            sx={{ mt: 2, ml: 2 }}
+          >
+            Continue
+          </Button>
+        )}
       </Paper>
     );
   }
