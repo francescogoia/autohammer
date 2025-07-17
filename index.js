@@ -10,7 +10,7 @@ import carRoutes from './routes/carRoutes.js';
 //import dotenv from 'dotenv';
 import imageRoutes from './routes/imageRoutes.js';
 //Payment
-import paymentRoutes from './routes/payment.js';
+// import paymentRoutes from './routes/payment.js';
 
 //dotenv.config();
 const app = express();
@@ -25,7 +25,7 @@ app.use('/api', registerRoutes);
 app.use('/api', userInfo);
 app.use('/api/cars', carRoutes);
 app.use('/api/upload', imageRoutes);
-app.use('/api/payment', paymentRoutes);
+// app.use('/api/payment', paymentRoutes);
 mongoose.connect(process.env.MONGO_URI)
 
     .then(() => {

@@ -39,6 +39,9 @@ function buildSortOptions(sortBy) {
         case 'kilometers_high_to_low':
             // This requires a more complex aggregation since kilometers is in the car document
             return { 'car.kilometers': -1 };
+        case 'vote_count_desc':
+            sortOptions.vote_count = -1; // Descending (highest votes first)
+            break;
         default:
             // Default to ending soonest
             sortOptions.endDate = 1;
@@ -63,6 +66,7 @@ export async function getListingCards(req, res) {
         const carFilter = buildCarFilter(req.query);
         const listingFilter = buildListingFilter(req.query);
         const {pageNum, limitNum, skip} = buildPagination(req.query.page, req.query.limit);
+        const sortBy = req.query.sortBy;
 
         // Handle car filtering if needed
         if (Object.keys(carFilter).length > 0) {
@@ -75,23 +79,109 @@ export async function getListingCards(req, res) {
             listingFilter.car = {$in: carIds};
         }
 
-        // Build sorting options
-        const sortOptions = buildSortOptions(req.query.sortBy);
+        let cards, totalCount;
 
-        // Execute queries in parallel for better performance
-        const [cards, totalCount] = await Promise.all([
-            Listing.find(listingFilter)
-                .populate({
-                    path: 'car', // populate prev only referenced car field with
-                    select: 'make model modelyear kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages location' // the actual car data we select here
-                })
-                .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at is_featured')
-                .sort(sortOptions)
-                .skip(skip)
-                .limit(limitNum)
-                .lean(),
-            Listing.countDocuments(listingFilter)
-        ]);
+        // Check if we need to sort by kilometers (requires aggregation)
+        console.log('sortBy parameter:', sortBy);
+        if (sortBy === 'kilometers_low_to_high' || sortBy === 'kilometers_high_to_low') {
+            console.log('Using aggregation pipeline for kilometers sorting');
+            // Use aggregation pipeline for kilometers sorting
+            const sortDirection = sortBy === 'kilometers_low_to_high' ? 1 : -1;
+            
+            const pipeline = [
+                // Match listings based on filters
+                { $match: listingFilter },
+                
+                // Lookup car data
+                {
+                    $lookup: {
+                        from: 'cars',
+                        localField: 'car',
+                        foreignField: '_id',
+                        as: 'car'
+                    }
+                },
+                
+                // Unwind car array (since populate gives us single object)
+                { $unwind: '$car' },
+                
+                // Add any car filtering if needed
+                ...(Object.keys(carFilter).length > 0 ? [{
+                    $match: Object.keys(carFilter).reduce((acc, key) => {
+                        acc[`car.${key}`] = carFilter[key];
+                        return acc;
+                    }, {})
+                }] : []),
+                
+                // Sort by car kilometers
+                { $sort: { 'car.kilometers': sortDirection } },
+                
+                // Project to match the structure expected by transformListingCard
+                {
+                    $project: {
+                        _id: 1,
+                        current_high_bid: 1,
+                        endDate: 1,
+                        location: 1,
+                        vote_count: 1,
+                        starting_bid: 1,
+                        reserve_price: 1,
+                        reserve_met: 1,
+                        created_at: 1,
+                        is_featured: 1,
+                        car: {
+                            make: '$car.make',
+                            model: '$car.model',
+                            modelyear: '$car.modelyear',
+                            kilometers: '$car.kilometers',
+                            exteriorImages: '$car.exteriorImages',
+                            interiorImages: '$car.interiorImages',
+                            serviceDocuments: '$car.serviceDocuments',
+                            mechanicalImages: '$car.mechanicalImages',
+                            otherImages: '$car.otherImages',
+                            location: '$car.location'
+                        }
+                    }
+                }
+            ];
+
+            // Execute aggregation with pagination
+            const [aggregationResult, countResult] = await Promise.all([
+                Listing.aggregate([
+                    ...pipeline,
+                    { $skip: skip },
+                    { $limit: limitNum }
+                ]),
+                Listing.aggregate([
+                    ...pipeline.slice(0, -1), // Remove projection for count
+                    { $count: "total" }
+                ])
+            ]);
+
+            cards = aggregationResult;
+            totalCount = countResult.length > 0 ? countResult[0].total : 0;
+
+        } else {
+            console.log('Using regular query for sorting');
+            // Use regular query for non-kilometers sorting
+            const sortOptions = buildSortOptions(sortBy);
+            console.log('sortOptions:', sortOptions);
+
+            // Execute queries in parallel for better performance
+            [cards, totalCount] = await Promise.all([
+                Listing.find(listingFilter)
+                    .populate({
+                        path: 'car',
+                        select: 'make model modelyear kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages location'
+                    })
+                    .select('current_high_bid endDate location vote_count starting_bid reserve_price reserve_met created_at is_featured')
+                    .sort(sortOptions)
+                    .skip(skip)
+                    .limit(limitNum)
+                    .lean(),
+                Listing.countDocuments(listingFilter)
+            ]);
+        }
 
         const transformedCards = cards.map(transformListingCard);
         const finalPagination = buildPagination(req.query.page, req.query.limit, totalCount);
