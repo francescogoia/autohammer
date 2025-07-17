@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import useUserInfo from './useUserInfo';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom'; //hook
+import { Navigate } from 'react-router-dom'; //component
 import { useAuth } from '../../features/user/AuthContext'; 
 import UserNavigation from './userNavigation';
+
 import {
   Avatar, Box, Button, Divider, TextField, Typography, Link,
   Dialog, DialogContent, DialogTitle, DialogActions
@@ -15,13 +17,12 @@ export default function UserInfo() {
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const [emailPassword, setEmailPassword] = useState('');
 
+  
   const navigate = useNavigate();
-  const { logout } = useAuth(); 
+  const { logout, isAuthenticated, loading } = useAuth();
 
-  const handleLogout = () => {
-    logout();             // isAuthenticated = false remove entfernt localStorage
-    navigate('/login');   
-  };
+  
+
 
   const {
     user,
@@ -43,6 +44,20 @@ export default function UserInfo() {
     uploading,
   } = useUserInfo();
 
+  if (loading) return <Typography>Loading...</Typography>;
+  if (!isAuthenticated) return <Navigate to="/login" />; //if token is not valid you get redirectet to login
+
+  
+  //Test
+  
+  
+  const handleLogout = () => {
+    logout();             // isAuthenticated = false remove entfernt localStorage
+    navigate('/');   //to landing page
+  };
+
+
+
 
 
   //if (error) return <Typography color="error">{error}</Typography>; //otherwise error is on an empty page
@@ -50,7 +65,7 @@ export default function UserInfo() {
 
   return (
     <UserNavigation>
-      <Box sx={{ flexGrow: 1, padding: 4, backgroundColor: '#fff',  margin: '0 auto' }}>
+      <Box sx={{ flexGrow: 1, padding: 2, backgroundColor: '#fff',  margin: '0 auto' }}>
         <Typography fontWeight={600} fontSize="16px">Profile Photo</Typography>
         <Box mt={3} display="flex" flexWrap="wrap" alignItems="flex-start">
           <Box sx={{ flexBasis: { xs: '100%', sm: '250px' }, flexGrow: 1, display: 'flex', alignItems: 'center', mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
@@ -88,13 +103,6 @@ export default function UserInfo() {
                 Upload running...
               </Typography>
             )}
-
-              {saveMessage && !uploading &&(
-              <Typography sx={{ mt: 1, fontSize: '14px' }} color="success.main">
-                {saveMessage}
-              </Typography>
-)}
-
             </Box>
           </Box>
           <Box sx={{ flexBasis: { xs: '100%', sm: '350px' }, flexGrow: 2, mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
@@ -181,8 +189,7 @@ export default function UserInfo() {
                 sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
               />
             </Box>
-          </Box>
-        <Box mb={2}>
+            <Box flex="1">
             <Typography fontSize="14px" mb={1.5}>Country</Typography>
             <TextField
               fullWidth
@@ -193,6 +200,8 @@ export default function UserInfo() {
               sx={{ backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } }}
             />
         </Box>
+          </Box>
+        
         </Box>
 
         <Box display="flex" justifyContent="space-between" alignItems="center" mt={4} flexWrap="wrap">
@@ -291,6 +300,7 @@ export default function UserInfo() {
         <DialogContent>
           <TextField margin="dense" label="Old Password" type="password" fullWidth value={pwForm.oldPassword} onChange={e => setPwForm({ ...pwForm, oldPassword: e.target.value })} />
           <TextField margin="dense" label="New Password" type="password" fullWidth value={pwForm.newPassword} onChange={e => setPwForm({ ...pwForm, newPassword: e.target.value })} />
+          <TextField margin="dense" label="Confirm New Password" type="password" fullWidth value={pwForm.confirmPassword} onChange={e => setPwForm({ ...pwForm, confirmPassword: e.target.value })} />  
           {pwError && <Typography color="error">{pwError}</Typography>}
           {pwSuccess && <Typography color="success.main">{pwSuccess}</Typography>}
         </DialogContent>

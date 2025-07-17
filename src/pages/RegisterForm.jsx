@@ -10,6 +10,8 @@ import {
   Paper
 } from '@mui/material';
 import {alpha} from '@mui/material/styles';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../components/features/user/AuthContext';
 
 
 
@@ -31,17 +33,34 @@ const initialState = {
 };
 
 function RegisterForm() {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState(initialState);
   const [message, setMessage] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (['city', 'postalCode', 'country'].includes(name)) { //nested object
+      setFormData(prev => ({...prev, location: {
+        ...prev.location,
+        [name]: value  }
+    }));
+  } else {
     setFormData(prev => ({ ...prev, [name]: value }));
+  }
   };
 
   const handleRegister = async (e) => {
     e.preventDefault();
     setMessage(null);
+    setLoading(true);
+
+    if (formData.password.length < 6) {
+      setMessage({ type: 'error', text:"Password must have at least 6 characters long"})
+      setLoading(false);
+      return;
+    }
    
     try {
       const response = await fetch('http://localhost:5001/api/register', {
@@ -52,7 +71,9 @@ function RegisterForm() {
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && data.token) {
+        await login(data.token); 
+        navigate('/');
         setMessage({ type: 'success', text: 'Registration successful!' });
         setFormData(initialState);
       } else {
@@ -83,7 +104,7 @@ function RegisterForm() {
       <Typography variant="title" sx={{ mb: 3 }}>
         Register for free
       </Typography>
-      <Box component="form" onSubmit={handleRegister} noValidate>
+      <Box component="form" onSubmit={handleRegister} > {/* removed noValidate */}
 
         <TextField
           label="First Name"
@@ -105,6 +126,7 @@ function RegisterForm() {
           value={formData.username}
           onChange={handleChange}
           margin="normal"
+          required
           />
         <TextField
           label="Email"
@@ -113,6 +135,7 @@ function RegisterForm() {
           value={formData.email}
           onChange={handleChange}
           margin="normal"
+          required
           />
         <TextField
           label="Password"
@@ -152,8 +175,7 @@ function RegisterForm() {
           color="company"
           fullWidth
           sx={{ mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff', '&:hover': {
-                                bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),
-                            }, }}
+            bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), }, }}
           >
           Register
         </Button>
