@@ -69,7 +69,7 @@ export default function StripeConnect({ onComplete }) {
     return (
       <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
         <Alert severity="success" sx={{ mb: 2 }}>
-          🎉 Welcome back! Checking your Stripe account status...
+          Welcome back! Checking your Stripe account status...
         </Alert>
         {/* The useEffect will check the account status */}
         <Typography variant="body2" color="text.secondary">
@@ -150,7 +150,7 @@ export default function StripeConnect({ onComplete }) {
     return (
       <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
         <Alert severity="success">
-          ✅ Your Stripe account is set up and ready to receive payments!
+          Your Stripe account is set up and ready to receive payments!
         </Alert>
       </Paper>
     );
@@ -164,9 +164,12 @@ export default function StripeConnect({ onComplete }) {
       
       {!user?.stripeAccountId ? (
         <>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            To sell on our platform, you need to connect a Stripe account to receive payments.
-          </Typography>
+          <Alert severity="warning" sx={{ mt: 2 }}>
+            <Typography variant="body2">
+              <strong>Important:</strong> You must complete Stripe setup before submitting cars for approval. 
+              Cars submitted without Stripe will not be approved.
+            </Typography>
+          </Alert>
           <Button
             variant="contained"
             onClick={handleConnectToStripe}

@@ -40,6 +40,20 @@ export default function ReviewListings() {
   const handleApprove = async (carId) => {
     setError('');
     setApproving(carId);
+    
+    // ✅ Find the car to check Stripe status first
+    const car = cars.find(c => c._id === carId);
+    const { hasStripe } = getStripeStatus(car);
+    
+    if (!hasStripe) {
+      setSnackbar({ 
+        open: true, 
+        message: `Cannot approve: Seller ${car.userID?.email || 'Unknown'} must complete Stripe Connect setup first!`, 
+        severity: 'error' 
+      });
+      setApproving(null);
+      return;
+    }
     try {
         const token = localStorage.getItem('token');
         const headers = { 'Content-Type': 'application/json' };
@@ -48,40 +62,54 @@ export default function ReviewListings() {
             method: 'POST',
             headers,
         });
-        if (!res.ok) throw new Error('Failed to approve car');
-        const result = await res.json();
-      console.log('Approval result:', result); // ✅ Debug log
+
+            if (!res.ok) {
+      const errorData = await res.json();
       
-      // ✅ Handle different approval outcomes
-      if (result.requiresStripe) {
+      // Handle Stripe-related errors specifically
+      if (errorData.error === 'STRIPE_REQUIRED') {
         setSnackbar({ 
           open: true, 
-          message: `Car approved but seller needs to complete Stripe setup. Listing will go live once Stripe is connected.`, 
-          severity: 'warning' 
+          message: `Cannot approve: Seller ${errorData.sellerEmail} must complete Stripe Connect setup first.`, 
+          severity: 'error' 
         });
-        setApprovalResults(prev => ({
-             ...prev, 
-             [carId]: 'pending_stripe', 
-            message: 'Pending Stripe setup'
-        }));
-    } else {
+        return;
+      }
+      
+      if (errorData.error === 'STRIPE_NOT_READY') {
         setSnackbar({ 
           open: true, 
-          message: 'Car approved and listing is live!', 
-          severity: 'success' 
+          message: `Cannot approve: Seller's Stripe verification is incomplete.`, 
+          severity: 'error' 
         });
-        setCars((prev) => prev.filter((car) => car._id !== carId));
+        return;
+      }
+      
+      throw new Error(errorData.message || 'Failed to approve car');
     }
- } catch (err) {
-        setError(err.message);setSnackbar({ 
+      const result = await res.json();
+      console.log('Approval result:', result);
+      // ✅ Success - listing is now active
+      setSnackbar({ 
         open: true, 
-        message: `Error: ${err.message}`, 
-        severity: 'error' 
+        message: 'Car approved and listing is live!', 
+        severity: 'success' 
       });
+
+      // Remove from pending list
+      setCars((prev) => prev.filter((car) => car._id !== carId));
+
+ } catch (err) {
+setError(err.message);
+    setSnackbar({ 
+      open: true, 
+      message: `Error: ${err.message}`, 
+      severity: 'error' 
+    });
   } finally {
     setApproving(null);
   }
-}
+};
 
 const handleDisapprove = async (carId) => {
     setError('');
@@ -94,15 +122,41 @@ const handleDisapprove = async (carId) => {
         method: 'POST',
         headers,
         });
-        if (!res.ok) throw new Error('Failed to disapprove car');
-        setSnackbar({ open: true, message: 'Car disapproved', severity: 'error' });
+
+        console.log('Response status:', res.status); // ✅ Debug log
+
+        if (!res.ok) {
+          let errorMessage = 'Failed to disapprove car';
+          try {
+            const errorData = await res.json();
+            errorMessage = errorData.message || errorMessage;
+            console.error('Error response:', errorData); // ✅ Debug log
+          } catch (parseError) {
+            console.error('Could not parse error response:', parseError);
+          }
+          throw new Error(errorMessage);
+        }
+        const result = await res.json();
+        console.log('Disapprove result:', result); // ✅ Debug log
+
+        setSnackbar({ 
+          open: true, 
+          message: 'Car disapproved successfully', 
+          severity: 'success' 
+        });
         // Remove the disapproved car from the list
         setCars((prev) => prev.filter((car) => car._id !== carId));
     } catch (err) {
-        setError(err.message);
-    } finally {
-        setApproving(null);
-    }
+    console.error('Disapprove error:', err); // ✅ Debug log
+    setError(err.message);
+    setSnackbar({ 
+      open: true, 
+      message: `Error disapproving car: ${err.message}`, 
+      severity: 'error' 
+    });
+  } finally {
+    setApproving(null);
+  }
 };
 
   // Helper function to get Stripe status
@@ -126,14 +180,18 @@ const handleDisapprove = async (carId) => {
   };
 
   // Helper function to get button text
-  const getButtonText = (car, isApproving) => {
-    if (isApproving) return 'Approving...';
-    
-    const { hasStripe } = getStripeStatus(car);
-    return hasStripe ? 'Approve & Publish' : 'Approve (Pending Stripe)';
-  };
+const getButtonText = (car, isApproving) => {
+  if (isApproving) return 'Checking Stripe...';
+  
+  const { hasStripe } = getStripeStatus(car);
+  if (hasStripe) {
+    return 'Approve & Publish';
+  } else {
+    return 'Blocked - No Stripe Setup';
+  }
+};
 
-  // ✅ Add handler for card clicks
+  // Handler for card clicks
   const handleCardClick = (car) => {
     // Navigate to listing page if it exists, or show car details
     if (car.listingId) {
@@ -166,18 +224,21 @@ const handleDisapprove = async (carId) => {
          <Typography variant="body2" color="textSecondary" component="p">
             * If you have any questions or need assistance, please contact support.
         </Typography>
-        {/* ✅ Updated notes to include Stripe info */}
+        {/* Updated notes to include Stripe info */}
         <Typography variant="h6" component="h4" gutterBottom sx={{ mt: 2 }}>
           Approval Process:
         </Typography>
         <Typography variant="body2" color="textSecondary" component="p">
-          * ✅ <strong>Stripe Ready:</strong> Car will be approved and immediately published
+          * <strong>Stripe Ready:</strong> Car can be approved and will be immediately published
         </Typography>
         <Typography variant="body2" color="textSecondary" component="p">
-          * ⚠️ <strong>Stripe Required:</strong> Car will be approved but listing waits for seller's Stripe setup
+          * <strong>No Stripe:</strong> Car CANNOT be approved until seller completes Stripe Connect
         </Typography>
         <Typography variant="body2" color="textSecondary" component="p">
-          * ❌ <strong>Reject:</strong> Car will be marked as rejected
+          * <strong>Reject:</strong> Car will be marked as rejected
+        </Typography>
+        <Typography variant="body2" color="textSecondary" component="p" sx={{ mt: 1, fontStyle: 'italic' }}>
+          <strong>Note:</strong> Sellers must complete Stripe setup BEFORE submitting cars for approval.
         </Typography>
     </Box>
 
@@ -208,15 +269,15 @@ const handleDisapprove = async (carId) => {
                   display: 'flex', 
                   flexDirection: 'row', 
                   p: 2,
-                  cursor: 'pointer', // ✅ Show it's clickable
-                  '&:hover': { // ✅ Add hover effect
+                  cursor: 'pointer',
+                  '&:hover': {
                     backgroundColor: '#f5f5f5',
                     transform: 'translateY(-2px)',
                     boxShadow: 3
                   },
                   transition: 'all 0.2s ease-in-out'
                 }}
-                onClick={() => handleCardClick(car)} // ✅ Make card clickable
+                onClick={() => handleCardClick(car)}
               >
                 <Box sx={{ width: 200, mr: 2 }}>
                 <CardMedia
@@ -261,18 +322,35 @@ const handleDisapprove = async (carId) => {
                   )}
                   {/* ✅ Warning for no Stripe */}
                   {!hasStripe && !approvalResult && (
-                    <Alert severity="warning" sx={{ mt: 2, mb: 2 }}>
-                      <strong>Note:</strong> Seller hasn't completed Stripe setup. Approval will create a pending listing that goes live once they connect Stripe.
+                    <Alert severity="error" sx={{ mt: 1, mb: 1, py: 0.5 }}>
+                      <Typography variant="body2">
+                        <strong>Blocked:</strong> Seller must complete Stripe Connect before approval is possible.
+                      </Typography>
                     </Alert>
                   )}
                   
                   <Box sx={{ mt: 2 }} onClick={(e) => e.stopPropagation()}>
                 <Button
                     variant="contained"
-                    color="success"
-                    sx={{ mt: 2 }}
-                    disabled={approving === car._id || approvalResult?.status === 'approved'}
-                    onClick={() => handleApprove(car._id)}
+                    color={hasStripe ? "success" : "error"}
+                    sx={{ 
+                      mt: 2,
+                      opacity: hasStripe ? 1 : 0.6, // ✅ Visual indication when disabled
+                      cursor: hasStripe ? 'pointer' : 'not-allowed'
+                    }}
+                    disabled={approving === car._id || approvalResult?.status === 'approved' || !hasStripe}
+                    onClick={() => {
+                      if (!hasStripe) {
+                        // ✅ Show specific error message
+                        setSnackbar({ 
+                          open: true, 
+                          message: `❌ Cannot approve: Seller must complete Stripe setup first!`, 
+                          severity: 'error' 
+                        });
+                        return;
+                      }
+                      handleApprove(car._id);
+                    }}
                     >
                       {getButtonText(car, approving === car._id)}
                 </Button>
