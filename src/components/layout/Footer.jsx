@@ -70,7 +70,7 @@ const Footer = () => {
                         Account
                     </Typography>
                     <Link component={RouterLink} to="/user-info" underline="hover" color="inherit">My Account</Link><br/>
-                    <Link component={RouterLink} to="/payment-data" underline="hover" color="inherit">My Payment Info</Link>
+                    <Link component={RouterLink} to="/stripe-connect" underline="hover" color="inherit">My Payment Info</Link>
                 </Box>
             </Box>
 
