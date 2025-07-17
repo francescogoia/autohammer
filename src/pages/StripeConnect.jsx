@@ -1,0 +1,201 @@
+import React, { useState, useEffect } from 'react';
+import { Box, Button, Typography, Paper, Alert } from '@mui/material';
+
+import { useAuth } from '../components/features/user/AuthContext.jsx';
+
+import {useSearchParams} from 'react-router-dom';
+
+export default function StripeConnect({ onComplete }) {
+  const { isAuthenticated, user, authLoading } = useAuth();
+    const [loading, setLoading] = useState(false);
+  const [accountStatus, setAccountStatus] = useState(null);
+  const [error, setError] = useState('');
+    const [searchParams] = useSearchParams();
+
+    // Check for success/refresh parameters
+    const isSuccess = searchParams.get('success') === 'true';
+    const isRefresh = searchParams.get('refresh') === 'true';
+
+
+
+  useEffect(() => {
+    if (user?.stripeAccountId) {
+      checkAccountStatus();
+    }
+  }, [user]);
+
+  const checkAccountStatus = async () => {
+    try {
+      const res = await fetch(`http://localhost:5001/api/stripe/account-status/${user.stripeAccountId}`);
+      const status = await res.json();
+      setAccountStatus(status);
+    } catch (err) {
+      console.error('Error checking account status:', err);
+    }
+  };
+
+  const handleConnectToStripe = async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const res = await fetch('http://localhost:5001/api/stripe/create-connect-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sellerId: user._id,
+          email: user.email,
+        refreshUrl: `${window.location.origin}/stripe-connect?refresh=true`,
+        returnUrl: `${window.location.origin}/stripe-connect?success=true`
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to create Stripe account');
+      }
+
+      const { onboardingUrl } = await res.json();
+      
+      // Redirect to Stripe onboarding
+      window.location.href = onboardingUrl;
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+    if (isSuccess) {
+    return (
+      <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+        <Alert severity="success" sx={{ mb: 2 }}>
+          🎉 Welcome back! Checking your Stripe account status...
+        </Alert>
+        {/* The useEffect will check the account status */}
+        <Typography variant="body2" color="text.secondary">
+          Please wait while we verify your account.
+        </Typography>
+        <Button
+          variant="contained"
+          onClick={checkAccountStatus}
+          disabled={loading}
+          sx={{ mt: 2 }}
+        >
+          {loading ? 'Checking...' : 'Check Account Status'}
+        </Button>
+        {accountStatus && (
+          <Box mt={2}>
+            <Typography variant="body2" color="text.secondary">
+              Account Status: {accountStatus.chargesEnabled ? 'Ready to receive payments!' : 'Pending setup'}
+            </Typography>
+          </Box>
+        )}
+        {error && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {error}
+          </Alert>
+        )}
+        <Button
+          variant="outlined"
+          onClick={() => window.location.href = '/'}
+          sx={{ mt: 2 }}
+        >
+          Go to Home
+        </Button>
+        {onComplete && (
+          <Button
+            variant="contained"
+            onClick={onComplete}
+            sx={{ mt: 2, ml: 2 }}
+          >
+            Continue
+          </Button>
+        )}
+      </Paper>
+    );
+  }
+
+  if (isRefresh) {
+    return (
+      <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Setup was interrupted. You can continue where you left off.
+        </Alert>
+        <Button
+          variant="contained"
+          onClick={handleConnectToStripe}
+          disabled={loading}
+        >
+          Continue Stripe Setup
+        </Button>
+      </Paper>
+    );
+  }
+
+  // Show loading while checking authentication
+  if (authLoading) {
+    return <div>Loading...</div>;
+  }
+    // Check if user is logged in
+  if (!isAuthenticated) {
+    return (
+      <div>
+        <h2>Please log in to access this page</h2>
+        <p>You need to be logged in to view this content.</p>
+      </div>
+    );
+  }
+
+  if (accountStatus?.chargesEnabled && accountStatus?.detailsSubmitted) {
+    return (
+      <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+        <Alert severity="success">
+          ✅ Your Stripe account is set up and ready to receive payments!
+        </Alert>
+      </Paper>
+    );
+  }
+
+  return (
+    <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+      <Typography variant="h6" gutterBottom>
+        Connect to Stripe to Receive Payments
+      </Typography>
+      
+      {!user?.stripeAccountId ? (
+        <>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            To sell on our platform, you need to connect a Stripe account to receive payments.
+          </Typography>
+          <Button
+            variant="contained"
+            onClick={handleConnectToStripe}
+            disabled={loading}
+            sx={{ mt: 2 }}
+          >
+            {loading ? 'Setting up...' : 'Connect with Stripe'}
+          </Button>
+        </>
+      ) : (
+        <>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Complete your Stripe account setup to start receiving payments.
+          </Typography>
+          <Button
+            variant="contained"
+            onClick={handleConnectToStripe}
+            disabled={loading}
+          >
+            Complete Stripe Setup
+          </Button>
+        </>
+      )}
+
+      {error && (
+        <Alert severity="error" sx={{ mt: 2 }}>
+          {error}
+        </Alert>
+      )}
+    </Paper>
+  );
+}

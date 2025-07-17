@@ -48,6 +48,8 @@ export default function ReviewListings() {
         if (!res.ok) throw new Error('Failed to approve car');
         setSnackbar({ open: true, message: 'Car approved and published', severity: 'success' });
         setCars((prev) => prev.filter((car) => car._id !== carId));
+        // TODO: send notification to seller about Stripe
+        
     } catch (err) {
         setError(err.message);
     } finally {

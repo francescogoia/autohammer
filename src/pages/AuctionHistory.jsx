@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Box, Card, CardContent, CardMedia, Typography, Button, Chip, Divider, Stack } from '@mui/material';
 import UserNavigation from '../components/features/user/userNavigation';
-
+import { useNavigate } from 'react-router-dom';
 //Auth
 import { useAuth } from '../components/features/user/AuthContext';
 
 export default function AuctionHistory() {
+  const navigate = useNavigate();
   const [listings, setListings] = useState([]);
   const user = JSON.parse(localStorage.getItem('user')) 
   const isAdmin = user && user.isAdmin ? user.isAdmin : false; // Check if user is admin
@@ -154,6 +155,7 @@ const renderCard = (listing) => {
   const userId = user?._id;
 
   const isUserHighest = current_high_bidder === userId;
+  const auctionWon = ended && isUserHighest;
 
   let chipLabel = '';
   let chipColor = 'default';
@@ -169,7 +171,42 @@ const renderCard = (listing) => {
     chipColor = 'error';
   }
 
-
+const handleProceedToPayment = async (listing) => {
+  try {
+    // Fetch complete listing with seller details
+    const response = await fetch(`http://localhost:5001/api/listings/${listing._id}`);
+    if (!response.ok) throw new Error('Failed to fetch listing details');
+    
+    const fullListing = await response.json();
+    console.log('Full listing data:', fullListing); // Debug log
+    
+    // Navigate with complete data
+    navigate('/payment', { 
+      state: { 
+        listing: fullListing,
+        winningBid: {
+          amount: listing.current_high_bid,
+          bidder: listing.current_high_bidder
+        }
+      } 
+    });
+  } catch (error) {
+    console.error('Error fetching listing details:', error);
+    // Fallback: navigate with available data
+    navigate('/payment', { 
+      state: { 
+        listing: {
+          ...listing,
+          seller: { _id: listing.seller } // Basic seller info
+        },
+        winningBid: {
+          amount: listing.current_high_bid,
+          bidder: listing.current_high_bidder
+        }
+      } 
+    });
+  }
+};
 
 
     return (
@@ -219,52 +256,38 @@ const renderCard = (listing) => {
         </Box>
       </Stack>
 
-      {/* Timer */}
-      <Box mt={2}>
-        {ended ? (
-          <Typography variant="body2" color="textSecondary">
-            Auction ended
-          </Typography>
-        ) : (
-          <Typography variant="body2" color="textSecondary">
-            Time remaining: <strong>{timeLeft}</strong>
-          </Typography>
-        )}
-      </Box>
-    </CardContent>
+      <Box display="flex" alignItems="flex-end" p={2}>
+        {auctionWon && !listing?.payment?.buyerConfirmed && (
+    <Stack spacing={2}>
+    <Button
+      variant="contained"
+      color="success"
+      size="large"
+      onClick={() => handleProceedToPayment(listing)}
+      sx={{ minWidth: 200 }}
+    >
+      Proceed to Payment
+    </Button>
+    <Button
+      variant="contained"
+      color="primary"
+      onClick={() => handleBuyerConfirm(_id)}
+    >
+      Mark as Completed
+    </Button>
+    </Stack>
+  )}
+      {/* Show payment completed status */}
+    {auctionWon && listing?.payment?.buyerConfirmed && (
+      <Chip 
+        label="✅ Payment Completed" 
+        color="success" 
+        variant="filled"
+        sx={{ fontSize: '1rem', p: 2 }}
+      />
+    )}
 
-    {/* Bottom Row: Button aligned right */}
-    <Box display="flex" justifyContent="flex-end" alignItems="center" p={2}>
-      {status === 'ended' && current_high_bidder === userId && !listing?.payment?.buyerConfirmed && (
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={() => handleBuyerConfirm(_id)}
-        >
-          YES, TRANSACTION COMPLETED*
-        </Button>
-      )}
-      {status === 'active' && !isUserHighest && (
-        <Button
-          variant="contained"
-          color="error"
-          href={`/listing/${_id}`}
-        >
-          You’ve been overbid – Bid again
-        </Button>
-      )}
-    </Box>
-  </Box>
-</Card>
-
-  );
-};
-
-
-
-
-/*
-{/* Todo can maybe be removed *//*}
+{/* Seller confirmation button*/}
   {status === 'ended' && listing.seller === userId && !listing?.payment?.sellerConfirmed && (
     <Button
       variant="contained"
@@ -278,19 +301,34 @@ const renderCard = (listing) => {
 
 
   
-  const renderSection = (title, statusKey) => {
-    const filtered = listings.filter((listing) => listing.status === statusKey);
-    if (filtered.length === 0) return null;
+  const renderSection = (title, statusKey, isWonSection = false) => {
+  let filtered;
+  
+  if (isWonSection) {
+    // ✅ Show auctions the user has won
+    filtered = listings.filter((listing) => {
+      const end = new Date(listing.endDate);
+      const ended = end <= now;
+      const isUserHighest = listing.current_high_bidder === user?._id;
+      return ended && isUserHighest;
+    });
+  } else {
+    filtered = listings.filter((listing) => listing.status === statusKey);
+  }
+  
+  if (filtered.length === 0) return null;
 
-    return (
-      <>
-        <Typography variant="h6" sx={{ mt: 1 }}>{title}</Typography>
-        <Stack spacing={3} mt={1}>
-          {filtered.map(renderCard)}
-        </Stack>
-      </>
-    );
-  };
+  return (
+    <>
+      <Typography variant="h6" sx={{ mt: 3, mb: 2, fontWeight: 'bold' }}>
+        {title}
+      </Typography>
+      <Stack spacing={3} mt={1}>
+        {filtered.map(renderCard)}
+      </Stack>
+    </>
+  );
+};
 
   
 
@@ -314,7 +352,11 @@ const renderCard = (listing) => {
 
             
         )}
-      {renderSection('Ended Listings', 'ended')}
+        
+        {/* ✅ Add Won Auctions section first */}
+      {!isAdmin && renderSection('🏆 Auctions You Won', '', true)}
+
+        {renderSection('Ended Listings', 'ended')}
       {renderSection('Active Listings', 'active')}
       {renderSection('Draft Listings', 'draft')}
       {renderSection('Cancelled Listings', 'cancelled')}

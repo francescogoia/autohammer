@@ -15,17 +15,20 @@ import Listing from './pages/Listing.jsx';
 import Userinfo from './components/features/user/userInfo.jsx';
 import AuctionHistory from './pages/AuctionHistory.jsx';
 import ListingHistory from './pages/ListingHistory.jsx';
-import PaymentData from './pages/PaymentData.jsx';
 import Imprint from './pages/Imprint.jsx';
 import PictureGuide from './pages/PictureGuide.jsx';
 import AuctionSettings from './pages/AuctionSettings.jsx';
 import Faq from './pages/Faq.jsx';
 import ReviewListings from './pages/ReviewListings.jsx';
 import RejectedListings from './pages/RejectedListings.jsx';
+import StripeConnect from './pages/StripeConnect.jsx';
+import CarPreview from './pages/CarPreview';
+
 //Payment
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import CheckoutForm from './components/CheckoutForm.jsx';
+import Payment from './pages/PaymentPage.jsx';
 
 const stripePromise = loadStripe('pk_test_51RiFryPrv0gzLtIeZupjnzQnr4DGAuUpop9X97wrAXEg3P7QBUr6SlgT22u1XvfcrZfkgCSKB4qhTLfspXPn2RW000uif220P6', {
     locale: 'en', // Set the locale to English no matter the user's browser settings
@@ -48,11 +51,14 @@ function App() {
                         <Route path="/faq" element={<Faq />} />
                         <Route path="/auction-history" element={<AuctionHistory />} />
                         <Route path="/listing/:id" element={<Listing />} />
+                        <Route path="/car-preview/:carId" element={<CarPreview />} />
                         
                         <Route path="/listing-history" element={<ListingHistory />} />
-                        <Route path="/payment-data" element={<PaymentData />} />
                         <Route path="/review-listings" element={<ReviewListings />} />
                         <Route path="/rejected-listings" element={<RejectedListings />} />
+                        <Route path="/stripe-connect" element={<StripeConnect />} />
+                        <Route path="/payment" element={<Payment />} />
+      
                         {/* Legacy routes for backward compatibility */}
                         <Route path="/LoginForm" element={<LoginForm />} />
                         <Route path="/RegisterForm" element={<RegisterForm />} />
