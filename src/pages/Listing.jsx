@@ -323,7 +323,7 @@ const Listing = () => {
                                     variant="outlined"
                                     size="small"
                                     value={bid}
-                                    onChange={e => {
+                        onChange={e => {
                                         const val = e.target.value;
                                         if (/^\d*\.?\d*$/.test(val)) {
                                             setBid(val);

@@ -2,6 +2,7 @@ import { Box, Button, Typography, FormControl, InputLabel, Select, MenuItem, Col
 import { useEffect } from 'react';
 import RangeFilter from '../../../common/RangeFilter';
 import MultiStringFilter from '../../../common/MultiStringFilter';
+import SortMenu from './SortMenu';
 
 const FilterBar = ({
     showFilters,
@@ -59,7 +60,12 @@ const FilterBar = ({
     setShowKilometersRange,
     setShowPowerRange,
     setShowMakeFilter,
-    setShowModelFilter
+    setShowModelFilter,
+    // Sorting props
+    sortOption = 'Ending soonest',
+    sortOptions = [],
+    sortLoading = false,
+    onSortSelect = () => {}
 }) => {
     // Click-outside handling
     useEffect(() => {
@@ -250,7 +256,7 @@ const FilterBar = ({
                 display: 'flex', 
                 justifyContent: 'space-between',
                 alignItems: 'flex-start',
-                mb: 3,
+                mb: 0,
                 p: 2,
                 bgcolor: 'white',
                 borderRadius: 1,
@@ -371,27 +377,33 @@ const FilterBar = ({
                             )}
                         </Box>
                     ))}
+                    <Button
+                        variant="outlined"
+                        size="small"
+                        onClick={handleResetFilters}
+                        sx={{
+                            minWidth: 120,
+                            height: 40,
+                            color: 'grey.600',
+                            borderColor: 'grey.400',
+                            bgcolor: 'grey.100',
+                            '&:hover': {
+                                bgcolor: 'grey.200',
+                                borderColor: 'grey.500'
+                            }
+                        }}
+                    >
+                        Reset Filters
+                    </Button>
                 </Box>
-                <Button
-                    variant="outlined"
-                    size="small"
-                    onClick={handleResetFilters}
-                    sx={{
-                        minWidth: 120,
-                        height: 40,
-                        color: 'grey.600',
-                        borderColor: 'grey.400',
-                        bgcolor: 'grey.100',
-                        ml: 2,
-                        flexShrink: 0,
-                        '&:hover': {
-                            bgcolor: 'grey.200',
-                            borderColor: 'grey.500'
-                        }
-                    }}
-                >
-                    Reset Filters
-                </Button>
+                {sortOptions && sortOptions.length > 0 && (
+                    <SortMenu
+                        sortOption={sortOption}
+                        sortOptions={sortOptions}
+                        loading={sortLoading}
+                        onSortSelect={onSortSelect}
+                    />
+                )}
             </Box>
         </Collapse>
     );

@@ -7,6 +7,7 @@ import Footer from './components/layout/Footer.jsx';
 
 // Page Components
 import LandingPage from './pages/LandingPage.jsx';
+import ListingsPage from './pages/ListingsPage.jsx';
 import LoginForm from './pages/LoginForm.jsx';
 import RegisterForm from './pages/RegisterForm.jsx';
 import ListingWizard from './components/features/listings/ListingWizard.jsx';
@@ -40,7 +41,7 @@ function App() {
                     <Elements stripe={stripePromise}>  {/* The <Elements> provider initializes Stripe.js and provides context for Stripe components like CardElement and useStripe(). */}
                     <Routes>
                         <Route path="/" element={<LandingPage />} />
-                        <Route path="/listings" element={<div>Listings Page - Coming Soon</div>} />
+                        <Route path="/listings" element={<ListingsPage />} />
                         <Route path="/login" element={<LoginForm />} />
                         <Route path="/register" element={<RegisterForm />} />
                         <Route path="/sell" element={<ListingWizard />} />

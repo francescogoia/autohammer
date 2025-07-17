@@ -3,12 +3,20 @@ import { alpha } from '@mui/material/styles';
 import SearchIcon from '@mui/icons-material/Search';
 import AutoHammerIcon from '../../assets/autoHammerIcon.jsx';
 import UserIcon from '../../assets/userIcon.jsx';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../features/user/AuthContext'; 
 import AdminLogo from '../../assets/adminLogo.jsx';
+import { useState } from 'react';
 
 const Header = () => {
   const { isAuthenticated,loading } = useAuth(); 
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  // Check if we're on the listings page
+  const isListingsPage = location.pathname === '/listings';
+  
   //error safe function as user can be null
   const user = (() => {
   try {
@@ -19,6 +27,27 @@ const Header = () => {
   }
 })(); 
   const isAdmin = user && user.isAdmin ? user.isAdmin : false; // Check if user is admin  
+  
+  // Handle search form submission
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/listings?q=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
+  // Handle search input change
+  const handleSearchChange = (e) => {
+    setSearchQuery(e.target.value);
+  };
+
+  // Handle search icon click
+  const handleSearchIconClick = () => {
+    if (searchQuery.trim()) {
+      navigate(`/listings?q=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
   if (loading) return null;
   return (
     <AppBar
@@ -30,7 +59,7 @@ const Header = () => {
         color: 'text.secondary',
       }}
     >
-      <Toolbar sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Toolbar sx={{ display: 'flex', justifyContent: isListingsPage ? 'space-between' : 'space-between', alignItems: 'center' }}>
         {/* Left side */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1 }}>
           <Button
@@ -65,49 +94,57 @@ const Header = () => {
           </Button>
         </Box>
 
-        {/* Center: Search */}
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-          <Box
-            sx={{
-              position: 'relative',
-              borderRadius: 1,
-              bgcolor: 'search.background',
-              '&:hover': {
-                bgcolor: (theme) => alpha(theme.palette.search.background, 0.8),
-              },
-              width: { md: 350, lg: 400 },
-            }}
-          >
+        {/* Center: Search - only show if not on listings page */}
+        {!isListingsPage && (
+          <Box sx={{ display: 'flex', justifyContent: 'center' }}>
             <Box
+              component="form"
+              onSubmit={handleSearchSubmit}
               sx={{
-                padding: (theme) => theme.spacing(0, 2),
-                height: '100%',
-                position: 'absolute',
-                pointerEvents: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                position: 'relative',
+                borderRadius: 1,
+                bgcolor: 'search.background',
+                '&:hover': {
+                  bgcolor: (theme) => alpha(theme.palette.search.background, 0.8),
+                },
+                width: { md: 350, lg: 400 },
               }}
             >
-              <SearchIcon sx={{ color: 'search.text' }} />
-            </Box>
-            <InputBase
-              placeholder="Search…"
-              inputProps={{ 'aria-label': 'search' }}
-              sx={(theme) => ({
-                color: 'search.text',
-                width: '100%',
-                '& .MuiInputBase-input': {
-                  padding: theme.spacing(1, 1, 1, 0),
-                  paddingLeft: `calc(1em + ${theme.spacing(4)})`,
-                  transition: theme.transitions.create('width'),
-                  width: '100%',
+              <Box
+                sx={{
+                  padding: (theme) => theme.spacing(0, 2),
+                  height: '100%',
+                  position: 'absolute',
+                  pointerEvents: 'auto',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+                onClick={handleSearchIconClick}
+              >
+                <SearchIcon sx={{ color: 'search.text' }} />
+              </Box>
+              <InputBase
+                placeholder="Search cars, models, makes..."
+                inputProps={{ 'aria-label': 'search' }}
+                value={searchQuery}
+                onChange={handleSearchChange}
+                sx={(theme) => ({
                   color: 'search.text',
-                },
-              })}
-            />
+                  width: '100%',
+                  '& .MuiInputBase-input': {
+                    padding: theme.spacing(1, 1, 1, 0),
+                    paddingLeft: `calc(1em + ${theme.spacing(4)})`,
+                    transition: theme.transitions.create('width'),
+                    width: '100%',
+                    color: 'search.text',
+                  },
+                })}
+              />
+            </Box>
           </Box>
-        </Box>
+        )}
 
         {/* Right side: FAQ, Sell, Login/User */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, justifyContent: 'flex-end' }}>

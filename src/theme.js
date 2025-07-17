@@ -8,7 +8,7 @@ const theme = createTheme({
         },
         background: {
             main: '#ffffff',
-            secondary: '#F2F4F8', // light gray for secondary background
+            secondary: '#f5f5f5', // component highlight background
         },
         search: {
             background: '#F2F4F8', // light gray for search background

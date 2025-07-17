@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link, FormControlLabel, Checkbox, FormHelperText } from '@mui/material';
+import React, { useState } from 'react';
+import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link, FormControlLabel, Checkbox, FormHelperText, Autocomplete } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useRef } from 'react';
+import { CAR_MAKES, POPULAR_MAKES } from '../../../constants/carData';
 
 function ListingWizard() {
   //declaring our constants or better our states
@@ -12,7 +12,7 @@ function ListingWizard() {
     make: '',
     model: '',
     kilometers: '',
-    modelyear: '',
+    modelyear: '',  
     transmission: 'manual',
     fueltype: 'petrol',
     power: '',
@@ -31,6 +31,7 @@ function ListingWizard() {
   });
   const [message, setMessage] = useState('');
   const [formErrors, setFormErrors] = useState({});
+  const [validationErrors, setValidationErrors] = useState({});
   const [optionsInput, setOptionsInput] = useState('');
   const [issuesInput, setIssuesInput] = useState('');
   const [maintenanceHistory, setMaintenanceHistory] = useState([{ date: '', description: '' }]);
@@ -47,16 +48,29 @@ function ListingWizard() {
     mechanicalImages: [],
     otherImages: []
   });
+
+  // Drag and drop states
+  const [dragStates, setDragStates] = useState({
+    exteriorImages: false,
+    interiorImages: false,
+    serviceDocuments: false,
+    mechanicalImages: false,
+    otherImages: false
+  });
+
   const carMakes = [
-    "Audi", "BMW", "Chevrolet", "Citroën", "Dacia", "Fiat", "Ford", "Honda", "Hyundai", "Jaguar",
-    "Jeep", "Kia", "Lexus", "Mazda", "Mercedes-Benz", "Mini", "Mitsubishi", "Nissan", "Opel",
-    "Peugeot", "Porsche", "Renault", "Seat", "Škoda", "Smart", "Subaru", "Suzuki", "Tesla",
-    "Toyota", "Volkswagen", "Volvo"
+    // Show popular makes first (already sorted in carData.js)
+    ...POPULAR_MAKES,
+    // Then a separator
+    "──────────",
+    // Then all other makes sorted alphabetically
+    ...CAR_MAKES.filter(make => !POPULAR_MAKES.includes(make)).sort()
   ];
+
   //constants to handle the maintenance histroy entry
   const handleMaintenanceChange = (idx, field, value) => {
     const updated = maintenanceHistory.map((entry, i) =>
-      i === idx ? { ...entry, [field]: value } : entry
+        i === idx ? { ...entry, [field]: value } : entry
     );
     setMaintenanceHistory(updated);
     setFormData({ ...formData, maintenanceHistory: updated });
@@ -70,6 +84,54 @@ function ListingWizard() {
     const updated = maintenanceHistory.filter((_, i) => i !== idx);
     setMaintenanceHistory(updated);
     setFormData({ ...formData, maintenanceHistory: updated });
+  };
+
+  // Validation functions for numeric fields
+  const validateWholeNumber = (value, fieldName, min = 0, max = null) => {
+    if (!value || value.toString().trim() === '') {
+      return null; // Don't show error for empty fields until user interacts
+    }
+
+    // Check for symbols and non-numeric characters
+    if (!/^\d+$/.test(value.toString())) {
+      return `${fieldName} must contain only whole numbers (no decimals, symbols, or letters).`;
+    }
+
+    const num = parseInt(value, 10);
+
+    if (isNaN(num)) {
+      return `${fieldName} must be a valid number.`;
+    }
+
+    if (num < min) {
+      return `${fieldName} must be at least ${min}.`;
+    }
+
+    if (max !== null && num > max) {
+      return `${fieldName} must not exceed ${max}.`;
+    }
+
+    return null; // Valid
+  };
+
+  const validateNumericField = (name, value) => {
+    switch (name) {
+      case 'kilometers':
+        return validateWholeNumber(value, 'Kilometers', 0, 10000000);
+      case 'modelyear':
+        return validateWholeNumber(value, 'Model Year', 1886, new Date().getFullYear());
+      case 'power':
+        return validateWholeNumber(value, 'Power', 1, 2000);
+      case 'thresholdPrice':
+        return validateWholeNumber(value, 'Threshold Price', 0, 1000000);
+      default:
+        return null;
+    }
+  };
+
+  // Check if any validation errors exist
+  const hasValidationErrors = () => {
+    return Object.values(validationErrors).some(error => error !== null && error !== '');
   };
 
   // two constants to upload images to cloudinary
@@ -95,72 +157,111 @@ function ListingWizard() {
     }
   };
   const uploadImages = async (files, category) => {
-      console.log(`[uploadImages] Uploading files for ${category}:`, files);
-      const BATCH_SIZE = 3; // Upload 3 images at a time
-      const urls = [];
-      
-      for (let i = 0; i < files.length; i += BATCH_SIZE) {
-        const batch = files.slice(i, i + BATCH_SIZE);
-        const batchPromises = batch.map(async (file, batchIndex) => {
-          const fileIndex = i + batchIndex;
+    console.log(`[uploadImages] Uploading files for ${category}:`, files);
+    const BATCH_SIZE = 3; // Upload 3 images at a time
+    const urls = [];
+
+    for (let i = 0; i < files.length; i += BATCH_SIZE) {
+      const batch = files.slice(i, i + BATCH_SIZE);
+      const batchPromises = batch.map(async (file, batchIndex) => {
+        const fileIndex = i + batchIndex;
+        try {
+          const url = await uploadImage(file, category, fileIndex);
+          return { success: true, url, index: fileIndex };
+        } catch (err) {
+          console.error(`Error uploading ${category} [${fileIndex}]:`, err);
+          return { success: false, error: err.message, index: fileIndex, file };
+        }
+      });
+
+      const batchResults = await Promise.all(batchPromises);
+
+      // Process batch results
+      for (const result of batchResults) {
+        if (result.success) {
+          urls.push(result.url);
+        } else {
+          // Retry failed upload once
           try {
-            const url = await uploadImage(file, category, fileIndex);
-            return { success: true, url, index: fileIndex };
-          } catch (err) {
-            console.error(`Error uploading ${category} [${fileIndex}]:`, err);
-            return { success: false, error: err.message, index: fileIndex, file };
-          }
-        });
-        
-        const batchResults = await Promise.all(batchPromises);
-        
-        // Process batch results
-        for (const result of batchResults) {
-          if (result.success) {
-            urls.push(result.url);
-          } else {
-            // Retry failed upload once
-            try {
-              console.log(`[uploadImages] Retrying ${category} [${result.index}]`);
-              const retryUrl = await uploadImage(result.file, category, result.index);
-              urls.push(retryUrl);
-            } catch (retryErr) {
-              setMessage(`Failed to upload image ${result.index + 1} in ${category}: ${retryErr.message}`);
-              throw retryErr;
-            }
+            console.log(`[uploadImages] Retrying ${category} [${result.index}]`);
+            const retryUrl = await uploadImage(result.file, category, result.index);
+            urls.push(retryUrl);
+          } catch (retryErr) {
+            setMessage(`Failed to upload image ${result.index + 1} in ${category}: ${retryErr.message}`);
+            throw retryErr;
           }
         }
-        
-        // Update progress message
-        const completedCount = Math.min(i + BATCH_SIZE, files.length);
-        setMessage(`Uploading ${category}... ${completedCount}/${files.length} completed`);
       }
-      
-      return urls;
+
+      // Update progress message
+      const completedCount = Math.min(i + BATCH_SIZE, files.length);
+      setMessage(`Uploading ${category}... ${completedCount}/${files.length} completed`);
+    }
+
+    return urls;
   };
   // function to count images and return a color later used for the traffic light circles
   const countImages = (count, min) => {
-      if (count >= min) return 'green';
-      if (count >= min / 2) return 'yellow';
-      return 'red';
+    if (count >= min) return 'green';
+    if (count >= min / 2) return 'yellow';
+    return 'red';
   };
+
   //handle image change for each category including allowed file types and error handling
   const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-  const handleImageChange = (e, category) => {
-    const files = Array.from(e.target.files);
+
+  const processFiles = (files, category) => {
     const validFiles = [];
     for (const file of files) {
       if (!allowedTypes.includes(file.type)) {
         setMessage(`Invalid file type for ${category}: ${file.name}. Only JPEG and PNG are allowed.`);
-      }else {
+      } else {
         validFiles.push(file);
       }
     }
-    setImageFiles(prev => ({
-      ...prev,
-      [category]: [...prev[category], ...validFiles]
-    }));
+    if (validFiles.length > 0) {
+      setImageFiles(prev => ({
+        ...prev,
+        [category]: [...prev[category], ...validFiles]
+      }));
+    }
   };
+
+  const handleImageChange = (e, category) => {
+    const files = Array.from(e.target.files);
+    processFiles(files, category);
+  };
+
+  // Drag and drop handlers
+  const handleDragEnter = (e, category) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragStates(prev => ({ ...prev, [category]: true }));
+  };
+
+  const handleDragLeave = (e, category) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // Only set drag state to false if we're leaving the drop zone entirely
+    if (!e.currentTarget.contains(e.relatedTarget)) {
+      setDragStates(prev => ({ ...prev, [category]: false }));
+    }
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e, category) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragStates(prev => ({ ...prev, [category]: false }));
+
+    const files = Array.from(e.dataTransfer.files);
+    processFiles(files, category);
+  };
+
   //with this constant we can remove uploaded images before submiting the form
   const handleRemoveImage = (category, idx) => {
     setImageFiles(prev => ({
@@ -168,18 +269,33 @@ function ListingWizard() {
       [category]: prev[category].filter((_, i) => i !== idx)
     }));
   };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    // Update form data
     setFormData({
       ...formData,
       [name]: value
     });
+
+    // Clear form errors
     setFormErrors({
       ...formErrors,
-      [name]: validateField(name, value)
+      [name]: ''
+    });
+
+    // Real-time validation for numeric fields
+    const numericFields = ['kilometers', 'modelyear', 'power', 'thresholdPrice'];
+    if (numericFields.includes(name)) {
+      const validationError = validateNumericField(name, value);
+      setValidationErrors({
+        ...validationErrors,
+        [name]: validationError
+      });
     }
-    )
   };
+
   const handleCheckboxChange = (e) => {
     setChecked(e.target.checked);
     if (e.target.checked) {
@@ -219,13 +335,13 @@ function ListingWizard() {
     if (!formData.options || formData.options.length === 0) {
       errors.options = 'At least one option must be provided.';
     }
-    
+
     if (!formData.options.every(opt => opt.trim().length > 2)) {
       errors.options = 'Each option must be at least 3 characters long.';
     }
     if (
-      !Array.isArray(formData.maintenanceHistory) ||
-      !formData.maintenanceHistory.every(entry => entry.description && entry.description.length >= 5)
+        !Array.isArray(formData.maintenanceHistory) ||
+        !formData.maintenanceHistory.every(entry => entry.description && entry.description.length >= 5)
     ) {
       errors.maintenanceHistory = 'Each maintenance entry must have a description of at least 5 characters.';
     }
@@ -238,36 +354,20 @@ function ListingWizard() {
         errors.issuesAndWear = 'The issue or wear section must be between 5 and 200 characters long.';
       }
     }
-    //TODO: set image constraints live
-    /*
-    if (formData.exteriorImages.length < 10) {
-      errors.exteriorImages = 'At least 10 exterior images are required.';
+    if (!formData.endDate) {
+      errors.endDate = 'End date is required.';
     }
-    /*
-    if (formData.interiorImages.length < 10) {
-      errors.interiorImages = 'At least 10 interior images are required.';
-    }
-    if (formData.serviceDocuments.length < 1) {
-      errors.serviceDocuments = 'At least 1 service document image is required.';
-    }
-    */
-    if (isNaN(formData.thresholdPrice)  ) {
+    if (isNaN(formData.thresholdPrice)) {
       errors.thresholdPrice = 'Threshold price must be a positive number.';
     }
     return errors;
   };
-  const validateField = (name, value) => {
-    // Create a copy of formData with the updated field value
-    const updatedFormData = { ...formData, [name]: value };
-    // Run the full validate function
-    const errors = validate(updatedFormData);
-    // Return only the error for the specific field
-    return errors[name] || '';
-  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const errors = validate();
     setFormErrors(errors);
+
     if (formErrors.title || formErrors.description) {
       informationRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -288,9 +388,9 @@ function ListingWizard() {
       setCheckboxError('You must agree to continue.');
       return;
     }
-    // TODO: debug thresholdPrice as there are currently no requirements for this value
-    if (formErrors.thresholdPrice) {
+    if (formErrors.thresholdPrice || formErrors.endDate) {
       auctionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
     }
     if (Object.keys(errors).length > 0) {
       return;
@@ -343,7 +443,7 @@ function ListingWizard() {
           'Content-Type': 'application/json',
           ...(token && { Authorization: `Bearer ${token}` })
         },
-        
+
         body: JSON.stringify(payload)
       });
       let data;
@@ -355,7 +455,7 @@ function ListingWizard() {
         setMessage('Server error: ' + text);
         return;
       }
-      
+
       // After correct response reset all submitted values
       if (response.ok) {
         setMessage('Car listing submitted successfully!');
@@ -391,6 +491,7 @@ function ListingWizard() {
         });
         setOptionsInput('');
         setIssuesInput('');
+        setChecked(false);
       } else {
         setMessage(`Error: ${data.message || response.statusText}`);
       }
@@ -399,607 +500,710 @@ function ListingWizard() {
       setMessage('Failed to create car listing');
     }
   };
+
+  // Component for drag and drop upload area
+  const DropZone = ({ category, title, minImages, children }) => {
+    const isDragging = dragStates[category];
+
+    return (
+        <Box
+            mb={2}
+            borderRadius={2}
+            border={2}
+            borderColor={isDragging ? 'black' : 'grey.300'}
+            bgcolor={isDragging ? 'action.hover' : 'transparent'}
+            p={2}
+            onDragEnter={(e) => handleDragEnter(e, category)}
+            onDragLeave={(e) => handleDragLeave(e, category)}
+            onDragOver={handleDragOver}
+            onDrop={(e) => handleDrop(e, category)}
+            sx={{
+              transition: 'all 0.2s ease-in-out',
+              cursor: 'pointer',
+              '&:hover': {
+                borderColor: 'grey.600',
+                bgcolor: 'action.hover'
+              }
+            }}
+        >
+          <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
+            <Typography variant="subtitle1">{title} {minImages && `(min. ${minImages})`}</Typography>
+            {isDragging && (
+                <Typography variant="body2" color="company.main" fontWeight="bold">
+                  Drop images here!
+                </Typography>
+            )}
+          </Box>
+
+          <Box mb={2}>
+            <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => handleImageChange(e, category)}
+                style={{ marginBottom: '8px' }}
+            />
+            <Typography variant="body2" color="text.secondary">
+              or drag and drop images here
+            </Typography>
+          </Box>
+
+          {children}
+        </Box>
+    );
+  };
+
   if (!user || !user.email) {
     return (
-      <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-        <h1>Please log in to create a car listing.</h1>
-      </div>
+        <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+          <h1>Please log in to create a car listing.</h1>
+        </div>
     );
   }
   return (
-    <>
-      <h1 style={{ textAlign: 'center', marginTop: '2rem' }}>
-        Ready to sell your car? List it now!
-      </h1>
+      <>
+        <h1 style={{ textAlign: 'center', marginTop: '2rem' }}>
+          Ready to sell your car? List it now!
+        </h1>
 
-      <div>
-        <h2 style={{ textAlign: 'center' }}>Create a Car Listing</h2>
-        <form onSubmit={handleSubmit} noValidate style={{ maxWidth: '600px', margin: '0 auto' }}>
-          {/* Box for Basic Information */}
-          <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
-            <Typography variant="h6" mb={2}>Basic Information</Typography>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box width={200} mr={2} ref={informationRef}>
-                <Typography variant="caption">A short, catchy title for your listing.</Typography>
-              </Box>
-              <TextField
-                name="title"
-                label="Title *"
-                value={formData.title}
-                onChange={handleChange}
-                error={!!formErrors.title}
-                helperText={formErrors.title}
-                fullWidth
-                sx={{ ml: 2 }}
-              />
-            </Box>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box width={200} mr={2}>
-                <Typography variant="caption">Describe your car in detail.</Typography>
-              </Box>
-              <TextField
-                name="description"
-                label="Description *"
-                value={formData.description}
-                onChange={handleChange}
-                multiline
-                rows={3}
-                error={!!formErrors.description}
-                helperText={formErrors.description}
-                fullWidth
-                sx={{ ml: 2 }}
-              />
-            </Box>
-          </Box>
-          <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
-            <Typography variant="h5" mb={0}>Car Details</Typography>
-            <Typography variant="h7" mb={4}>Add all facts and features of your car.</Typography>
-            <Box display="flex" alignItems="center" mb={2} ref={detailRefTop}>
-              <Box width={200} mr={2}>
-                <Typography variant="caption">Make</Typography>
-              </Box>
-              <FormControl fullWidth error={!!formErrors.make}>
-                <InputLabel id="make-label">Make *</InputLabel>
-                <Select
-                  labelId="make-label"
-                  name="make"
-                  value={formData.make}
-                  label="Make *"
-                  onChange={handleChange}
-                >
-                  {carMakes.map(make => (
-                    <MenuItem key={make} value={make}>{make}</MenuItem>
-                  ))}
-                </Select>
-                {formErrors.make && <FormHelperText>{formErrors.make}</FormHelperText>}
-              </FormControl>
-            </Box>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box width={200} mr={2}>
-                <Typography variant="caption">Model</Typography>
-              </Box>
-              <TextField
-                name="model"
-                label="Model *"
-                value={formData.model}
-                onChange={handleChange}
-                error={!!formErrors.model}
-                helperText={formErrors.model}
-                fullWidth
-              />
-            </Box>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box width={200} mr={2}>
-                <Typography variant="caption">How many kilometers has your car run?</Typography>
-              </Box>
-              <TextField
-                name="kilometers"
-                label="Kilometers"
-                type="number"
-                value={formData.kilometers}
-                onChange={handleChange}
-                required
-                error={!!formErrors.kilometers}
-                helperText={formErrors.kilometers}
-                fullWidth
-              />
-            </Box>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box width={200} mr={2}>
-                <Typography variant="caption">In what year was your car built?</Typography>
-              </Box>
-              <TextField
-                name="modelyear"
-                label="Model Year"
-                type="number"
-                value={formData.modelyear}
-                onChange={handleChange}
-                required
-                error={!!formErrors.modelyear}
-                helperText={formErrors.modelyear}
-                fullWidth
-              />
-            </Box>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box width={200} mr={2}>
-                <Typography variant="caption"><b>What kind of transmission does your car have?</b></Typography>
-              </Box>
-              <FormControl fullWidth>
-                <InputLabel id="transmission-label">Transmission</InputLabel>
-                <Select
-                  labelId="transmission-label"
-                  name="transmission"
-                  value={formData.transmission}
-                  label="Transmission"
-                  onChange={handleChange}
-                >
-                  <MenuItem value="manual">Manual</MenuItem>
-                  <MenuItem value="automatic">Automatic</MenuItem>
-                  <MenuItem value="other">Other</MenuItem>
-                </Select>
-              </FormControl>
-            </Box>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box width={200} mr={2}>
-                <Typography variant="caption"><b>Fuel Type</b></Typography>
-              </Box>
-              <FormControl fullWidth>
-                <InputLabel id="fueltype-label">Fuel Type</InputLabel>
-                <Select
-                  labelId="fueltype-label"
-                  name="fueltype"
-                  value={formData.fueltype}
-                  label="Fuel Type"
-                  onChange={handleChange}
-                >
-                  <MenuItem value="petrol">Petrol</MenuItem>
-                  <MenuItem value="diesel">Diesel</MenuItem>
-                  <MenuItem value="electric">Electric</MenuItem>
-                  <MenuItem value="hybrid">Hybrid</MenuItem>
-                </Select>
-              </FormControl>
-            </Box>
-            <Box display="flex" alignItems="center" mb={2}>
-              <Box width={200} mr={2}>
-                <Typography variant="caption"><b>State your cars horsepower.</b></Typography>
-              </Box>
-              <TextField
-                name="power"
-                label="Power (in HP)"
-                type="number"
-                value={formData.power}
-                onChange={handleChange}
-                required
-                error={!!formErrors.power}
-                helperText={formErrors.power}
-                fullWidth
-              />
-            </Box>
-            <Box display="flex" alignItems="center" mb={2} ref={detailRefBottom}>
-              <Box width={200} >
-                <Typography variant="caption" mb={1}><b>Options</b></Typography> <br />
-                <Typography variant="caption">Provide a list of options included in your car.</Typography>
-              </Box>
-              <TextField
-                name="options"
-                label="Options (comma seperated)"
-                value={optionsInput}
-                onChange={e => {
-                  setOptionsInput(e.target.value);
-                  setFormData({
-                    ...formData,
-                    options: e.target.value.split(',').map(opt => opt.trim()).filter(Boolean)
-                  });
-                }}
-                required
-                multiline
-                rows={3}
-                error={!!formErrors.options}
-                helperText={formErrors.options}
-                fullWidth
-                sx={{ ml: 2 }}
-                />  
-            </Box> 
-              
-            <Box fullWidth display="flex"  flexDirection="column" mb={2}>
-                <Typography variant="subtitle2"><b>Maintenance History Entry</b><br/></Typography> 
-                <Typography variant="caption">Add a date and description of the maintenance work done on your car.</Typography>
-              </Box>
-          {maintenanceHistory.map((entry, idx) => (
-              <Box display="flex" alignItems="center" mb={2} gap={2} key={idx} width={900}minWidth={900} maxWidth={900}> 
-              <TextField
-                label="Date"
-                type="date"
-                required
-                value={entry.date}
-                onChange={e => handleMaintenanceChange(idx, 'date', e.target.value)}
-                InputLabelProps={{ shrink: true }}
-                sx={{ ml: 2, width: 190 }} // Set width here
-
-              />
-              <TextField
-                label="Description"
-                required
-                value={entry.description}
-                error={!!formErrors.maintenanceHistory}
-                helperText={formErrors.maintenanceHistory}
-                onChange={e => handleMaintenanceChange(idx, 'description', e.target.value)}
-                sx={{ ml: 2, width: 210 }}
-              />
-              <Button variant="contained" color="company"sx={{
-                 mb: 3, py: 1, fontWeight: 'bold', color: '#fff'}} onClick={() => removeMaintenanceEntry(idx)} disabled={maintenanceHistory.length === 1}>Remove</Button>
-            </Box>
-          ))}
-          <Button
-              color="company"
-              variant="contained"
-              sx={{
-                 mb: 3, py: 1, fontWeight: 'bold', color: '#fff'
-              }}
-              onClick={addMaintenanceEntry}
-              >Add Maintenance Entry</Button>
-          <Box display="flex" alignItems="center" mb={2}>
-              <Box width={200} >
-                <Typography variant="caption" mb={1}><b>Issues & Wear</b></Typography> <br />
-                <Typography variant="caption">Provide a list of any issues and wear known for this car.</Typography>
-              </Box>
-              <TextField
-                name="issuesAndWear"
-                label="Issues & Wear"
-                value={issuesInput}
-                onChange={e => {
-                  setIssuesInput(e.target.value);
-                  setFormData({
-                    ...formData,
-                    issuesAndWear: e.target.value.split(',').map(item => item.trim()).filter(Boolean)
-                  });
-                }}
-                multiline
-                rows={3}
-                error={!!formErrors.issuesAndWear}
-                helperText={formErrors.issuesAndWear}
-                fullWidth
-                sx={{ ml: 2 }}
-                />  
-          </Box>  
-        </Box>
-          {/*Upload pictures of your car; shows threshold with traffic light colors for each category, preview of pictures and ability to remove pictures*/}
-          <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
-            <Typography variant="h5" mb={0}>Upload Pictures</Typography>
-            <Typography variant="caption" mb={8}>
-              Here you can upload images from your car. They represent your listing and have to meet CarHammer’s quality standards.If they don’t meet our standards the listing won’t be accepted. You have to take pictures from exterior, interior and pictures of certificates.
-              For each of those categories a certain amount of pictures is required. For further information see:
-              <Link href='#'>CarHammer image guide</Link> <br />
-            </Typography>
-            {/*"check the amount of images you uploaded"*/}
-            <Box display="flex"  mt={5} alignItems="center" justifyContent="center" mb={2} ref={pictureRef}>
-              <Box display="flex" alignItems="center" flexWrap="wrap">
-                <Box minWidth={50} >
-                  <Typography variant="subtitle2" mt={1} mr={1}>Exterior<br />Images</Typography> 
-                </Box>  
-                <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
-                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.exteriorImages.length, 10)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
-                  </Box>                  
-                  <Typography variant="caption">{imageFiles.exteriorImages.length}/ 10</Typography>
-                </Box>
-              </Box>
-              <Box display="flex" alignItems="center" flexWrap="wrap">
-                <Box minWidth={50} >
-                  <Typography variant="subtitle2" mt={1} mr={1}>Interior<br />Images</Typography> 
-                </Box>  
-                <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
-                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.interiorImages.length, 10)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
-                  </Box>                  
-                  <Typography variant="caption">{imageFiles.interiorImages.length}/ 10</Typography>
-                </Box>
-              </Box>
-              <Box display="flex" alignItems="center" flexWrap="wrap">
-                <Box minWidth={50} >
-                  <Typography variant="subtitle2" mt={1} mr={1}>Service<br />Documents</Typography> 
-                </Box>  
-                <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
-                  <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.serviceDocuments.length, 1)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
-                  </Box>                  
-                  <Typography variant="caption">{imageFiles.serviceDocuments.length}/ 1</Typography>
-                </Box>
-              </Box>
-            </Box>
-            <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
-              <Typography variant="subtitle1" mb={1}>Exterior Images (min. 10)</Typography>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) => handleImageChange(e, 'exteriorImages')}
-                />
-              <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.exteriorImages.map((file, idx) => (
-                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
-                    <img
-                      src={URL.createObjectURL(file)}
-                      alt="preview"
-                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
-                    />
-                    {/*Button to remove image; just a simple red x --> this is repeated for all other images */}
-                    <Button
-                      size="small"
-                      onClick={() => handleRemoveImage('exteriorImages', idx)}
-                      sx={{
-                        position: 'absolute',
-                        top: 0,
-                        right: 0,
-                        minWidth: 0,
-                        width: 24,
-                        height: 24,
-                        padding: 0,
-                        bgcolor: 'rgba(255,255,255,0.7)',
-                        color: 'red',
-                        fontWeight: 'bold',
-                        zIndex: 1,
-                      }}
-                    >
-                      ×
-                    </Button>
-                  </Box>
-                ))}
-                <Box mb={2}>
-                  {formErrors.exteriorImages && ( 
-                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
-                      {formErrors.exteriorImages}
-                    </Typography>
-                  )}
-                </Box>
-              </Box>
-
-            </Box>
-            <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
-              <Typography variant="subtitle1" mb={1}>Interior Images (min. 10)</Typography>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) => handleImageChange(e, 'interiorImages')}
-                />
-              <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.interiorImages.map((file, idx) => (
-                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
-                    <img
-                      src={URL.createObjectURL(file)}
-                      alt="preview"
-                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
-                    />
-                    <Button
-                      size="small"
-                      onClick={() => handleRemoveImage('interiorImages', idx)}
-                      sx={{
-                        position: 'absolute',
-                        top: 0,
-                        right: 0,
-                        minWidth: 0,
-                        width: 24,
-                        height: 24,
-                        padding: 0,
-                        bgcolor: 'rgba(255,255,255,0.7)',
-                        color: 'red',
-                        fontWeight: 'bold',
-                        zIndex: 1,
-                      }}
-                    >
-                      ×
-                    </Button>
-                  </Box>
-                ))}
-                <Box mb={2}>
-                  {formErrors.interiorImages && ( 
-                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
-                      {formErrors.interiorImages}
-                    </Typography>
-                  )}
-                </Box>
-              </Box>
-            </Box>
-            <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
-              <Typography variant="subtitle1" mb={1}>Service Documents (min. 1)</Typography>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) => handleImageChange(e, 'serviceDocuments')}
-                />
-              <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.serviceDocuments.map((file, idx) => (
-                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
-                    <img
-                      src={URL.createObjectURL(file)}
-                      alt="preview"
-                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
-                    />
-                    <Button
-                      size="small"
-                      onClick={() => handleRemoveImage('serviceDocuments', idx)}
-                      sx={{
-                        position: 'absolute',
-                        top: 0,
-                        right: 0,
-                        minWidth: 0,
-                        width: 24,
-                        height: 24,
-                        padding: 0,
-                        bgcolor: 'rgba(255,255,255,0.7)',
-                        color: 'red',
-                        fontWeight: 'bold',
-                        zIndex: 1,
-                      }}
-                    >
-                      ×
-                    </Button>
-                  </Box>
-                ))}
-                <Box mb={2}>
-                  {formErrors.serviceDocuments && ( 
-                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
-                      {formErrors.serviceDocuments}
-                    </Typography>
-                  )}
-                </Box>
-              </Box>
-            </Box>
-            <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
-              <Typography variant="subtitle1" mb={1}>Mechanical Images (optional)</Typography>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) => handleImageChange(e, 'mechanicalImages')}
-                />
-              <Box display="flex" flexWrap="wrap" mt={1}>
-                  {imageFiles.mechanicalImages.map((file, idx) => (
-                    <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
-                      <img
-                        src={URL.createObjectURL(file)}
-                        alt="preview"
-                        style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
-                      />
-                      <Button
-                        size="small"
-                        onClick={() => handleRemoveImage('mechanicalImages', idx)}
-                        sx={{
-                          position: 'absolute',
-                          top: 0,
-                          right: 0,
-                          minWidth: 0,
-                          width: 24,
-                          height: 24,
-                          padding: 0,
-                          bgcolor: 'rgba(255,255,255,0.7)',
-                          color: 'red',
-                          fontWeight: 'bold',
-                          zIndex: 1,
-                        }}
-                      >
-                        ×
-                      </Button>
-                    </Box>
-                  ))}
-                </Box>
-            </Box>
-            <Box mb={2} borderRadius={2} border={1} borderColor="grey.300" p={2}>
-              <Typography variant="subtitle1" mb={1}>other Images (optional)</Typography>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) => handleImageChange(e, 'otherImages')}
-                />
-              <Box display="flex" flexWrap="wrap" mt={1}>
-                {imageFiles.otherImages.map((file, idx) => (
-                  <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
-                    <img
-                      src={URL.createObjectURL(file)}
-                      alt="preview"
-                      style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
-                    />
-                    <Button
-                      size="small"
-                      onClick={() => handleRemoveImage('otherImages', idx)}
-                      sx={{
-                        position: 'absolute',
-                        top: 0,
-                        right: 0,
-                        minWidth: 0,
-                        width: 24,
-                        height: 24,
-                        padding: 0,
-                        bgcolor: 'rgba(255,255,255,0.7)',
-                        color: 'red',
-                        fontWeight: 'bold',
-                        zIndex: 1,
-                      }}
-                    >
-                      ×
-                    </Button>
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-            </Box>
+        <div>
+          <h2 style={{ textAlign: 'center' }}>Create a Car Listing</h2>
+          <form onSubmit={handleSubmit} noValidate style={{ maxWidth: '600px', margin: '0 auto' }}>
+            {/* Box for Basic Information */}
             <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
-              <Typography variant="h5" mb={1}>Auction Details</Typography>
-              <Typography variant="h7" mb={1}>Configure your English Auction</Typography>
-              <Box display="flex" alignItems="center" mb={2} mt={2} ref={auctionRef}>
-                <Box width={200} mr={2}>
-                  <Typography variant="caption">Enter a treshhold your auction has to reach.</Typography>
+              <Typography variant="h6" mb={2}>Basic Information</Typography>
+              <Box display="flex" alignItems="center" mb={2}>
+                <Box width={200} mr={2} ref={informationRef}>
+                  <Typography variant="caption" fontWeight="bold">A short, catchy title for your listing.</Typography>
                 </Box>
                 <TextField
-                  name="thresholdPrice"
-                  label="Threshold Price"
-                  type="number"
-                  value={formData.thresholdPrice}
-                  onChange={handleChange}
-                  error={!!formErrors.thresholdPrice}
-                  helperText={formErrors.thresholdPrice}
-                  fullWidth
+                    name="title"
+                    label="Title *"
+                    value={formData.title}
+                    onChange={handleChange}
+                    error={!!formErrors.title}
+                    helperText={formErrors.title}
+                    fullWidth
+                    sx={{ ml: 2 }}
                 />
               </Box>
               <Box display="flex" alignItems="center" mb={2}>
                 <Box width={200} mr={2}>
-                  <Typography variant="caption">End date of your auction</Typography>
+                  <Typography variant="caption" fontWeight="bold">Describe your car in detail.</Typography>
                 </Box>
                 <TextField
-                  name="endDate"
-                  label="End Date *"
-                  type="date"
-                  value={formData.endDate}
-                  onChange={handleChange}
-                  error={!!formErrors.endDate}
-                  helperText={formErrors.endDate}
-                  InputLabelProps={{ shrink: true }}
-                  fullWidth
+                    name="description"
+                    label="Description *"
+                    value={formData.description}
+                    onChange={handleChange}
+                    multiline
+                    rows={3}
+                    error={!!formErrors.description}
+                    helperText={formErrors.description}
+                    fullWidth
+                    sx={{ ml: 2 }}
+                />
+              </Box>
+            </Box>
+            <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+              <Typography variant="h5" mb={0}>Car Details</Typography>
+              <Typography variant="h7" mb={4}>Add all facts and features of your car.</Typography>
+              <Box display="flex" alignItems="center" mb={2} ref={detailRefTop}>
+                <Box width={200} mr={2}>
+                  <Typography variant="caption" fontWeight="bold">Make</Typography>
+                </Box>
+                <Autocomplete
+                    options={carMakes}
+                    value={formData.make}
+                    onChange={(event, newValue) => {
+                      // Don't allow selection of the separator
+                      if (newValue === "──────────") return;
+
+                      setFormData({
+                        ...formData,
+                        make: newValue || ''
+                      });
+                      setFormErrors({
+                        ...formErrors,
+                        make: ''
+                      });
+                    }}
+                    renderInput={(params) => (
+                        <TextField
+                            {...params}
+                            label="Make *"
+                            error={!!formErrors.make}
+                            helperText={formErrors.make}
+                        />
+                    )}
+                    renderOption={(props, option) => {
+                      // Render separator differently
+                      if (option === "──────────") {
+                        return (
+                            <Box
+                                key={option}
+                                sx={{
+                                  borderTop: 1,
+                                  borderColor: 'divider',
+                                  mx: 1,
+                                  mt: 1,
+                                  pointerEvents: 'none',
+                                  color: 'text.secondary',
+                                  fontSize: '0.75rem',
+                                  textAlign: 'center',
+                                  py: 0.5
+                                }}
+                            >
+                              All Makes
+                            </Box>
+                        );
+                      }
+
+                      // Highlight popular makes
+                      const isPopular = POPULAR_MAKES.includes(option);
+                      return (
+                          <Box
+                              component="li"
+                              {...props}
+                              key={option}
+                              sx={{
+                                fontWeight: isPopular ? 'bold' : 'normal',
+                                color: 'text.primary', // All options in black
+                              }}
+                          >
+                            {option}
+                          </Box>
+                      );
+                    }}
+                    freeSolo
+                    filterOptions={(options, params) => {
+                      const inputValue = params.inputValue.toLowerCase();
+
+                      // If no input, show all options
+                      if (!inputValue) return options;
+
+                      // Filter options based on input
+                      const filtered = options.filter(option =>
+                          option !== "──────────" &&
+                          option.toLowerCase().includes(inputValue)
+                      );
+
+                      // Add custom option if no exact match and not "Other"
+                      const hasExactMatch = filtered.some(option =>
+                          option.toLowerCase() === inputValue
+                      );
+
+                      if (!hasExactMatch && inputValue !== 'other' && inputValue.length > 1) {
+                        filtered.push(`Add "${params.inputValue}"`);
+                      }
+
+                      return filtered;
+                    }}
+                    ListboxProps={{
+                      style: {
+                        maxHeight: 200, // Limit height
+                        overflow: 'auto' // Make scrollable
+                      }
+                    }}
+                    fullWidth
+                />
+              </Box>
+              <Box display="flex" alignItems="center" mb={2}>
+                <Box width={200} mr={2}>
+                  <Typography variant="caption" fontWeight="bold">Model</Typography>
+                </Box>
+                <TextField
+                    name="model"
+                    label="Model *"
+                    value={formData.model}
+                    onChange={handleChange}
+                    error={!!formErrors.model}
+                    helperText={formErrors.model}
+                    fullWidth
+                />
+              </Box>
+              <Box display="flex" alignItems="flex-start" mb={2}>
+                <Box width={200} mr={2}>
+                  <Typography variant="caption" fontWeight="bold">Current mileage on the odometer</Typography>
+                </Box>
+                <TextField
+                    name="kilometers"
+                    label="Kilometers *"
+                    type="text"
+                    value={formData.kilometers}
+                    onChange={handleChange}
+                    error={!!formErrors.kilometers || !!validationErrors.kilometers}
+                    helperText={validationErrors.kilometers || formErrors.kilometers}
+                    fullWidth
+                />
+              </Box>
+              <Box display="flex" alignItems="flex-start" mb={2}>
+                <Box width={200} mr={2}>
+                  <Typography variant="caption" fontWeight="bold">Year the vehicle was manufactured</Typography>
+                </Box>
+                <TextField
+                    name="modelyear"
+                    label="Model Year *"
+                    type="text"
+                    value={formData.modelyear}
+                    onChange={handleChange}
+                    error={!!formErrors.modelyear || !!validationErrors.modelyear}
+                    helperText={validationErrors.modelyear || formErrors.modelyear}
+                    fullWidth
+                />
+              </Box>
+              <Box display="flex" alignItems="center" mb={2}>
+                <Box width={200} mr={2}>
+                  <Typography variant="caption" fontWeight="bold">What kind of transmission does your car have?</Typography>
+                </Box>
+                <FormControl fullWidth>
+                  <InputLabel id="transmission-label">Transmission</InputLabel>
+                  <Select
+                      labelId="transmission-label"
+                      name="transmission"
+                      value={formData.transmission}
+                      label="Transmission"
+                      onChange={handleChange}
+                  >
+                    <MenuItem value="manual">Manual</MenuItem>
+                    <MenuItem value="automatic">Automatic</MenuItem>
+                    <MenuItem value="other">Other</MenuItem>
+                  </Select>
+                </FormControl>
+              </Box>
+              <Box display="flex" alignItems="center" mb={2}>
+                <Box width={200} mr={2}>
+                  <Typography variant="caption" fontWeight="bold">Fuel Type</Typography>
+                </Box>
+                <FormControl fullWidth>
+                  <InputLabel id="fueltype-label">Fuel Type</InputLabel>
+                  <Select
+                      labelId="fueltype-label"
+                      name="fueltype"
+                      value={formData.fueltype}
+                      label="Fuel Type"
+                      onChange={handleChange}
+                  >
+                    <MenuItem value="petrol">Petrol</MenuItem>
+                    <MenuItem value="diesel">Diesel</MenuItem>
+                    <MenuItem value="electric">Electric</MenuItem>
+                    <MenuItem value="hybrid">Hybrid</MenuItem>
+                  </Select>
+                </FormControl>
+              </Box>
+              <Box display="flex" alignItems="flex-start" mb={2}>
+                <Box width={200} mr={2}>
+                  <Typography variant="caption" fontWeight="bold">Engine power in horsepower</Typography>
+                </Box>
+                <TextField
+                    name="power"
+                    label="Power (in HP) *"
+                    type="text"
+                    value={formData.power}
+                    onChange={handleChange}
+                    error={!!formErrors.power || !!validationErrors.power}
+                    helperText={validationErrors.power || formErrors.power}
+                    fullWidth
+                />
+              </Box>
+              <Box display="flex" alignItems="center" mb={2} ref={detailRefBottom}>
+                <Box width={200} >
+                  <Typography variant="caption" mb={1}><b>Options</b></Typography> <br />
+                  <Typography variant="caption">Provide a list of options included in your car.</Typography>
+                </Box>
+                <TextField
+                    name="options"
+                    label="Options (comma seperated) *"
+                    value={optionsInput}
+                    onChange={e => {
+                      setOptionsInput(e.target.value);
+                      setFormData({
+                        ...formData,
+                        options: e.target.value.split(',').map(opt => opt.trim()).filter(Boolean)
+                      });
+                    }}
+                    multiline
+                    rows={3}
+                    error={!!formErrors.options}
+                    helperText={formErrors.options}
+                    fullWidth
+                    sx={{ ml: 2 }}
+                />
+              </Box>
+
+              <Box fullWidth display="flex"  flexDirection="column" mb={2}>
+                <Typography variant="subtitle2"><b>Maintenance History Entry</b><br/></Typography>
+                <Typography variant="caption">Add a date and description of the maintenance work done on your car.</Typography>
+              </Box>
+              {maintenanceHistory.map((entry, idx) => (
+                  <Box display="flex" alignItems="center" mb={2} gap={2} key={idx} width={900}minWidth={900} maxWidth={900}>
+                    <TextField
+                        label="Date"
+                        type="date"
+                        required
+                        value={entry.date}
+                        onChange={e => handleMaintenanceChange(idx, 'date', e.target.value)}
+                        InputLabelProps={{ shrink: true }}
+                        sx={{ ml: 2, width: 190 }} // Set width here
+
+                    />
+                    <TextField
+                        label="Description"
+                        required
+                        value={entry.description}
+                        error={!!formErrors.maintenanceHistory}
+                        helperText={formErrors.maintenanceHistory}
+                        onChange={e => handleMaintenanceChange(idx, 'description', e.target.value)}
+                        sx={{ ml: 2, width: 210 }}
+                    />
+                    <Button variant="contained" color="company"sx={{
+                      mb: 3, py: 1, fontWeight: 'bold', color: '#fff'}} onClick={() => removeMaintenanceEntry(idx)} disabled={maintenanceHistory.length === 1}>Remove</Button>
+                  </Box>
+              ))}
+              <Button
+                  color="company"
+                  variant="contained"
+                  sx={{
+                    mb: 3, py: 1, fontWeight: 'bold', color: '#fff'
+                  }}
+                  onClick={addMaintenanceEntry}
+              >Add Maintenance Entry</Button>
+              <Box display="flex" alignItems="center" mb={2}>
+                <Box width={200} >
+                  <Typography variant="caption" mb={1}><b>Issues & Wear</b></Typography> <br />
+                  <Typography variant="caption">Provide a list of any issues and wear known for this car.</Typography>
+                </Box>
+                <TextField
+                    name="issuesAndWear"
+                    label="Issues & Wear"
+                    value={issuesInput}
+                    onChange={e => {
+                      setIssuesInput(e.target.value);
+                      setFormData({
+                        ...formData,
+                        issuesAndWear: e.target.value.split(',').map(item => item.trim()).filter(Boolean)
+                      });
+                    }}
+                    multiline
+                    rows={3}
+                    error={!!formErrors.issuesAndWear}
+                    helperText={formErrors.issuesAndWear}
+                    fullWidth
+                    sx={{ ml: 2 }}
+                />
+              </Box>
+            </Box>
+            {/*Upload pictures of your car; shows threshold with traffic light colors for each category, preview of pictures and ability to remove pictures*/}
+            <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+              <Typography variant="h5" mb={0}>Upload Pictures</Typography>
+              <Typography variant="caption" mb={8}>
+                Here you can upload images from your car. They represent your listing and have to meet CarHammer's quality standards.If they don't meet our standards the listing won't be accepted. You have to take pictures from exterior, interior and pictures of certificates.
+                For each of those categories a certain amount of pictures is required. For further information see:
+                <Link href='#'>CarHammer image guide</Link> <br />
+              </Typography>
+              {/*"check the amount of images you uploaded"*/}
+              <Box display="flex"  mt={5} alignItems="center" justifyContent="center" mb={2} ref={pictureRef}>
+                <Box display="flex" alignItems="center" flexWrap="wrap">
+                  <Box minWidth={50} >
+                    <Typography variant="subtitle2" mt={1} mr={1}>Exterior<br />Images</Typography>
+                  </Box>
+                  <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
+                    <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.exteriorImages.length, 10)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
+                    </Box>
+                    <Typography variant="caption">{imageFiles.exteriorImages.length}/ 10</Typography>
+                  </Box>
+                </Box>
+                <Box display="flex" alignItems="center" flexWrap="wrap">
+                  <Box minWidth={50} >
+                    <Typography variant="subtitle2" mt={1} mr={1}>Interior<br />Images</Typography>
+                  </Box>
+                  <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
+                    <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.interiorImages.length, 10)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
+                    </Box>
+                    <Typography variant="caption">{imageFiles.interiorImages.length}/ 10</Typography>
+                  </Box>
+                </Box>
+                <Box display="flex" alignItems="center" flexWrap="wrap">
+                  <Box minWidth={50} >
+                    <Typography variant="subtitle2" mt={1} mr={1}>Service<br />Documents</Typography>
+                  </Box>
+                  <Box display="flex" flexDirection="column" mr={2} mb={0} alignItems="center" justifyContent="center">
+                    <Box witdh={50} height={50} borderRadius="50%" border={4} borderColor={countImages(imageFiles.serviceDocuments.length, 1)} display="flex" mb={0.5} alignItems="center" justifyContent="center" sx={{aspectRatio: '1/1'}}>
+                    </Box>
+                    <Typography variant="caption">{imageFiles.serviceDocuments.length}/ 1</Typography>
+                  </Box>
+                </Box>
+              </Box>
+
+              <DropZone category="exteriorImages" title="Exterior Images" minImages={10}>
+                <Box display="flex" flexWrap="wrap" mt={1}>
+                  {imageFiles.exteriorImages.map((file, idx) => (
+                      <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                        <img
+                            src={URL.createObjectURL(file)}
+                            alt="preview"
+                            style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                        />
+                        <Button
+                            size="small"
+                            onClick={() => handleRemoveImage('exteriorImages', idx)}
+                            sx={{
+                              position: 'absolute',
+                              top: 0,
+                              right: 0,
+                              minWidth: 0,
+                              width: 24,
+                              height: 24,
+                              padding: 0,
+                              bgcolor: 'rgba(255,255,255,0.7)',
+                              color: 'red',
+                              fontWeight: 'bold',
+                              zIndex: 1,
+                            }}
+                        >
+                          ×
+                        </Button>
+                      </Box>
+                  ))}
+                </Box>
+                {formErrors.exteriorImages && (
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {formErrors.exteriorImages}
+                    </Typography>
+                )}
+              </DropZone>
+
+              <DropZone category="interiorImages" title="Interior Images" minImages={10}>
+                <Box display="flex" flexWrap="wrap" mt={1}>
+                  {imageFiles.interiorImages.map((file, idx) => (
+                      <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                        <img
+                            src={URL.createObjectURL(file)}
+                            alt="preview"
+                            style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                        />
+                        <Button
+                            size="small"
+                            onClick={() => handleRemoveImage('interiorImages', idx)}
+                            sx={{
+                              position: 'absolute',
+                              top: 0,
+                              right: 0,
+                              minWidth: 0,
+                              width: 24,
+                              height: 24,
+                              padding: 0,
+                              bgcolor: 'rgba(255,255,255,0.7)',
+                              color: 'red',
+                              fontWeight: 'bold',
+                              zIndex: 1,
+                            }}
+                        >
+                          ×
+                        </Button>
+                      </Box>
+                  ))}
+                </Box>
+                {formErrors.interiorImages && (
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {formErrors.interiorImages}
+                    </Typography>
+                )}
+              </DropZone>
+
+              <DropZone category="serviceDocuments" title="Service Documents" minImages={1}>
+                <Box display="flex" flexWrap="wrap" mt={1}>
+                  {imageFiles.serviceDocuments.map((file, idx) => (
+                      <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                        <img
+                            src={URL.createObjectURL(file)}
+                            alt="preview"
+                            style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                        />
+                        <Button
+                            size="small"
+                            onClick={() => handleRemoveImage('serviceDocuments', idx)}
+                            sx={{
+                              position: 'absolute',
+                              top: 0,
+                              right: 0,
+                              minWidth: 0,
+                              width: 24,
+                              height: 24,
+                              padding: 0,
+                              bgcolor: 'rgba(255,255,255,0.7)',
+                              color: 'red',
+                              fontWeight: 'bold',
+                              zIndex: 1,
+                            }}
+                        >
+                          ×
+                        </Button>
+                      </Box>
+                  ))}
+                </Box>
+                {formErrors.serviceDocuments && (
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {formErrors.serviceDocuments}
+                    </Typography>
+                )}
+              </DropZone>
+
+              <DropZone category="mechanicalImages" title="Mechanical Images" minImages={null}>
+                <Box display="flex" flexWrap="wrap" mt={1}>
+                  {imageFiles.mechanicalImages.map((file, idx) => (
+                      <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                        <img
+                            src={URL.createObjectURL(file)}
+                            alt="preview"
+                            style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                        />
+                        <Button
+                            size="small"
+                            onClick={() => handleRemoveImage('mechanicalImages', idx)}
+                            sx={{
+                              position: 'absolute',
+                              top: 0,
+                              right: 0,
+                              minWidth: 0,
+                              width: 24,
+                              height: 24,
+                              padding: 0,
+                              bgcolor: 'rgba(255,255,255,0.7)',
+                              color: 'red',
+                              fontWeight: 'bold',
+                              zIndex: 1,
+                            }}
+                        >
+                          ×
+                        </Button>
+                      </Box>
+                  ))}
+                </Box>
+              </DropZone>
+
+              <DropZone category="otherImages" title="Other Images" minImages={null}>
+                <Box display="flex" flexWrap="wrap" mt={1}>
+                  {imageFiles.otherImages.map((file, idx) => (
+                      <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
+                        <img
+                            src={URL.createObjectURL(file)}
+                            alt="preview"
+                            style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                        />
+                        <Button
+                            size="small"
+                            onClick={() => handleRemoveImage('otherImages', idx)}
+                            sx={{
+                              position: 'absolute',
+                              top: 0,
+                              right: 0,
+                              minWidth: 0,
+                              width: 24,
+                              height: 24,
+                              padding: 0,
+                              bgcolor: 'rgba(255,255,255,0.7)',
+                              color: 'red',
+                              fontWeight: 'bold',
+                              zIndex: 1,
+                            }}
+                        >
+                          ×
+                        </Button>
+                      </Box>
+                  ))}
+                </Box>
+              </DropZone>
+            </Box>
+
+            <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+              <Typography variant="h5" mb={1}>Auction Details</Typography>
+              <Typography variant="h7" mb={1}>Configure your English Auction</Typography>
+              <Box display="flex" alignItems="flex-start" mb={2} mt={2} ref={auctionRef}>
+                <Box width={200} mr={2} pt={2}>
+                  <Typography variant="caption" fontWeight="bold">Minimum acceptable bid amount</Typography>
+                </Box>
+                <TextField
+                    name="thresholdPrice"
+                    label="Threshold Price *"
+                    type="text"
+                    value={formData.thresholdPrice}
+                    onChange={handleChange}
+                    error={!!formErrors.thresholdPrice || !!validationErrors.thresholdPrice}
+                    helperText={validationErrors.thresholdPrice || formErrors.thresholdPrice}
+                    fullWidth
+                />
+              </Box>
+              <Box display="flex" alignItems="flex-start" mb={2}>
+                <Box width={200} mr={2} pt={2}>
+                  <Typography variant="caption" fontWeight="bold">When your auction should end</Typography>
+                </Box>
+                <TextField
+                    name="endDate"
+                    label="End Date *"
+                    type="date"
+                    value={formData.endDate}
+                    onChange={handleChange}
+                    error={!!formErrors.endDate}
+                    helperText={formErrors.endDate}
+                    InputLabelProps={{ shrink: true }}
+                    fullWidth
                 />
               </Box>
             </Box>
             <Box display="flex"mt={2} mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
-              <Box mt={2} flex="1" alignItems="center" textAlign="left" mb={2} ref={auctionRef}>
+              <Box mt={2} flex="1" alignItems="center" textAlign="left" mb={2}>
                 {/* checkbox with Link to terms and conditions */}
                 <FormControl error={!!checkboxError}>
-                    <FormControlLabel
+                  <FormControlLabel
                       control={<Checkbox checked={checked} onChange={handleCheckboxChange} />}
-                       label={
+                      label={
                         <span>
                           I agree to the{' '}
                           <Link href="/terms-and-conditions" target="_blank" rel="noopener">
                             terms and conditions
                           </Link>
                         </span>
-                      } 
-                    />
-                    {checkboxError && (
+                      }
+                  />
+                  {checkboxError && (
                       <FormHelperText>{checkboxError}</FormHelperText>
-                    )}
+                  )}
                 </FormControl>
               </Box>
               <Box flex="" alignItems="right" textAlign="right" mb={2}>
                 <Button
-                  type="submit"
-                  variant="contained"
-                  color="company"
-                  sx={{
-                    mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
-                    '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
-                  }}>
+                    type="submit"
+                    variant="contained"
+                    color="company"
+                    disabled={hasValidationErrors()}
+                    sx={{
+                      mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
+                      '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
+                      '&:disabled': {
+                        bgcolor: 'grey.400',
+                        color: 'grey.600',
+                        cursor: 'not-allowed'
+                      },
+                    }}>
                   Submit Listing
                 </Button>
               </Box>
-             </Box> 
-            {Object.values(formErrors).some(Boolean) && (
-              <Typography color="error" sx={{ mt: 2 }}>
-                Please correct the highlighted errors above.
-              </Typography>
+            </Box>
+            {(Object.values(formErrors).some(Boolean) || hasValidationErrors()) && (
+                <Typography color="error" sx={{ mt: 2 }}>
+                  Please correct the highlighted errors above.
+                </Typography>
+            )}
+            {hasValidationErrors() && (
+                <Typography color="warning.main" sx={{ mt: 1, fontSize: '0.875rem' }}>
+                  ⚠️ Submit button disabled: Please enter valid whole numbers only (no decimals, symbols, or letters).
+                </Typography>
             )}
             {message && <Typography mb={5}><Alert severity={message.startsWith('Error') ? 'error' : 'success'}>{message}</Alert></Typography>}
           </form>
         </div>
       </>
-    );
-  }
-  export default ListingWizard;
+  );
+}
+export default ListingWizard;
