@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link } from '@mui/material';
+import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link, FormControlLabel, Checkbox, FormHelperText, Autocomplete } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useRef } from 'react';
+import { CAR_MAKES, POPULAR_MAKES } from '../../../constants/carData';
 
 function ListingWizard() {
   //declaring our constants or better our states
@@ -35,6 +36,8 @@ function ListingWizard() {
   const [optionsInput, setOptionsInput] = useState('');
   const [issuesInput, setIssuesInput] = useState('');
   const [maintenanceHistory, setMaintenanceHistory] = useState([{ date: '', description: '' }]);
+  const [checked, setChecked] = useState(false);
+  const [checkboxError, setCheckboxError] = useState('');
   const [user, setUser] = useState(() => {
     const localUser = localStorage.getItem('user');
     return localUser ? JSON.parse(localUser) : null;
@@ -55,6 +58,15 @@ function ListingWizard() {
     mechanicalImages: false,
     otherImages: false
   });
+
+  const carMakes = [
+    // Show popular makes first (already sorted in carData.js)
+    ...POPULAR_MAKES,
+    // Then a separator
+    "──────────",
+    // Then all other makes sorted alphabetically
+    ...CAR_MAKES.filter(make => !POPULAR_MAKES.includes(make)).sort()
+  ];
 
   //constants to handle the maintenance histroy entry
   const handleMaintenanceChange = (idx, field, value) => {
@@ -80,26 +92,26 @@ function ListingWizard() {
     if (!value || value.toString().trim() === '') {
       return null; // Don't show error for empty fields until user interacts
     }
-    
+
     // Check for symbols and non-numeric characters
     if (!/^\d+$/.test(value.toString())) {
       return `${fieldName} must contain only whole numbers (no decimals, symbols, or letters).`;
     }
-    
+
     const num = parseInt(value, 10);
-    
+
     if (isNaN(num)) {
       return `${fieldName} must be a valid number.`;
     }
-    
+
     if (num < min) {
       return `${fieldName} must be at least ${min}.`;
     }
-    
+
     if (max !== null && num > max) {
       return `${fieldName} must not exceed ${max}.`;
     }
-    
+
     return null; // Valid
   };
 
@@ -258,21 +270,22 @@ function ListingWizard() {
       [category]: prev[category].filter((_, i) => i !== idx)
     }));
   };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    
+
     // Update form data
     setFormData({
       ...formData,
       [name]: value
     });
-    
+
     // Clear form errors
     setFormErrors({
       ...formErrors,
       [name]: ''
     });
-    
+
     // Real-time validation for numeric fields
     const numericFields = ['kilometers', 'modelyear', 'power', 'thresholdPrice'];
     if (numericFields.includes(name)) {
@@ -281,6 +294,13 @@ function ListingWizard() {
         ...validationErrors,
         [name]: validationError
       });
+    }
+  };
+
+  const handleCheckboxChange = (e) => {
+    setChecked(e.target.checked);
+    if (e.target.checked) {
+      setCheckboxError('');
     }
   };
   //ref as reference to make scroll to error field possible
@@ -335,28 +355,20 @@ function ListingWizard() {
         errors.issuesAndWear = 'The issue or wear section must be between 5 and 200 characters long.';
       }
     }
-    //TODO: set image constraints live
-    /*
-    if (formData.exteriorImages.length < 10) {
-      errors.exteriorImages = 'At least 10 exterior images are required.';
+    if (!formData.endDate) {
+      errors.endDate = 'End date is required.';
     }
-    /*
-    if (formData.interiorImages.length < 10) {
-      errors.interiorImages = 'At least 10 interior images are required.';
-    }
-    if (formData.serviceDocuments.length < 1) {
-      errors.serviceDocuments = 'At least 1 service document image is required.';
-    }
-    */
-    if (isNaN(formData.thresholdPrice)  ) {
+    if (isNaN(formData.thresholdPrice)) {
       errors.thresholdPrice = 'Threshold price must be a positive number.';
     }
     return errors;
   };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const errors = validate();
     setFormErrors(errors);
+
     if (formErrors.title || formErrors.description) {
       informationRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -373,9 +385,13 @@ function ListingWizard() {
       pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    // TODO: debug thresholdPrice as there are currently no requirements for this value
-    if (formErrors.thresholdPrice) {
+    if (!checked) {
+      setCheckboxError('You must agree to continue.');
+      return;
+    }
+    if (formErrors.thresholdPrice || formErrors.endDate) {
       auctionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
     }
     if (Object.keys(errors).length > 0) {
       return;
@@ -476,6 +492,7 @@ function ListingWizard() {
         });
         setOptionsInput('');
         setIssuesInput('');
+        setChecked(false);
       } else {
         setMessage(`Error: ${data.message || response.statusText}`);
       }
@@ -552,20 +569,19 @@ function ListingWizard() {
 
         <div>
           <h2 style={{ textAlign: 'center' }}>Create a Car Listing</h2>
-          <form onSubmit={handleSubmit} style={{ maxWidth: '600px', margin: '0 auto' }}>
+          <form onSubmit={handleSubmit} noValidate style={{ maxWidth: '600px', margin: '0 auto' }}>
             {/* Box for Basic Information */}
             <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
               <Typography variant="h6" mb={2}>Basic Information</Typography>
               <Box display="flex" alignItems="center" mb={2}>
                 <Box width={200} mr={2} ref={informationRef}>
-                  <Typography variant="caption">A short, catchy title for your listing.</Typography>
+                  <Typography variant="caption" fontWeight="bold">A short, catchy title for your listing.</Typography>
                 </Box>
                 <TextField
                     name="title"
-                    label="Title"
+                    label="Title *"
                     value={formData.title}
                     onChange={handleChange}
-                    required
                     error={!!formErrors.title}
                     helperText={formErrors.title}
                     fullWidth
@@ -574,14 +590,13 @@ function ListingWizard() {
               </Box>
               <Box display="flex" alignItems="center" mb={2}>
                 <Box width={200} mr={2}>
-                  <Typography variant="caption">Describe your car in detail.</Typography>
+                  <Typography variant="caption" fontWeight="bold">Describe your car in detail.</Typography>
                 </Box>
                 <TextField
                     name="description"
-                    label="Description"
+                    label="Description *"
                     value={formData.description}
                     onChange={handleChange}
-                    required
                     multiline
                     rows={3}
                     error={!!formErrors.description}
@@ -596,61 +611,143 @@ function ListingWizard() {
               <Typography variant="h7" mb={4}>Add all facts and features of your car.</Typography>
               <Box display="flex" alignItems="center" mb={2} ref={detailRefTop}>
                 <Box width={200} mr={2}>
-                  <Typography variant="caption">Make</Typography>
+                  <Typography variant="caption" fontWeight="bold">Make</Typography>
                 </Box>
-                <TextField
-                    name="make"
-                    label="Make"
+                <Autocomplete
+                    options={carMakes}
                     value={formData.make}
-                    onChange={handleChange}
-                    required
-                    error={!!formErrors.make}
-                    helperText={formErrors.make}
+                    onChange={(event, newValue) => {
+                      // Don't allow selection of the separator
+                      if (newValue === "──────────") return;
+
+                      setFormData({
+                        ...formData,
+                        make: newValue || ''
+                      });
+                      setFormErrors({
+                        ...formErrors,
+                        make: ''
+                      });
+                    }}
+                    renderInput={(params) => (
+                        <TextField
+                            {...params}
+                            label="Make *"
+                            error={!!formErrors.make}
+                            helperText={formErrors.make}
+                        />
+                    )}
+                    renderOption={(props, option) => {
+                      // Render separator differently
+                      if (option === "──────────") {
+                        return (
+                            <Box
+                                key={option}
+                                sx={{
+                                  borderTop: 1,
+                                  borderColor: 'divider',
+                                  mx: 1,
+                                  mt: 1,
+                                  pointerEvents: 'none',
+                                  color: 'text.secondary',
+                                  fontSize: '0.75rem',
+                                  textAlign: 'center',
+                                  py: 0.5
+                                }}
+                            >
+                              All Makes
+                            </Box>
+                        );
+                      }
+
+                      // Highlight popular makes
+                      const isPopular = POPULAR_MAKES.includes(option);
+                      return (
+                          <Box
+                              component="li"
+                              {...props}
+                              key={option}
+                              sx={{
+                                fontWeight: isPopular ? 'bold' : 'normal',
+                                color: 'text.primary', // All options in black
+                              }}
+                          >
+                            {option}
+                          </Box>
+                      );
+                    }}
+                    freeSolo
+                    filterOptions={(options, params) => {
+                      const inputValue = params.inputValue.toLowerCase();
+
+                      // If no input, show all options
+                      if (!inputValue) return options;
+
+                      // Filter options based on input
+                      const filtered = options.filter(option =>
+                          option !== "──────────" &&
+                          option.toLowerCase().includes(inputValue)
+                      );
+
+                      // Add custom option if no exact match and not "Other"
+                      const hasExactMatch = filtered.some(option =>
+                          option.toLowerCase() === inputValue
+                      );
+
+                      if (!hasExactMatch && inputValue !== 'other' && inputValue.length > 1) {
+                        filtered.push(`Add "${params.inputValue}"`);
+                      }
+
+                      return filtered;
+                    }}
+                    ListboxProps={{
+                      style: {
+                        maxHeight: 200, // Limit height
+                        overflow: 'auto' // Make scrollable
+                      }
+                    }}
                     fullWidth
                 />
               </Box>
               <Box display="flex" alignItems="center" mb={2}>
                 <Box width={200} mr={2}>
-                  <Typography variant="caption">Model</Typography>
+                  <Typography variant="caption" fontWeight="bold">Model</Typography>
                 </Box>
                 <TextField
                     name="model"
-                    label="Model"
+                    label="Model *"
                     value={formData.model}
                     onChange={handleChange}
-                    required
                     error={!!formErrors.model}
                     helperText={formErrors.model}
                     fullWidth
                 />
               </Box>
-              <Box display="flex" alignItems="center" mb={2}>
+              <Box display="flex" alignItems="flex-start" mb={2}>
                 <Box width={200} mr={2}>
-                  <Typography variant="caption">How many kilometers has your car run?</Typography>
+                  <Typography variant="caption" fontWeight="bold">Current mileage on the odometer</Typography>
                 </Box>
                 <TextField
                     name="kilometers"
-                    label="Kilometers"
+                    label="Kilometers *"
                     type="text"
                     value={formData.kilometers}
                     onChange={handleChange}
-                    required
                     error={!!formErrors.kilometers || !!validationErrors.kilometers}
                     helperText={validationErrors.kilometers || formErrors.kilometers}
                     fullWidth
                 />
               </Box>
-              <Box display="flex" alignItems="center" mb={2}>
+              <Box display="flex" alignItems="flex-start" mb={2}>
                 <Box width={200} mr={2}>
-                  <Typography variant="caption">In what year was your car built?</Typography>
+                  <Typography variant="caption" fontWeight="bold">Year the vehicle was manufactured</Typography>
                 </Box>
                 <TextField
                     name="modelyear"
-                    label="Model Year"
+                    label="Model Year *"
                     type="text"
                     value={formData.modelyear}
                     onChange={handleChange}
-                    required
                     error={!!formErrors.modelyear || !!validationErrors.modelyear}
                     helperText={validationErrors.modelyear || formErrors.modelyear}
                     fullWidth
@@ -658,7 +755,7 @@ function ListingWizard() {
               </Box>
               <Box display="flex" alignItems="center" mb={2}>
                 <Box width={200} mr={2}>
-                  <Typography variant="caption"><b>What kind of transmission does your car have?</b></Typography>
+                  <Typography variant="caption" fontWeight="bold">What kind of transmission does your car have?</Typography>
                 </Box>
                 <FormControl fullWidth>
                   <InputLabel id="transmission-label">Transmission</InputLabel>
@@ -677,7 +774,7 @@ function ListingWizard() {
               </Box>
               <Box display="flex" alignItems="center" mb={2}>
                 <Box width={200} mr={2}>
-                  <Typography variant="caption"><b>Fuel Type</b></Typography>
+                  <Typography variant="caption" fontWeight="bold">Fuel Type</Typography>
                 </Box>
                 <FormControl fullWidth>
                   <InputLabel id="fueltype-label">Fuel Type</InputLabel>
@@ -695,17 +792,16 @@ function ListingWizard() {
                   </Select>
                 </FormControl>
               </Box>
-              <Box display="flex" alignItems="center" mb={2}>
+              <Box display="flex" alignItems="flex-start" mb={2}>
                 <Box width={200} mr={2}>
-                  <Typography variant="caption"><b>State your cars horsepower.</b></Typography>
+                  <Typography variant="caption" fontWeight="bold">Engine power in horsepower</Typography>
                 </Box>
                 <TextField
                     name="power"
-                    label="Power (in HP)"
+                    label="Power (in HP) *"
                     type="text"
                     value={formData.power}
                     onChange={handleChange}
-                    required
                     error={!!formErrors.power || !!validationErrors.power}
                     helperText={validationErrors.power || formErrors.power}
                     fullWidth
@@ -718,7 +814,7 @@ function ListingWizard() {
                 </Box>
                 <TextField
                     name="options"
-                    label="Options (comma seperated)"
+                    label="Options (comma seperated) *"
                     value={optionsInput}
                     onChange={e => {
                       setOptionsInput(e.target.value);
@@ -727,7 +823,6 @@ function ListingWizard() {
                         options: e.target.value.split(',').map(opt => opt.trim()).filter(Boolean)
                       });
                     }}
-                    required
                     multiline
                     rows={3}
                     error={!!formErrors.options}
@@ -1025,13 +1120,13 @@ function ListingWizard() {
             <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
               <Typography variant="h5" mb={1}>Auction Details</Typography>
               <Typography variant="h7" mb={1}>Configure your English Auction</Typography>
-              <Box display="flex" alignItems="center" mb={2} mt={2} ref={auctionRef}>
-                <Box width={200} mr={2}>
-                  <Typography variant="caption">Enter a treshhold your auction has to reach.</Typography>
+              <Box display="flex" alignItems="flex-start" mb={2} mt={2} ref={auctionRef}>
+                <Box width={200} mr={2} pt={2}>
+                  <Typography variant="caption" fontWeight="bold">Minimum acceptable bid amount</Typography>
                 </Box>
                 <TextField
                     name="thresholdPrice"
-                    label="Threshold Price"
+                    label="Threshold Price *"
                     type="text"
                     value={formData.thresholdPrice}
                     onChange={handleChange}
@@ -1040,38 +1135,62 @@ function ListingWizard() {
                     fullWidth
                 />
               </Box>
-              <Box display="flex" alignItems="center" mb={2}>
-                <Box width={200} mr={2}>
-                  <Typography variant="caption">Describe your car in detail.</Typography>
+              <Box display="flex" alignItems="flex-start" mb={2}>
+                <Box width={200} mr={2} pt={2}>
+                  <Typography variant="caption" fontWeight="bold">When your auction should end</Typography>
                 </Box>
                 <TextField
                     name="endDate"
-                    label="End Date"
+                    label="End Date *"
                     type="date"
                     value={formData.endDate}
                     onChange={handleChange}
-                    required
+                    error={!!formErrors.endDate}
+                    helperText={formErrors.endDate}
                     InputLabelProps={{ shrink: true }}
                     fullWidth
                 />
               </Box>
             </Box>
-            <Button
-                type="submit"
-                variant="contained"
-                color="company"
-                disabled={hasValidationErrors()}
-                sx={{
-                  mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
-                  '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
-                  '&:disabled': { 
-                    bgcolor: 'grey.400', 
-                    color: 'grey.600',
-                    cursor: 'not-allowed'
-                  },
-                }}>
-              Submit Listing
-            </Button>
+            <Box display="flex"mt={2} mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+              <Box mt={2} flex="1" alignItems="center" textAlign="left" mb={2}>
+                {/* checkbox with Link to terms and conditions */}
+                <FormControl error={!!checkboxError}>
+                  <FormControlLabel
+                      control={<Checkbox checked={checked} onChange={handleCheckboxChange} />}
+                      label={
+                        <span>
+                          I agree to the{' '}
+                          <Link href="/terms-and-conditions" target="_blank" rel="noopener">
+                            terms and conditions
+                          </Link>
+                        </span>
+                      }
+                  />
+                  {checkboxError && (
+                      <FormHelperText>{checkboxError}</FormHelperText>
+                  )}
+                </FormControl>
+              </Box>
+              <Box flex="" alignItems="right" textAlign="right" mb={2}>
+                <Button
+                    type="submit"
+                    variant="contained"
+                    color="company"
+                    disabled={hasValidationErrors()}
+                    sx={{
+                      mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
+                      '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
+                      '&:disabled': {
+                        bgcolor: 'grey.400',
+                        color: 'grey.600',
+                        cursor: 'not-allowed'
+                      },
+                    }}>
+                  Submit Listing
+                </Button>
+              </Box>
+            </Box>
             {(Object.values(formErrors).some(Boolean) || hasValidationErrors()) && (
                 <Typography color="error" sx={{ mt: 2 }}>
                   Please correct the highlighted errors above.
