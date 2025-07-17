@@ -9,7 +9,8 @@ import {
     getAllListings,
     getListingCards,
     getNearbyListingCards,
-    getFeaturedListing
+    getFeaturedListing,
+    searchListings
 } from "../controllers/listingController.js";
 
 // GET /api/listings - Get all listings (full data)
@@ -23,6 +24,9 @@ router.get('/cards/nearby', getNearbyListingCards);
 
 // GET /api/listings/featured - Get featured listing
 router.get('/featured', getFeaturedListing);
+
+// GET /api/listings/search - Search listings with fuzzy text search
+router.get('/search', searchListings);
 
 // POST /api/listings - Create a new listing
 router.post('/', async (req, res) => {
