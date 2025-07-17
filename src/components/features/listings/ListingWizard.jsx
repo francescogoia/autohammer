@@ -31,6 +31,7 @@ function ListingWizard() {
   });
   const [message, setMessage] = useState('');
   const [formErrors, setFormErrors] = useState({});
+  const [validationErrors, setValidationErrors] = useState({});
   const [optionsInput, setOptionsInput] = useState('');
   const [issuesInput, setIssuesInput] = useState('');
   const [maintenanceHistory, setMaintenanceHistory] = useState([{ date: '', description: '' }]);
@@ -72,6 +73,54 @@ function ListingWizard() {
     const updated = maintenanceHistory.filter((_, i) => i !== idx);
     setMaintenanceHistory(updated);
     setFormData({ ...formData, maintenanceHistory: updated });
+  };
+
+  // Validation functions for numeric fields
+  const validateWholeNumber = (value, fieldName, min = 0, max = null) => {
+    if (!value || value.toString().trim() === '') {
+      return null; // Don't show error for empty fields until user interacts
+    }
+    
+    // Check for symbols and non-numeric characters
+    if (!/^\d+$/.test(value.toString())) {
+      return `${fieldName} must contain only whole numbers (no decimals, symbols, or letters).`;
+    }
+    
+    const num = parseInt(value, 10);
+    
+    if (isNaN(num)) {
+      return `${fieldName} must be a valid number.`;
+    }
+    
+    if (num < min) {
+      return `${fieldName} must be at least ${min}.`;
+    }
+    
+    if (max !== null && num > max) {
+      return `${fieldName} must not exceed ${max}.`;
+    }
+    
+    return null; // Valid
+  };
+
+  const validateNumericField = (name, value) => {
+    switch (name) {
+      case 'kilometers':
+        return validateWholeNumber(value, 'Kilometers', 0, 10000000);
+      case 'modelyear':
+        return validateWholeNumber(value, 'Model Year', 1886, new Date().getFullYear());
+      case 'power':
+        return validateWholeNumber(value, 'Power', 1, 2000);
+      case 'thresholdPrice':
+        return validateWholeNumber(value, 'Threshold Price', 0, 1000000);
+      default:
+        return null;
+    }
+  };
+
+  // Check if any validation errors exist
+  const hasValidationErrors = () => {
+    return Object.values(validationErrors).some(error => error !== null && error !== '');
   };
 
   // two constants to upload images to cloudinary
@@ -211,15 +260,28 @@ function ListingWizard() {
   };
   const handleChange = (e) => {
     const { name, value } = e.target;
+    
+    // Update form data
     setFormData({
       ...formData,
       [name]: value
     });
+    
+    // Clear form errors
     setFormErrors({
-          ...formErrors,
-          [name]: ''
-        }
-    )
+      ...formErrors,
+      [name]: ''
+    });
+    
+    // Real-time validation for numeric fields
+    const numericFields = ['kilometers', 'modelyear', 'power', 'thresholdPrice'];
+    if (numericFields.includes(name)) {
+      const validationError = validateNumericField(name, value);
+      setValidationErrors({
+        ...validationErrors,
+        [name]: validationError
+      });
+    }
   };
   //ref as reference to make scroll to error field possible
   const informationRef = useRef(null);
@@ -569,12 +631,12 @@ function ListingWizard() {
                 <TextField
                     name="kilometers"
                     label="Kilometers"
-                    type="number"
+                    type="text"
                     value={formData.kilometers}
                     onChange={handleChange}
                     required
-                    error={!!formErrors.kilometers}
-                    helperText={formErrors.kilometers}
+                    error={!!formErrors.kilometers || !!validationErrors.kilometers}
+                    helperText={validationErrors.kilometers || formErrors.kilometers}
                     fullWidth
                 />
               </Box>
@@ -585,12 +647,12 @@ function ListingWizard() {
                 <TextField
                     name="modelyear"
                     label="Model Year"
-                    type="number"
+                    type="text"
                     value={formData.modelyear}
                     onChange={handleChange}
                     required
-                    error={!!formErrors.modelyear}
-                    helperText={formErrors.modelyear}
+                    error={!!formErrors.modelyear || !!validationErrors.modelyear}
+                    helperText={validationErrors.modelyear || formErrors.modelyear}
                     fullWidth
                 />
               </Box>
@@ -640,12 +702,12 @@ function ListingWizard() {
                 <TextField
                     name="power"
                     label="Power (in HP)"
-                    type="number"
+                    type="text"
                     value={formData.power}
                     onChange={handleChange}
                     required
-                    error={!!formErrors.power}
-                    helperText={formErrors.power}
+                    error={!!formErrors.power || !!validationErrors.power}
+                    helperText={validationErrors.power || formErrors.power}
                     fullWidth
                 />
               </Box>
@@ -970,11 +1032,11 @@ function ListingWizard() {
                 <TextField
                     name="thresholdPrice"
                     label="Threshold Price"
-                    type="number"
+                    type="text"
                     value={formData.thresholdPrice}
                     onChange={handleChange}
-                    error={!!formErrors.thresholdPrice}
-                    helperText={formErrors.thresholdPrice}
+                    error={!!formErrors.thresholdPrice || !!validationErrors.thresholdPrice}
+                    helperText={validationErrors.thresholdPrice || formErrors.thresholdPrice}
                     fullWidth
                 />
               </Box>
@@ -998,15 +1060,26 @@ function ListingWizard() {
                 type="submit"
                 variant="contained"
                 color="company"
+                disabled={hasValidationErrors()}
                 sx={{
                   mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
                   '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
+                  '&:disabled': { 
+                    bgcolor: 'grey.400', 
+                    color: 'grey.600',
+                    cursor: 'not-allowed'
+                  },
                 }}>
               Submit Listing
             </Button>
-            {Object.values(formErrors).some(Boolean) && (
+            {(Object.values(formErrors).some(Boolean) || hasValidationErrors()) && (
                 <Typography color="error" sx={{ mt: 2 }}>
                   Please correct the highlighted errors above.
+                </Typography>
+            )}
+            {hasValidationErrors() && (
+                <Typography color="warning.main" sx={{ mt: 1, fontSize: '0.875rem' }}>
+                  ⚠️ Submit button disabled: Please enter valid whole numbers only (no decimals, symbols, or letters).
                 </Typography>
             )}
             {message && <Typography mb={5}><Alert severity={message.startsWith('Error') ? 'error' : 'success'}>{message}</Alert></Typography>}
