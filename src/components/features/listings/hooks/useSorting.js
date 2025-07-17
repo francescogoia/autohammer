@@ -132,21 +132,32 @@ export const useSorting = (onSortChange, getCurrentFilters) => {
     }, [getCurrentFilters, mapSortOptionToBackend, onSortChange]);
 
     const handleSortSelect = async (option) => {
-        setSortOption(option);
-        
-        // Update URL with new sort parameter
-        const newParams = new URLSearchParams(searchParams);
-        const backendValue = mapSortOptionToBackend(option);
-        newParams.set('sort', backendValue);
-        setSearchParams(newParams);
-        
-        await fetchSortedData(option);
+        try {
+            // Set loading immediately for instant feedback
+            setLoading(true);
+            setError(null);
+            
+            setSortOption(option);
+            
+            // Update URL with new sort parameter
+            const newParams = new URLSearchParams(searchParams);
+            const backendValue = mapSortOptionToBackend(option);
+            newParams.set('sort', backendValue);
+            setSearchParams(newParams);
+            
+            await fetchSortedData(option);
+        } catch (err) {
+            setError(err.message);
+            setLoading(false);
+        }
     };
     
     // Effect to handle URL changes (browser navigation)
     useEffect(() => {
         const urlSortOption = getCurrentSortOption();
         if (urlSortOption !== sortOption) {
+            setLoading(true);
+            setError(null);
             setSortOption(urlSortOption);
             fetchSortedData(urlSortOption);
         }

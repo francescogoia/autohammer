@@ -205,7 +205,13 @@ const ListingGrid = ({ listingCards: initialListingCards, onSortChange }) => {
                             alignItems: 'center',
                             justifyContent: 'center',
                             bgcolor: 'rgba(255, 255, 255, 0.8)',
-                            zIndex: 1
+                            backdropFilter: 'blur(2px)',
+                            zIndex: 1,
+                            animation: 'fadeIn 0.2s ease-in-out',
+                            '@keyframes fadeIn': {
+                                from: { opacity: 0 },
+                                to: { opacity: 1 }
+                            }
                         }}>
                             <CircularProgress />
                         </Box>
