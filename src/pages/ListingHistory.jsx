@@ -10,7 +10,6 @@ export default function ListingHistory() {
   const [loading, setLoading] = useState(true);
   const { loading: authLoading, isAuthenticated, token } = useAuth();
 
-  //Status
   const STATUS_ATTRIBUTES = {
     active: {
       chipLabel: 'Live Auction',
@@ -56,7 +55,6 @@ export default function ListingHistory() {
   useEffect(() => {
     const fetchListings = async () => {
       try {
-       // const token = localStorage.getItem('token');
         const response = await fetch('http://localhost:5001/api/listings/history', {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -74,8 +72,6 @@ export default function ListingHistory() {
     if (!authLoading && isAuthenticated) {
     fetchListings();}
   }, [authLoading, isAuthenticated, token]);
-
-  // If not logged in, show loading or error
 
   if (!isAuthenticated && !authLoading) {
     return (
@@ -101,7 +97,6 @@ export default function ListingHistory() {
       const data = await response.json();
 
       if (!response.ok) {
-        console.error('Confirmation failed:', data.error);
         alert('Error: ' + data.error);
       } else {
         alert('Deal confirmed! The listing has been marked as sold.');
@@ -109,8 +104,50 @@ export default function ListingHistory() {
         window.location.reload();
       }
     } catch (err) {
-      console.error('Request error:', err);
       alert('Unexpected error occurred');
+    }
+  };
+
+  const handleOpenDeleteDialog = (listingId) => {
+    setSelectedListingId(listingId);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!selectedListingId) return;
+
+    try {
+      const response = await fetch(`http://localhost:5001/api/listings/${selectedListingId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        alert(`Error: ${data.error || 'Could not delete listing.'}`);
+      } else {
+        setListings((prev) => prev.filter((l) => l._id !== selectedListingId));
+      }
+    } catch (err) {
+      alert('Unexpected error occurred while deleting listing.');
+    } finally {
+      setDeleteDialogOpen(false);
+      setSelectedListingId(null);
+    }
+  };
+
+  const getStatusMessage = (status, auctionDate) => {
+    switch (status) {
+      case 'draft':
+        return `This auction is awaiting its desired auction date on ${auctionDate}`;
+      case 'ended':
+        return 'The amount will be transferred once the buyer receives the car!';
+      case 'transferred':
+        return 'The vehicle has been successfully transferred to the buyer.';
+      default:
+        return `This auction was completed on ${auctionDate}`;
     }
   };
 
@@ -168,7 +205,7 @@ export default function ListingHistory() {
 
           <Box mt={2}>
             <Typography variant="body2">
-            {getStatusMessage(status, auctionDate)}
+              {getStatusMessage(status, auctionDate)}
             </Typography>
           </Box>
         </CardContent>
