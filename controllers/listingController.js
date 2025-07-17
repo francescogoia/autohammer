@@ -82,9 +82,7 @@ export async function getListingCards(req, res) {
         let cards, totalCount;
 
         // Check if we need to sort by kilometers (requires aggregation)
-        console.log('sortBy parameter:', sortBy);
         if (sortBy === 'kilometers_low_to_high' || sortBy === 'kilometers_high_to_low') {
-            console.log('Using aggregation pipeline for kilometers sorting');
             // Use aggregation pipeline for kilometers sorting
             const sortDirection = sortBy === 'kilometers_low_to_high' ? 1 : -1;
             
@@ -162,10 +160,8 @@ export async function getListingCards(req, res) {
             totalCount = countResult.length > 0 ? countResult[0].total : 0;
 
         } else {
-            console.log('Using regular query for sorting');
             // Use regular query for non-kilometers sorting
             const sortOptions = buildSortOptions(sortBy);
-            console.log('sortOptions:', sortOptions);
 
             // Execute queries in parallel for better performance
             [cards, totalCount] = await Promise.all([
