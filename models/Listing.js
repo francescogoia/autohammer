@@ -81,18 +81,9 @@ const listingSchema = new mongoose.Schema({
     // AN i added tranferred
     status: {
         type: String,
-        enum: ['draft', 'pending_approval', 'pending_stripe', 'active', 'ended', 'sold', 'rejected'],
-        default: 'pending_approval',
+        enum: ['active', 'ended', 'sold'],
+        default: 'active',
         required: true
-    },
-    stripeVerified: {
-        type: Boolean,
-        default: false
-    },
-    approvalNotes: {
-        type: String,
-        default: '',
-        trim: true
     },
 
     // Auction Timing
