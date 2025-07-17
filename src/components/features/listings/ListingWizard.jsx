@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
 import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link, FormControlLabel, Checkbox, FormHelperText, Autocomplete } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useRef } from 'react';
@@ -13,7 +12,7 @@ function ListingWizard() {
     make: '',
     model: '',
     kilometers: '',
-    modelyear: '',
+    modelyear: '',  
     transmission: 'manual',
     fueltype: 'petrol',
     power: '',
