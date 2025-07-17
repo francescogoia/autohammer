@@ -63,8 +63,8 @@ router.get('/history', checkAuthentication, async (req, res) => {
 
 // GET /api/listings/active
 router.get('/active', checkAuthentication, async (req, res) => {
-    console.log(' /auctionhistory route hit');          // log route hit
-    console.log('Authenticated user:', req.user); // check decoded token
+    // console.log(' /auctionhistory route hit');          // log route hit
+    // console.log('Authenticated user:', req.user); // check decoded token
     try {
         const userId = req.user.id; // Extracted from the JWT token
 
@@ -331,72 +331,7 @@ router.put('/:id/vote', async (req, res) => {
     }
 });
 
-// activate pending listings for a seller
-router.post('/activate-pending-stripe/:sellerId', async (req, res) => {
-  try {
-    const sellerId = req.params.sellerId;
-    
-    // Get updated user info
-    const seller = await User.findById(sellerId);
-    
-    if (!seller.stripeAccountId || !seller.stripeOnboardingComplete) {
-      return res.json({ 
-        message: 'Seller has not completed Stripe setup',
-        activatedCount: 0
-      });
-    }
 
-    // Find all listings pending Stripe for this seller
-    const pendingListings = await Listing.find({
-      seller: sellerId,
-      status: 'pending_stripe'
-    });
-
-    console.log(`Found ${pendingListings.length} pending listings for seller ${sellerId}`);
-
-    let activatedCount = 0;
-    
-    // Verify Stripe account is ready
-    try {
-      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-      const account = await stripe.accounts.retrieve(seller.stripeAccountId);
-      
-      if (account.charges_enabled && account.details_submitted && account.payouts_enabled) {
-        // Activate all pending listings
-        const updateResult = await Listing.updateMany(
-          { 
-            seller: sellerId, 
-            status: 'pending_stripe' 
-          },
-          {
-            status: 'active',
-            stripeVerified: true,
-            approvalNotes: 'Automatically activated after Stripe verification completed'
-          }
-        );
-        
-        activatedCount = updateResult.modifiedCount;
-        console.log(`Activated ${activatedCount} listings for seller ${sellerId}`);
-      }
-    } catch (stripeError) {
-      console.error('Stripe verification failed:', stripeError);
-      return res.status(400).json({ 
-        message: 'Stripe verification failed', 
-        error: stripeError.message 
-      });
-    }
-
-    res.json({ 
-      message: `${activatedCount} listings activated`,
-      activatedCount,
-      totalPending: pendingListings.length
-    });
-
-  } catch (error) {
-    console.error('Error activating listings:', error);
-    res.status(500).json({ message: 'Failed to activate listings' });
-  }
-});
 
 
 export default router;
