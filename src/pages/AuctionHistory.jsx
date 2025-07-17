@@ -94,7 +94,7 @@ export default function AuctionHistory() {
 
 
 
-
+ //TODO Can be removed
   const getStatusAttributes = (status) => {
     const map = {
       ended: {
@@ -211,59 +211,50 @@ const handleProceedToPayment = async (listing) => {
 
     return (
     <Card key={_id} sx={{ display: 'flex', flexDirection: 'row', p: 2 }}>
-      <Box sx={{ width: 200, mr: 2 }}>
-        <CardMedia
-          component="img"
-          height="140"
-          image={car?.exteriorImages?.[0] || 'https://cdn.pixabay.com/photo/2012/05/29/00/43/car-49278_960_720.jpg'}
-          alt={`${car?.make} ${car?.model}`}
-        />
-      </Box>
-      <CardContent sx={{ flex: 1 }}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
-          <Chip label={chipLabel} color={chipColor} sx={{ mb: 1, fontWeight: 'bold' }} />
-          <Typography variant="h6">
-            last bid: {current_high_bid ? `${current_high_bid.toLocaleString()}€` : '-€'}
-          </Typography>
-        </Stack>
+  <Box sx={{ width: 200, mr: 2 }}>
+    <CardMedia
+      component="img"
+      height="140"
+      image={car?.exteriorImages?.[0] || 'https://cdn.pixabay.com/photo/2012/05/29/00/43/car-49278_960_720.jpg'}
+      alt={`${car?.make} ${car?.model}`}
+    />
+  </Box>
 
-        <Typography variant="h6" gutterBottom>
-          {car?.make} {car?.model} {car?.title ? `- ${car?.title}` : ''}
+  <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
+    <CardContent sx={{ flex: '1 1 auto', pb: 0 }}>
+      {/* Top Row: Chip & Last Bid */}
+      <Box display="flex" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 1 }}>
+        <Chip label={chipLabel} color={chipColor} sx={{ fontWeight: 'bold' }} />
+        <Typography variant="h6">
+          last bid: {current_high_bid ? `${current_high_bid.toLocaleString()}€` : '-€'}
         </Typography>
+      </Box>
 
-        <Stack direction="row" spacing={4}>
-          <Box>
-            <Typography variant="body2">Model Year</Typography>
-            <Typography>{car?.modelyear ?? 'N/A'}</Typography>
-            <Typography variant="body2">Power</Typography>
-            <Typography>{car?.power ? `${car.power} PS` : 'N/A'}</Typography>
-          </Box>
-          <Box>
-            <Typography variant="body2">Transmission</Typography>
-            <Typography>{car?.transmission ?? 'N/A'}</Typography>
-            <Typography variant="body2">Kilometers</Typography>
-            <Typography>{car?.kilometers ? `${car.kilometers.toLocaleString()} km` : 'N/A'}</Typography>
-          </Box>
-          <Box>
-            <Typography variant="body2">Fuel Type</Typography>
-            <Typography>{car?.fueltype ?? 'N/A'}</Typography>
-            <Typography variant="body2">Lighting System</Typography>
-            <Typography>LED Headlights</Typography>
-          </Box>
-        </Stack>
+      {/* Car Info */}
+      <Typography variant="h6" gutterBottom>
+        {car?.make} {car?.model} {car?.title ? `- ${car?.title}` : ''}
+      </Typography>
 
-        <Box mt={2}>
-  {ended ? (
-    <Typography variant="body2" color="textSecondary">
-      Auction ended
-    </Typography>
-  ) : (
-    <Typography variant="body2" color="textSecondary">
-      Time remaining: <strong>{timeLeft}</strong>
-    </Typography>
-  )}
-</Box>
-      </CardContent>
+      <Stack direction="row" spacing={4}>
+        <Box>
+          <Typography variant="body2">Model Year</Typography>
+          <Typography>{car?.modelyear ?? 'N/A'}</Typography>
+          <Typography variant="body2">Power</Typography>
+          <Typography>{car?.power ? `${car.power} PS` : 'N/A'}</Typography>
+        </Box>
+        <Box>
+          <Typography variant="body2">Transmission</Typography>
+          <Typography>{car?.transmission ?? 'N/A'}</Typography>
+          <Typography variant="body2">Kilometers</Typography>
+          <Typography>{car?.kilometers ? `${car.kilometers.toLocaleString()} km` : 'N/A'}</Typography>
+        </Box>
+        <Box>
+          <Typography variant="body2">Fuel Type</Typography>
+          <Typography>{car?.fueltype ?? 'N/A'}</Typography>
+          <Typography variant="body2">Lighting System</Typography>
+          <Typography>LED Headlights</Typography>
+        </Box>
+      </Stack>
 
       <Box display="flex" alignItems="flex-end" p={2}>
         {auctionWon && !listing?.payment?.buyerConfirmed && (
@@ -306,10 +297,7 @@ const handleProceedToPayment = async (listing) => {
       {buttonText}
     </Button>
   )}
-      </Box>
-    </Card>
-  );
-};
+*/
 
 
   
@@ -358,7 +346,11 @@ const handleProceedToPayment = async (listing) => {
           {loading && <Typography>Loading...</Typography>}
         {error && <Typography color="error">{error}</Typography>}
         {listings.length === 0 && !loading && (
-            <Typography>No listings to show.</Typography>
+            <Typography variant="body1" sx={{ fontWeight: 'bold', mt: 2, textAlign: 'left'}}>
+            Currently you don’t have any auction history. Once you start bidding you will see it here.
+            </Typography>
+
+            
         )}
         
         {/* ✅ Add Won Auctions section first */}
