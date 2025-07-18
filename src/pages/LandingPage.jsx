@@ -1,9 +1,11 @@
 import { Box, CircularProgress } from '@mui/material';
 import { useEffect, useState } from "react";
+import { useSearchParams } from 'react-router-dom';
 import ListingGrid from '../components/features/listings/ListingGrid.jsx';
 import FeaturedListings from '../components/features/listings/FeaturedListings.jsx';
 
 function LandingPage() {
+    const [searchParams, setSearchParams] = useSearchParams();
     const [listingCards, setListingCards] = useState([]);
     const [featuredCards, setFeaturedCards] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -92,6 +94,7 @@ function LandingPage() {
                 {/* Regular Listings Grid - removed centering wrapper */}
                 <ListingGrid 
                     listingCards={listingCards} 
+                    setSearchParams={setSearchParams}
                     onSortChange={(sortedCards) => {
                         setListingCards(sortedCards);
                     }}

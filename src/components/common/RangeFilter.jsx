@@ -12,6 +12,12 @@ const RangeFilter = ({
     inputProps = { min: 0, step: 1000 },
     unit = ""
 }) => {
+    const handleKeyDown = (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            onConfirm();
+        }
+    };
     return (
         <Box 
             ref={rangeRef}
@@ -43,6 +49,7 @@ const RangeFilter = ({
                     placeholder={minPlaceholder}
                     value={range.min}
                     onChange={(e) => onRangeChange('min', e.target.value)}
+                    onKeyDown={handleKeyDown}
                     inputProps={inputProps}
                     sx={{ 
                         width: 120,
@@ -64,6 +71,7 @@ const RangeFilter = ({
                     placeholder={maxPlaceholder}
                     value={range.max}
                     onChange={(e) => onRangeChange('max', e.target.value)}
+                    onKeyDown={handleKeyDown}
                     inputProps={inputProps}
                     sx={{ 
                         width: 120,
