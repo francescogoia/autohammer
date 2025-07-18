@@ -53,11 +53,12 @@ export default function AuctionHistory() {
   const [now, setNow] = useState(new Date());
   const isAdmin = Boolean(user?.isAdmin);
   const userId = user?._id;
+  const [featureMessages, setFeatureMessages] = useState({});
 
   useEffect(() => {
     const fetchListings = async () => {
       try {
-        //const token = localStorage.getItem('token');
+        const token = localStorage.getItem('token');
         const endpoint = isAdmin ? LISTING_ENDPOINTS.ADMIN : LISTING_ENDPOINTS.USER;
         const response = await fetch(endpoint, {
           headers: {
@@ -185,6 +186,34 @@ export default function AuctionHistory() {
       </Box>
     </Stack>
   );
+  const handleFeatureListing = async (listingId) => {
+  try {
+    const response = await fetch(`http://localhost:5001/api/listings/${listingId}/feature`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      setFeatureMessages(prev => ({
+        ...prev,
+        [listingId]: data.message || 'Failed to feature listing'
+      }));
+    } else {
+      setFeatureMessages(prev => ({
+        ...prev,
+        [listingId]: 'Listing marked as featured!'
+      }));
+    }
+  } catch (err) {
+    setFeatureMessages(prev => ({
+      ...prev,
+      [listingId]: 'Unexpected error occurred'
+    }));
+  }
+};
 
   const renderActionButtons = (listing) => {
     const { _id, status, payment, seller } = listing;
@@ -231,7 +260,7 @@ export default function AuctionHistory() {
         )}
 
         {/* Bid button for active auctions */}
-        {!ended && !isUserHighest && (
+        {!ended && !isUserHighest && !isAdmin && (
           <Button
             variant="outlined"
             color="primary"
@@ -240,7 +269,33 @@ export default function AuctionHistory() {
             Place Bid
           </Button>
         )}
-      </>
+        {/* View listing button for admins */}
+        {isAdmin && (
+          <Button
+            variant="outlined"
+            color="primary"
+            onClick={() => navigate(`/listing/${_id}`)}
+          >
+            View Listing
+          </Button>
+        )}
+        {/* Mark as featured button to update isFeatured boolean in DB */}
+        {isAdmin && !listing.is_featured && (
+          featureMessages[listing._id] ? (
+          <Typography color={featureMessages[listing._id].includes('error') ? 'error' : 'success'} sx={{ ml: 2 }}>
+            {featureMessages[listing._id]}
+          </Typography>
+        ) : (
+          <Button
+            variant="contained"
+            color="warning"
+            onClick={() => handleFeatureListing(listing._id)}
+          >
+            Feature Listing
+          </Button>
+        )
+        )}
+      </Box>
     );
   };
 
@@ -271,10 +326,13 @@ export default function AuctionHistory() {
         <CardContent sx={{ flex: 1 }}>
           {/* Header */}
           <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
-            <Chip label={status.label} color={status.color} sx={{ fontWeight: 'bold' }} />
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            
-            </Box>
+            {!isAdmin && (
+              <Chip label={status.label} color={status.color} sx={{ fontWeight: 'bold' }} />
+            )}
+            <Typography variant="h6">
+              {auctionWon ? 'Winning bid: ' : 'Current bid: '}
+              {current_high_bid ? `€${current_high_bid.toLocaleString()}` : '€-'}
+            </Typography>
           </Stack>
 
           {/* Car Title */}

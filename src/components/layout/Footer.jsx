@@ -1,9 +1,19 @@
 import {Box, Typography, Button, Link} from '@mui/material';
 import AutoHammerIcon from '../../assets/autoHammerIcon.jsx';
+import AdminLogo from '../../assets/adminLogo.jsx';
 import {alpha} from '@mui/material/styles';
 import {Link as RouterLink} from 'react-router-dom';
 
 const Footer = () => {
+    const user = (() => {
+        try {
+            const stored = localStorage.getItem('user');
+            return stored ? JSON.parse(stored) : null;
+        } catch {
+            return null;
+        }
+    })();
+    const isAdmin = user && user.isAdmin ? user.isAdmin : false; // Check if user is admin  
     return (
         <Box
             component="footer"
@@ -28,21 +38,25 @@ const Footer = () => {
             >
                 {/* Column 0: Logo */}
                 <Box>
-                    <Button 
-                        component={RouterLink} 
+                    <Button
+                        component={RouterLink}
                         to="/"
                         sx={{
-                            bgcolor: 'transparent',
-                            color: 'company.main',
-                            textTransform: 'none',
-                            fontWeight: 'bold',
-                            fontSize: {xs: 18, sm: 24},
-                            '&:hover': {
-                                bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
-                            },
+                        display: 'flex',
+                        color: isAdmin ? 'blue': 'company.main',
+                        textTransform: 'none',
+                        fontWeight: 'bold',
+                        fontSize: { xs: 18, sm: 24 },
+                        '&:hover': {
+                            bgcolor: (theme) => alpha(theme.palette.background.secondary, 0.85),
+                        },
                         }}
                     >
-                        <AutoHammerIcon sx={{width: 60, height:32, mr: 1.75}}/>
+                        {isAdmin ? (
+                        <AdminLogo sx={{ width: 60, height: 35, mr: 1.75 }} />
+                        ) : (<AutoHammerIcon sx={{ width: 70, height: 40, mr: 1.75 }} />
+                            )     
+                        }
                         AutoHammer
                     </Button>
                 </Box>
