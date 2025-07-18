@@ -6,7 +6,7 @@ import { Box, Typography, Paper } from '@mui/material';
 import CheckoutForm from '../components/CheckoutForm';
 import { useAuth } from '../components/features/user/AuthContext';
 
-// ✅ Use your actual Stripe publishable key
+// Use your actual Stripe publishable key
 const stripePromise = loadStripe('pk_test_51RlFypPBbS1ARjtd3ifY0etMVpTAUW1Foe9G1eLS5mkCw7Km4hPr68W5VpoBvoqViIFX19xWCIZzXoflmQrcSEVt00gvDWzVXv');
 
 export default function Payment() {
@@ -16,7 +16,7 @@ export default function Payment() {
 
   
   
-  // ✅ Add debug logs
+  // Add debug logs
   console.log('Payment page - location.state:', location.state);
   console.log('Payment page - listing:', listing);
   console.log('Payment page - listing.seller:', listing?.seller);
@@ -54,7 +54,7 @@ export default function Payment() {
       {/* Payment Header */}
       <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
         <Typography variant="h4" gutterBottom align="center">
-          🎉 Congratulations on Winning the Auction!
+          Congratulations on Winning the Auction!
         </Typography>
         <Typography variant="h6" align="center" color="text.secondary">
           Complete your purchase of the {listing.car?.modelyear} {listing.car?.make} {listing.car?.model}
@@ -72,7 +72,7 @@ export default function Payment() {
       {/* Additional Info */}
       <Paper elevation={1} sx={{ p: 2, mt: 3, backgroundColor: '#f5f5f5' }}>
         <Typography variant="caption" color="text.secondary">
-          💳 <strong>Test Payment:</strong> Use card number 4242 4242 4242 4242 with any future expiry date and CVC.
+          <strong>Test Payment:</strong> Use card number 4242 4242 4242 4242 with any future expiry date and CVC.
         </Typography>
       </Paper>
     </Box>

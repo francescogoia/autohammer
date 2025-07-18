@@ -4,54 +4,57 @@ import UserNavigation from '../components/features/user/userNavigation';
 import { useAuth } from '../components/features/user/AuthContext'; 
 import {useNavigate} from 'react-router-dom';
 
+const formatDuration = (ms) => {
+  if (ms <= 0) return '0s';
+  const seconds = Math.floor((ms / 1000) % 60);
+  const minutes = Math.floor((ms / 1000 / 60) % 60);
+  const hours = Math.floor((ms / (1000 * 60 * 60)) % 24);
+  const days = Math.floor(ms / (1000 * 60 * 60 * 24));
+  return `${days}d ${hours}h ${minutes}min ${seconds}sec`;
+};
+
+const getAuctionStatus = (listing, now) => {
+  const { endDate, payment, current_high_bidder, status: dbStatus } = listing;
+  const end = new Date(endDate);
+  const ended = end <= now;
+  const hasBids = current_high_bidder;
+
+  // Prioritize database status
+  if (dbStatus === 'sold') {
+    return { label: 'Sold & Completed', color: 'success' };
+  }
+
+  if (ended && hasBids) {
+    if (payment?.buyerConfirmed && payment?.sellerConfirmed) {
+      return { label: 'Sold & Completed', color: 'success' };
+    } else if (payment?.buyerConfirmed) {
+      return { label: 'Payment Received - Confirm Delivery', color: 'warning' };
+    } else {
+      return { label: 'Awaiting Buyer Payment', color: 'info' };
+    }
+  }
+  
+  if (ended && !hasBids) {
+    return { label: 'No Bids - Auction Ended', color: 'error' };
+  }
+  
+  if (!ended && hasBids) {
+    return { label: 'Live Auction - Has Bids', color: 'success' };
+  }
+  
+  return { label: 'Live Auction', color: 'info' };
+};
+
 export default function ListingHistory() {
   const navigate = useNavigate();
+  const { loading: authLoading, isAuthenticated, token, user } = useAuth();
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { loading: authLoading, isAuthenticated, token } = useAuth();
+  const [error, setError] = useState('');
+  const [now, setNow] = useState(new Date());
 
-  const STATUS_ATTRIBUTES = {
-    active: {
-      chipLabel: 'Live Auction',
-      chipColor: 'info',
-      buttonColor: 'primary',
-      buttonText: 'In progress',
-    },
-    ended: {
-      chipLabel: 'Auction Ended',
-      chipColor: 'success',
-      buttonColor: 'primary',
-      buttonText: 'Confirm Deal Completed',
-    },
-    sold: {
-      chipLabel: 'Sold & Completed',
-      chipColor: 'success',
-      buttonColor: 'success',
-      buttonText: 'Deal Completed',
-    },
-  };
-
-  const getStatusAttributes = (status) => STATUS_ATTRIBUTES[status] || STATUS_ATTRIBUTES.active;
-
-  const getStatusMessage = (status, auctionDate, payment) => {
-    switch (status) {
-      case 'active':
-        return `This auction is currently live and will end on ${auctionDate}`;
-      case 'ended':
-        if (payment?.buyerConfirmed && payment?.sellerConfirmed) {
-          return 'Transaction completed successfully! Payment has been processed.';
-        } else if (payment?.buyerConfirmed) {
-          return 'Buyer has paid. Waiting for you to confirm delivery.';
-        } else {
-          return 'Auction ended. Waiting for buyer payment to complete the transaction.';
-        }
-      case 'sold':
-        return 'The vehicle has been successfully sold and transferred to the buyer.';
-      default:
-        return `This auction was completed on ${auctionDate}`;
-    }
-  };
-
+  const userId = user?._id;
+  
   useEffect(() => {
     const fetchListings = async () => {
       try {
@@ -72,14 +75,11 @@ export default function ListingHistory() {
     if (!authLoading && isAuthenticated) {
     fetchListings();}
   }, [authLoading, isAuthenticated, token]);
-
-  if (!isAuthenticated && !authLoading) {
-    return (
-      <UserNavigation>
-        <Typography>Please log in to view your listings.</Typography>
-      </UserNavigation>
-    );
-  }
+  
+  useEffect(() => {
+    const interval = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleSellerConfirm = async (listingId) => {
     if (!isAuthenticated) return alert('Not logged in');
@@ -100,180 +100,419 @@ export default function ListingHistory() {
         alert('Error: ' + data.error);
       } else {
         alert('Deal confirmed! The listing has been marked as sold.');
-        // ✅ Refresh the listings to show updated status
-        window.location.reload();
+        // Update local state instead of full page reload
+        setListings(prevListings => 
+          prevListings.map(listing => 
+            listing._id === listingId 
+              ? { 
+                  ...listing, 
+                  status: 'sold',
+                  payment: { 
+                    ...listing.payment, 
+                    sellerConfirmed: true,
+                    status: 'captured'
+                  }
+                }
+              : listing
+          )
+        );
       }
     } catch (err) {
       alert('Unexpected error occurred');
     }
   };
 
-  const handleOpenDeleteDialog = (listingId) => {
-    setSelectedListingId(listingId);
-    setDeleteDialogOpen(true);
-  };
+  // Render Components
+  const renderCarDetails = (car) => (
+    <Stack direction="row" spacing={4}>
+      <Box>
+        <Typography variant="body2" color="text.secondary">Model Year</Typography>
+        <Typography>{car?.modelyear ?? 'N/A'}</Typography>
+        <Typography variant="body2" color="text.secondary">Power</Typography>
+        <Typography>{car?.power ? `${car.power} PS` : 'N/A'}</Typography>
+      </Box>
+      <Box>
+        <Typography variant="body2" color="text.secondary">Transmission</Typography>
+        <Typography>{car?.transmission ?? 'N/A'}</Typography>
+        <Typography variant="body2" color="text.secondary">Kilometers</Typography>
+        <Typography>{car?.kilometers ? `${car.kilometers.toLocaleString()} km` : 'N/A'}</Typography>
+      </Box>
+      <Box>
+        <Typography variant="body2" color="text.secondary">Fuel Type</Typography>
+        <Typography>{car?.fueltype ?? 'N/A'}</Typography>
+      </Box>
+    </Stack>
+  );
 
-  const handleConfirmDelete = async () => {
-    if (!selectedListingId) return;
-
-    try {
-      const response = await fetch(`http://localhost:5001/api/listings/${selectedListingId}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        alert(`Error: ${data.error || 'Could not delete listing.'}`);
-      } else {
-        setListings((prev) => prev.filter((l) => l._id !== selectedListingId));
-      }
-    } catch (err) {
-      alert('Unexpected error occurred while deleting listing.');
-    } finally {
-      setDeleteDialogOpen(false);
-      setSelectedListingId(null);
-    }
-  };
-
-  /* fix
-  const getStatusMessage = (status, auctionDate) => {
-    switch (status) {
-      case 'draft':
-        return `This auction is awaiting its desired auction date on ${auctionDate}`;
-      case 'ended':
-        return 'The amount will be transferred once the buyer receives the car!';
-      case 'transferred':
-        return 'The vehicle has been successfully transferred to the buyer.';
-      default:
-        return `This auction was completed on ${auctionDate}`;
-    }
-  };
-  */
-
-  const renderCard = (listing) => {
-    const { car, current_high_bid, endDate, status, _id, payment } = listing;
-    const auctionDate = endDate ? new Date(endDate).toLocaleDateString() : 'Unknown';
-    const { chipLabel, chipColor, buttonColor, buttonText } = getStatusAttributes(status);
-
-    const shouldShowConfirmButton = status === 'ended' && 
-                                  payment?.buyerConfirmed && 
-                                  !payment?.sellerConfirmed;
+  const renderActionButtons = (listing) => {
+    const { _id, status, payment, endDate } = listing;
+    const end = new Date(endDate);
+    const ended = end <= now;
+    const hasBids = listing.current_high_bidder;
 
     return (
-      <Card key={_id} sx={{ display: 'flex', flexDirection: 'row', p: 2 }}>
-        <Box sx={{ width: 200, mr: 2 }}>
-          <CardMedia
-            component="img"
-            height="140"
-            image={car?.exteriorImages?.[0]}
-            alt={`${car?.make} ${car?.model}`}
-          />
-        </Box>
-
-        <CardContent sx={{ flex: 1 }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Chip label={chipLabel} color={chipColor} sx={{ mb: 1 }} />
-            <Typography variant="h6">            
-              {status === 'active' ? 'Current bid: ' : 'Final bid: '}
-              {current_high_bid ? `€${current_high_bid.toLocaleString()}` : '€-'}
-            </Typography>
-          </Stack>
-
-          <Typography variant="h6" gutterBottom>
-            {car?.make} {car?.model} {car?.title ? `- ${car?.title}` : ''}
-          </Typography>
-
-          <Stack direction="row" spacing={4}>
-            <Box>
-              <Typography variant="body2">Model Year</Typography>
-              <Typography>{car?.modelyear ?? 'N/A'}</Typography>
-              <Typography variant="body2">Power</Typography>
-              <Typography>{car?.power ? `${car.power} PS` : 'N/A'}</Typography>
-            </Box>
-            <Box>
-              <Typography variant="body2">Transmission</Typography>
-              <Typography>{car?.transmission ?? 'N/A'}</Typography>
-              <Typography variant="body2">Kilometers</Typography>
-              <Typography>{car?.kilometers ? `${car.kilometers.toLocaleString()} km` : 'N/A'}</Typography>
-            </Box>
-            <Box>
-              <Typography variant="body2">Fuel Type</Typography>
-              <Typography>{car?.fueltype ?? 'N/A'}</Typography>
-            </Box>
-          </Stack>
-
-          <Box mt={2}>
-            <Typography variant="body2">
-              {getStatusMessage(status, auctionDate)}
-            </Typography>
-          </Box>
-        </CardContent>
-
-        <Box display="flex" alignItems="flex-end" p={2}>
-        {shouldShowConfirmButton && (
+      <>
+        {/* Seller confirmation button */}
+        {status === 'ended' && payment?.buyerConfirmed && !payment?.sellerConfirmed && (
           <Button
             variant="contained"
-            color={buttonColor}
+            color="success"
             onClick={() => handleSellerConfirm(_id)}
+            sx={{ mb: 1 }}
           >
-            {buttonText}
+            Confirm Delivery
           </Button>
-          )}
-        {/*Show "View Auction" button for active listings */}
-        {status === 'active' && (
+        )}
+
+        {/* Deal completed indicator */}
+        {status === 'sold' && (
+          <Chip 
+            label="Deal Completed" 
+            color="success" 
+            variant="filled"
+            sx={{ fontSize: '1rem', px: 2, py: 1, mb: 1 }}
+          />
+        )}
+
+      {/* Button row for active listings */}
+      {status === 'active' && (
+        <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
           <Button
             variant="outlined"
             color="primary"
             onClick={() => navigate(`/listing/${_id}`)}
-            sx={{ ml: 1 }}
           >
             View Auction
           </Button>
+          
+          {/* Delete button - only for active listings without bids */}
+          {!hasBids && (
+            <Button
+              variant="outlined"
+              color="error"
+              onClick={() => handleDeleteListing(_id)}
+              data-listing-id={_id} // For loading state
+              sx={{ minWidth: 100 }}
+            >
+              Delete
+            </Button>
+          )}
+        </Box>
         )}
+
+        
+      {/* Delete button for ended listings without bids */}
+      {status === 'ended' && !hasBids && (
+        <Button
+          variant="outlined"
+          color="error"
+          onClick={() => handleDeleteListing(_id)}
+          data-listing-id={_id} // For loading state
+          sx={{ mb: 1 }}
+        >
+          Delete
+        </Button>
+      )}
+
+
+        {/* Waiting for payment indicator */}
+        {status === 'ended' && hasBids && !payment?.buyerConfirmed && (
+          <Chip 
+            label="Awaiting Payment" 
+            color="info" 
+            variant="outlined"
+            sx={{ fontSize: '1rem', px: 2, py: 1 }}
+          />
+        )}
+      </>
+    );
+  };
+
+// In Frontend/src/pages/ListingHistory.jsx - Add this complete function
+const handleDeleteListing = async (listingId) => {
+  if (!isAuthenticated) {
+    alert('You must be logged in to delete listings');
+    return;
+  }
+  
+  try {
+    // ✅ Find the listing to get car details for confirmation
+    const listing = listings.find(l => l._id === listingId);
+    if (!listing) {
+      alert('Listing not found');
+      return;
+    }
+    
+    const carName = `${listing.car?.make || 'Unknown'} ${listing.car?.model || 'Car'}`;
+    const hasBids = listing.current_high_bidder;
+    
+    // Check if listing can be deleted
+    if (hasBids) {
+      alert('Cannot delete listing that already has bids');
+      return;
+    }
+    
+    if (listing.status === 'sold') {
+      alert('Cannot delete completed sales');
+      return;
+    }
+    
+    if (listing.payment && listing.payment.status !== 'canceled') {
+      alert('Cannot delete listing with active payment');
+      return;
+    }
+    
+    // Enhanced confirmation dialog
+    const confirmed = window.confirm(
+      `Are you sure you want to delete the listing for "${carName}"?\n\n` +
+      'This action will:\n' +
+      '• Permanently remove the listing\n' +
+      '• Cannot be undone\n' +
+      '• Remove it from search results\n\n' +
+      'Click OK to delete or Cancel to keep the listing.'
+    );
+    
+    if (!confirmed) return;
+    
+    // Show loading state (optional)
+    const deleteButton = document.querySelector(`[data-listing-id="${listingId}"]`);
+    if (deleteButton) {
+      deleteButton.disabled = true;
+      deleteButton.textContent = 'Deleting...';
+    }
+    
+    // Make DELETE request
+    const response = await fetch(`http://localhost:5001/api/listings/${listingId}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      // Handle different error types
+      let errorMessage = 'Failed to delete listing';
+      
+      if (response.status === 403) {
+        errorMessage = 'You can only delete your own listings';
+      } else if (response.status === 404) {
+        errorMessage = 'Listing not found';
+      } else if (response.status === 400) {
+        errorMessage = data.message || 'Cannot delete this listing';
+      } else {
+        errorMessage = data.error || data.message || errorMessage;
+      }
+      
+      alert(`Error: ${errorMessage}`);
+      return;
+    }
+
+    // Success - Update local state immediately
+    setListings(prevListings => 
+      prevListings.filter(listing => listing._id !== listingId)
+    );
+    
+    // Show success message
+    alert(`Listing for "${carName}" has been deleted successfully!`);
+    
+    // Optional: Log for debugging
+    console.log('Listing deleted successfully:', data);
+    
+  } catch (error) {
+    console.error('Delete listing error:', error);
+    
+    // Handle network errors
+    if (error.name === 'TypeError' && error.message.includes('fetch')) {
+      alert('Network error: Please check your internet connection and try again');
+    } else {
+      alert('Unexpected error occurred while deleting listing. Please try again.');
+    }
+  } finally {
+    // Reset button state
+    const deleteButton = document.querySelector(`[data-listing-id="${listingId}"]`);
+    if (deleteButton) {
+      deleteButton.disabled = false;
+      deleteButton.textContent = 'Delete';
+    }
+  }
+};
+
+  const renderCard = (listing) => {
+    const { _id, car, current_high_bid, endDate } = listing;
+    const end = new Date(endDate);
+    const ended = end <= now;
+    const timeLeftMs = end - now;
+    const timeLeft = formatDuration(timeLeftMs);
+    
+    const status = getAuctionStatus(listing, now);
+
+    return (
+      <Card key={_id} sx={{ display: 'flex', flexDirection: 'row', p: 2, mb: 2 }}>
+        {/* Car Image */}
+        <Box sx={{ width: 200, mr: 2 }}>
+          <CardMedia
+            component="img"
+            height="140"
+            image={car?.exteriorImages?.[0] || 'https://cdn.pixabay.com/photo/2012/05/29/00/43/car-49278_960_720.jpg'}
+            alt={`${car?.make} ${car?.model}`}
+          />
+        </Box>
+
+        {/* Car Content - Left Column */}
+        <CardContent sx={{ flex: 1 }}>
+          {/* Status Chip */}
+          <Box mb={2}>
+            <Chip label={status.label} color={status.color} sx={{ fontWeight: 'bold' }} />
+          </Box>
+
+          {/* Car Title */}
+          <Typography variant="h6" gutterBottom>
+            {car?.make} {car?.model} {car?.title ? `- ${car?.title}` : ''}
+          </Typography>
+
+          {/* Car Details */}
+          {renderCarDetails(car)}
+
+          {/* Time Status */}
+          <Box mt={2}>
+            {ended ? (
+              <Typography variant="body2" color="text.secondary">
+                {current_high_bid 
+                  ? `Auction ended with final bid: €${current_high_bid.toLocaleString()}` 
+                  : 'Auction ended with no bids'
+                }
+              </Typography>
+            ) : (
+              <Typography variant="body2" color="text.secondary">
+                Time remaining: <strong>{timeLeft}</strong>
+              </Typography>
+            )}
+          </Box>
+        </CardContent>
+
+        {/* Right Column - Bid Info + Action Buttons (same as AuctionHistory) */}
+        <Box 
+          sx={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            justifyContent: 'space-between', 
+            alignItems: 'flex-end',
+            minWidth: 250,
+            p: 2 
+          }}
+        >
+          {/* Bid Information at the top */}
+          <Box sx={{ textAlign: 'right', mb: 2 }}>
+            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+              {ended ? 'Final bid:' : 'Current bid:'}
+            </Typography>
+            <Typography variant="h5" color="primary" sx={{ fontWeight: 'bold' }}>
+              {current_high_bid ? `€${current_high_bid.toLocaleString()}` : '€-'}
+            </Typography>
+            {current_high_bid && (
+              <Typography variant="body2" color="text.secondary">
+                {listing.bid_history?.length || 0} bid(s)
+              </Typography>
+            )}
+          </Box>
+
+          {/* Action Buttons at the bottom */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
+            {renderActionButtons(listing)}
+          </Box>
         </Box>
       </Card>
     );
   };
 
-  const renderSection = (title, statusKey) => {
-    const filtered = listings.filter((listing) => listing.status === statusKey);
 
+   // Seller-specific filtering logic
+  const renderSection = (title, statusKey) => {
+    let filtered;
+    
+    if (statusKey === 'active') {
+      // Active listings you're selling
+      filtered = listings.filter((listing) => listing.status === 'active');
+    } else if (statusKey === 'ended') {
+      // Ended auctions (waiting for payment or confirmation)
+      filtered = listings.filter((listing) => listing.status === 'ended');
+    } else if (statusKey === 'sold') {
+      // Completed sales
+      filtered = listings.filter((listing) => listing.status === 'sold');
+    } else {
+      // Fallback
+      filtered = listings.filter((listing) => listing.status === statusKey);
+    }
+    
     if (filtered.length === 0) return null;
-      return (
-        <>
-          <Typography variant="h6" sx={{ mt: 4 }}>{title}</Typography>
-          <Stack spacing={3} mt={1}>
-            {filtered.map(renderCard)}
-          </Stack>
-        </>
-      );
-    };
 
     return (
-      <UserNavigation>
-        <Box sx={{ p: 4 }}>
-              <Typography variant="h4" gutterBottom>
-                Listing History
-              </Typography>
-              <Typography variant="body1" color="textSecondary" sx={{ mb: 4 }}>
-                Here you can see your listing history and their current status.
-              </Typography>
-              
-              {loading && <Typography>Loading...</Typography>}
-              {listings.length === 0 && !loading && (
-                <Typography variant="body1" sx={{ fontWeight: 'bold', textAlign: 'center', mt: 4 }}>
-                  You don't have any listings yet. Create your first listing to see it here!
-                </Typography>
-              )}
+      <Box mb={4}>
+        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
+          {title}
+        </Typography>
+        <Stack spacing={2}>
+          {filtered.map(renderCard)}
+        </Stack>
+      </Box>
+    );
+  };
 
-              {/* ✅ Only show the 3 valid statuses */}
-              {renderSection('Active Auctions', 'active')}
-              {renderSection('Ended Auctions', 'ended')}
-              {renderSection('Sold Vehicles', 'sold')}
-            </Box>
+  // Early Returns
+  if (!isAuthenticated && !authLoading) {
+    return (
+      <UserNavigation>
+        <Box sx={{ p: 4, textAlign: 'center' }}>
+          <Typography variant="h5">Please log in to view your listings.</Typography>
+        </Box>
       </UserNavigation>
     );
   }
+
+  if (loading) {
+    return (
+      <UserNavigation>
+        <Box sx={{ p: 4, textAlign: 'center' }}>
+          <Typography>Loading...</Typography>
+        </Box>
+      </UserNavigation>
+    );
+  }
+
+  // Main Render
+  return (
+    <UserNavigation>
+      <Box sx={{ flexGrow: 1, p: 4, backgroundColor: '#fff' }}>
+        {/* Header */}
+        <Typography variant="h4" gutterBottom>
+          My Listings
+        </Typography>
+        <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+          Here you can see your listing history and their current status.
+        </Typography>
+        
+        {/* Error State */}
+        {error && (
+          <Typography color="error" sx={{ mb: 2 }}>
+            {error}
+          </Typography>
+        )}
+
+        {/* Empty State */}
+        {listings.length === 0 && !loading && (
+          <Typography variant="body1" sx={{ fontWeight: 'bold', textAlign: 'center', mt: 4 }}>
+            You don't have any listings yet. Create your first listing to see it here!
+          </Typography>
+        )}
+
+        {/* ✅ Listing Sections - Seller perspective */}
+        {renderSection('Active Auctions', 'active')}
+        {renderSection('Ended Auctions', 'ended')}
+        {renderSection('Completed Sales', 'sold')}
+      </Box>
+    </UserNavigation>
+  );
+}
