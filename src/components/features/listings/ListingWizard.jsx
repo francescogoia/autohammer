@@ -1083,14 +1083,44 @@ function ListingWizard() {
               </Box>
 
               <DropZone category="exteriorImages" title="Exterior Images" minImages={10}>
+                <Box mb={2} p={2} bgcolor="rgba(255, 235, 59, 0.3)" borderRadius={1}>
+                  <Typography variant="body2" color="text.primary" fontWeight="medium">
+                    Note: The first exterior image will be used as the primary display picture for your listing
+                  </Typography>
+                </Box>
                 <Box display="flex" flexWrap="wrap" mt={1}>
                   {imageFiles.exteriorImages.map((file, idx) => (
                       <Box key={idx} position="relative" display="inline-block" mr={1} mb={1}>
                         <img
                             src={URL.createObjectURL(file)}
                             alt="preview"
-                            style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 4 }}
+                            style={{ 
+                              width: 80, 
+                              height: 80, 
+                              objectFit: 'cover', 
+                              borderRadius: 4,
+                              border: idx === 0 ? '3px solid #1976d2' : 'none'
+                            }}
                         />
+                        {idx === 0 && (
+                          <Box
+                            sx={{
+                              position: 'absolute',
+                              bottom: 0,
+                              left: 0,
+                              right: 0,
+                              bgcolor: 'rgba(25, 118, 210, 0.9)',
+                              color: 'white',
+                              textAlign: 'center',
+                              fontSize: '0.6rem',
+                              fontWeight: 'bold',
+                              py: 0.5,
+                              borderRadius: '0 0 4px 4px'
+                            }}
+                          >
+                            PRIMARY
+                          </Box>
+                        )}
                         <Button
                             size="small"
                             onClick={() => handleRemoveImage('exteriorImages', idx)}
