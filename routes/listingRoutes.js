@@ -351,6 +351,25 @@ router.put('/:id/vote', async (req, res) => {
     }
 });
 
+    // PATCH /api/listings/:id/feature - Set is_featured to true
+router.patch('/:id/feature', async (req, res) => {
+    console.log(req.params.id); // log route hit
+    try {
+        const listing = await Listing.findByIdAndUpdate(
+            req.params.id,
+            { is_featured: true },
+            { new: true }
+        );
+        if (!listing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+        res.status(200).json({ message: 'Listing featured successfully', listing });
+    } catch (error) {
+        console.error('Error featuring listing:', error);
+        res.status(500).json({ message: 'Failed to feature listing' });
+    }
+});
+
 
 
 
