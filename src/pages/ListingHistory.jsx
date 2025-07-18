@@ -138,6 +138,7 @@ export default function ListingHistory() {
     }
   };
 
+  /* fix
   const getStatusMessage = (status, auctionDate) => {
     switch (status) {
       case 'draft':
@@ -150,6 +151,7 @@ export default function ListingHistory() {
         return `This auction was completed on ${auctionDate}`;
     }
   };
+  */
 
   const renderCard = (listing) => {
     const { car, current_high_bid, endDate, status, _id, payment } = listing;
