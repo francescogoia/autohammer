@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { Box, Typography, Paper, Button, Divider, TextField } from "@mui/material";
 import { alpha } from '@mui/material/styles';
 import SellerInfoCard from '../components/common/SellerInfoCard.jsx';
@@ -573,7 +573,7 @@ const Listing = () => {
                                     Asked by {qa.question_user_ID?.username} on {new Date(qa.createdAt).toLocaleDateString()}
                                 </Typography>
                                 {/* upvote and downvote buttons */}
-                                {/* // TODO allow a user to upvote or downvote just once */}
+                                {/* // Users can upvote or downvote just once */}
                                 
                                 <Typography variant="body2" sx={{ ml: 2 }}>
                                     Votes: {qa.vote_count ?? 0}
@@ -783,12 +783,18 @@ const Listing = () => {
                                         body: JSON.stringify(payload),
                                     });
                                     if (!res.ok) throw new Error("Failed to post question");
-                                    setListing((prev) => ({
+                                    // Fetch updated listing data
+                                    const qaResponse = await fetch(`http://localhost:5001/api/listings/${id}/qa`);
+                                    const qaData = await qaResponse.json();
+
+                                    
+                                    // Update only the Q&A section
+                                    setListing(prev => ({
                                         ...prev,
-                                        qa: [...(prev.qa || []), { question, answer: null }],
+                                        qa: qaData
                                     }));
+                                    
                                     form.reset();
-                                    window.location.reload();   // Reload to fetch the updated Q&A
                                 } catch (err) {
                                     alert("Error posting question: " + err.message);
                                 }
@@ -824,9 +830,20 @@ const Listing = () => {
                     )
                 ) : (
                     <Typography variant="body2" color="text.secondary">
-                        Please log in to ask a question and vote on answers.
-                    </Typography>
-                )}
+                         Please{' '}
+                        <Link 
+                            to="/login" 
+                            style={{ 
+                                color: '#1976d2', 
+                                textDecoration: 'none',
+                                fontWeight: 500
+                            }}
+                        >
+                            log in
+                        </Link>
+                        {' '}to ask a question and vote on answers.
+                        </Typography>
+                                    )}
                 </Paper>
             </Box>
         </div>
