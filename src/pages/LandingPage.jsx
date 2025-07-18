@@ -1,7 +1,8 @@
-import { Box, CircularProgress } from '@mui/material';
+import { Box, CircularProgress,Typography, Container,Chip } from '@mui/material';
 import { useEffect, useState } from "react";
 import ListingGrid from '../components/features/listings/ListingGrid.jsx';
 import FeaturedListings from '../components/features/listings/FeaturedListings.jsx';
+import AutoHammerIcon from '../assets/autoHammerIcon.jsx';
 
 function LandingPage() {
     const [listingCards, setListingCards] = useState([]);
@@ -84,6 +85,67 @@ function LandingPage() {
 
     return (
         <div>
+            {/* Logo and short business description */}
+            <Box
+  sx={{
+    pt:4,
+    px: 2,
+    backgroundColor: '#fff',
+  }}
+>
+  <Container maxWidth="md">
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: { xs: 'column', sm: 'row' },
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'row',
+        //flexWrap: 'nowrap',
+        gap: 3,
+        textAlign: { xs: 'center', sm: 'left' },
+      }}
+    >
+      {/* Logo */}
+      <Box
+        sx={{
+          flexShrink: 0,
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: 'auto',
+        }}
+      >
+        <AutoHammerIcon style={{ width: 110, height: 72 }} />
+      </Box>
+
+      {/* Text */}
+      <Box>
+        <Typography
+          variant="h3"
+          fontWeight={700}
+          sx={{
+            fontSize: { xs: '1.75rem', md: '2.5rem' },
+            color: 'text.primary',
+            mb: 1,
+          }}
+        >
+          The Marketplace for Car Auctions
+        </Typography>
+        <Typography
+          variant="body1"
+          color="text.secondary"
+          sx={{ maxWidth: 600,textAlign: 'center' }}
+        >
+          Discover and auction your dream car – safe, transparent, and just a few clicks away.
+        </Typography>
+      </Box>
+    </Box>
+  </Container>
+</Box>
+
+
+
             <Box sx={{ width: '100%', overflow: 'hidden' }}>
                 {/* Featured Listings */}
                 <FeaturedListings featuredCards={featuredCards} />
