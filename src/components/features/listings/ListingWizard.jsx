@@ -39,7 +39,7 @@ function ListingWizard() {
   const [validationErrors, setValidationErrors] = useState({});
   const [optionsInput, setOptionsInput] = useState('');
   const [issuesInput, setIssuesInput] = useState('');
-  const [maintenanceHistory, setMaintenanceHistory] = useState([{ date: '', description: '' }]);
+  const [maintenanceHistory, setMaintenanceHistory] = useState([]);
   const [checked, setChecked] = useState(false);
   const [checkboxError, setCheckboxError] = useState('');
   const [imageFiles, setImageFiles] = useState({
@@ -386,15 +386,20 @@ function ListingWizard() {
     if (!formData.power || isNaN(formData.power) || formData.power <= 0) {
       errors.power = 'Power must be a positive number.';
     }
-    if (!formData.options || formData.options.length === 0) {
-      errors.options = 'At least one option must be provided.';
+    if (!formData.options || formData.options.length < 4) {
+      errors.options = 'At least 4 options must be provided.';
     }
 
-    if (!formData.options.every(opt => opt.trim().length > 2)) {
+    if (formData.options && formData.options.length > 12) {
+      errors.options = 'Maximum 12 options are allowed.';
+    }
+
+    if (formData.options && !formData.options.every(opt => opt.trim().length > 2)) {
       errors.options = 'Each option must be at least 3 characters long.';
     }
     if (
-        !Array.isArray(formData.maintenanceHistory) ||
+        formData.maintenanceHistory &&
+        formData.maintenanceHistory.length > 0 &&
         !formData.maintenanceHistory.every(entry => entry.description && entry.description.length >= 5)
     ) {
       errors.maintenanceHistory = 'Each maintenance entry must have a description of at least 5 characters.';
@@ -483,6 +488,10 @@ function ListingWizard() {
         power: Number(formData.power),
         thresholdPrice: Number(formData.thresholdPrice),
         userID: user._id || user.id,
+        // Capitalize first letter of each option
+        options: formData.options.map(option => 
+          option.charAt(0).toUpperCase() + option.slice(1)
+        ),
         exteriorImages: uploadedUrls.exteriorImages,
         interiorImages: uploadedUrls.interiorImages,
         serviceDocuments: uploadedUrls.serviceDocuments,
@@ -967,7 +976,7 @@ function ListingWizard() {
                         sx={{ ml: 2, width: 210 }}
                     />
                     <Button variant="contained" color="company"sx={{
-                      mb: 3, py: 1, fontWeight: 'bold', color: '#fff'}} onClick={() => removeMaintenanceEntry(idx)} disabled={maintenanceHistory.length === 1}>Remove</Button>
+                      mb: 3, py: 1, fontWeight: 'bold', color: '#fff'}} onClick={() => removeMaintenanceEntry(idx)}>Remove</Button>
                   </Box>
               ))}
               <Button
@@ -977,6 +986,7 @@ function ListingWizard() {
                     mb: 3, py: 1, fontWeight: 'bold', color: '#fff'
                   }}
                   onClick={addMaintenanceEntry}
+                  disabled={maintenanceHistory.length >= 12}
               >Add Maintenance Entry</Button>
               <Box display="flex" alignItems="center" mb={2}>
                 <Box width={200} >
