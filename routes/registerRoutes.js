@@ -17,7 +17,6 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
     stripe_account_id, //dont use it for now
     verified, //not used
     location,
-    
   } = req.body;
 
   try {
@@ -25,9 +24,7 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
     if (!email || !password || !username) {
       return res.status(400).json({ error: 'Email, password and username are required' });
     }
-    if (!location.city ||
-  !location.postalCode ||
-  !location.country){
+    if (!location.city || !location.postalCode || !location.country){
       return res.status(400).json({ error: 'Location required' });
     }
 
@@ -46,7 +43,7 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
     }
 
     const hashedPassword = await bcrypt.hash(password, 10); // Hashing happens here
-
+    
     // Create user
     const user = new User({
       email: email.toLowerCase(), // email always lower case
