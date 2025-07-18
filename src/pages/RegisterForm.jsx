@@ -1,13 +1,6 @@
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import {
-  Box,
-  Button,
-  TextField,
-  Typography,
-  Link,
-  Alert,
-  Paper
+import {Box,Button,TextField,Typography,Link,Alert,Paper
 } from '@mui/material';
 import {alpha} from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
@@ -16,8 +9,6 @@ import { useAuth } from '../components/features/user/AuthContext';
 
 
 /*Add username field, use the same style as email  */
-
-
 
 const initialState = {
   first_name: '',
@@ -35,7 +26,7 @@ const initialState = {
 function RegisterForm() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); 
   const [formData, setFormData] = useState(initialState);
   const [message, setMessage] = useState(null);
 
@@ -79,9 +70,7 @@ function RegisterForm() {
       } else {
         setMessage({ type: 'error', text: `Error: ${data.error || 'Unknown error'}` });
       }
-      // eslint-disable-next-line no-unused-vars
     } catch (err) {
-      // avoid client side information leak
       setMessage({ type: 'error', text: 'Server error – please try again later' });
     }
     setLoading(false);    // had an error here in console
@@ -177,7 +166,7 @@ function RegisterForm() {
           sx={{ mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff', '&:hover': {
             bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), }, }}
           >
-          Register
+           {loading ? 'Registering...' : 'Register'}
         </Button>
         {message && (
           <Alert

@@ -71,7 +71,7 @@ export function AuthProvider({ children }) {
 
       if (res.ok && data.user) {
         setUser(data.user); //get user from the backend
-        localStorage.setItem('user', JSON.stringify(data.user));  //can maybe be removed
+        localStorage.setItem('user', JSON.stringify(data.user));  //saves user also in local storage can maybe be removed
         setIsAuthenticated(true);
       } else {
         throw new Error('Failed to fetch user data.');
