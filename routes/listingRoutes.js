@@ -275,12 +275,7 @@ router.put('/:id/qa/:qaId', async (req, res) => {
                     qaEntry.voters.push({ user: userId, vote: vote });
                 }
             }
-            
-            // Ensure vote_count never goes negative
-            if (qaEntry.vote_count < 0) {
-                qaEntry.vote_count = 0;
-                return res.status(400).json({message: 'Vote count cannot be negative'});
-            }
+            // allow negative votes for Q&A
         }
         // Handle answering the question logic
         if (answer !== undefined) {
@@ -293,6 +288,27 @@ router.put('/:id/qa/:qaId', async (req, res) => {
     } catch (error) {
         console.error('Error updating Q&A:', error);
         res.status(500).json({message: 'Failed to update Q&A'});
+    }
+});
+
+// GET listin Q&A
+router.get('/:id/qa', async (req, res) => {
+        try {
+        const listing = await Listing.findById(req.params.id)
+            .populate('qa.question_user_ID', 'username') // Populate question user with username
+            .select('qa'); // Only select the qa field for efficiency
+        
+        if (!listing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+        
+        // Return just the Q&A array, sorted by vote count (highest first)
+        const sortedQA = listing.qa.sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
+        
+        res.status(200).json(sortedQA);
+    } catch (error) {
+        console.error('Error fetching Q&A:', error);
+        res.status(500).json({ message: 'Failed to fetch Q&A' });
     }
 });
 
@@ -336,13 +352,7 @@ router.put('/:id/vote', async (req, res) => {
                 listing.voters.push({ user: userId, vote: vote });
             }
         }
-
-        // Ensure vote_count never goes negative
-        if (listing.vote_count < 0) {
-            listing.vote_count = 0;
-            return res.status(400).json({message: 'Vote count cannot be negative'});
-        }
-
+        // allow negative votes for listings
         await listing.save();
         res.status(200).json(listing);
     } catch (error) {
