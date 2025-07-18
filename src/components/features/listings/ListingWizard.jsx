@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { TextField, Button, Alert, FormControl, InputLabel, Select, MenuItem, Box, Typography, Link, FormControlLabel, Checkbox, FormHelperText, Autocomplete } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../user/AuthContext';
 import { CAR_MAKES, POPULAR_MAKES } from '../../../constants/carData';
 
 function ListingWizard() {
+  const navigate = useNavigate();
+  const { user, isAuthenticated, loading } = useAuth();
+  
   //declaring our constants or better our states
   const [formData, setFormData] = useState({
     title: '',
@@ -37,16 +42,28 @@ function ListingWizard() {
   const [maintenanceHistory, setMaintenanceHistory] = useState([{ date: '', description: '' }]);
   const [checked, setChecked] = useState(false);
   const [checkboxError, setCheckboxError] = useState('');
-  const [user, setUser] = useState(() => {
-    const localUser = localStorage.getItem('user');
-    return localUser ? JSON.parse(localUser) : null;
-  });
   const [imageFiles, setImageFiles] = useState({
     exteriorImages: [],
     interiorImages: [],
     serviceDocuments: [],
     mechanicalImages: [],
     otherImages: []
+  });
+  
+  const [uploadedUrls, setUploadedUrls] = useState({
+    exteriorImages: [],
+    interiorImages: [],
+    serviceDocuments: [],
+    mechanicalImages: [],
+    otherImages: []
+  });
+  
+  const [uploadStates, setUploadStates] = useState({
+    exteriorImages: { uploading: false, uploaded: false },
+    interiorImages: { uploading: false, uploaded: false },
+    serviceDocuments: { uploading: false, uploaded: false },
+    mechanicalImages: { uploading: false, uploaded: false },
+    otherImages: { uploading: false, uploaded: false }
   });
 
   // Drag and drop states
@@ -57,6 +74,13 @@ function ListingWizard() {
     mechanicalImages: false,
     otherImages: false
   });
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!loading && !isAuthenticated) {
+      navigate('/login?redirect=sell');
+    }
+  }, [loading, isAuthenticated, navigate]);
 
   const carMakes = [
     // Show popular makes first (already sorted in carData.js)
@@ -187,15 +211,11 @@ function ListingWizard() {
             const retryUrl = await uploadImage(result.file, category, result.index);
             urls.push(retryUrl);
           } catch (retryErr) {
-            setMessage(`Failed to upload image ${result.index + 1} in ${category}: ${retryErr.message}`);
             throw retryErr;
           }
         }
       }
 
-      // Update progress message
-      const completedCount = Math.min(i + BATCH_SIZE, files.length);
-      setMessage(`Uploading ${category}... ${completedCount}/${files.length} completed`);
     }
 
     return urls;
@@ -268,6 +288,40 @@ function ListingWizard() {
       ...prev,
       [category]: prev[category].filter((_, i) => i !== idx)
     }));
+  };
+  
+  // Individual upload function for each section
+  const handleUploadSection = async (category) => {
+    const files = imageFiles[category];
+    if (files.length === 0) {
+      return;
+    }
+    
+    try {
+      setUploadStates(prev => ({
+        ...prev,
+        [category]: { uploading: true, uploaded: false }
+      }));
+      
+      const urls = await uploadImages(files, category);
+      
+      setUploadedUrls(prev => ({
+        ...prev,
+        [category]: urls
+      }));
+      
+      setUploadStates(prev => ({
+        ...prev,
+        [category]: { uploading: false, uploaded: true }
+      }));
+      
+    } catch (error) {
+      console.error(`Error uploading ${category}:`, error);
+      setUploadStates(prev => ({
+        ...prev,
+        [category]: { uploading: false, uploaded: false }
+      }));
+    }
   };
 
   const handleChange = (e) => {
@@ -400,22 +454,28 @@ function ListingWizard() {
       setMessage('You must be logged in to create a listing.');
       return;
     }
-    try {
-      setMessage('Uploading images...');
-      console.log('[handleSubmit] Starting image uploads...');
-      // Upload images for each category with logging
-      const exteriorUrls = await uploadImages(imageFiles.exteriorImages, 'exteriorImages');
-      console.log('[handleSubmit] exteriorImages uploaded:', exteriorUrls);
-      const interiorUrls = await uploadImages(imageFiles.interiorImages, 'interiorImages');
-      console.log('[handleSubmit] interiorImages uploaded:', interiorUrls);
-      const serviceDocUrls = await uploadImages(imageFiles.serviceDocuments, 'serviceDocuments');
-      console.log('[handleSubmit] serviceDocuments uploaded:', serviceDocUrls);
-      const mechanicalUrls = await uploadImages(imageFiles.mechanicalImages, 'mechanicalImages');
-      console.log('[handleSubmit] mechanicalImages uploaded:', mechanicalUrls);
-      const otherUrls = await uploadImages(imageFiles.otherImages, 'otherImages');
-      console.log('[handleSubmit] otherImages uploaded:', otherUrls);
 
-      // Prepare payload with image URLs
+    // Check if all required image categories have been uploaded
+    const imageCategories = ['exteriorImages', 'interiorImages', 'serviceDocuments', 'mechanicalImages', 'otherImages'];
+    const missingUploads = [];
+    
+    for (const category of imageCategories) {
+      if (imageFiles[category].length > 0 && !uploadStates[category].uploaded) {
+        missingUploads.push(category);
+      }
+    }
+    
+    if (missingUploads.length > 0) {
+      setMessage(`Please upload images for the following categories before submitting: ${missingUploads.join(', ')}`);
+      pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    try {
+      setMessage('Submitting listing...');
+      console.log('[handleSubmit] Using already uploaded URLs...');
+      
+      // Use already uploaded URLs instead of uploading during submit
       const payload = {
         ...formData,
         kilometers: Number(formData.kilometers),
@@ -423,11 +483,11 @@ function ListingWizard() {
         power: Number(formData.power),
         thresholdPrice: Number(formData.thresholdPrice),
         userID: user._id || user.id,
-        exteriorImages: exteriorUrls,
-        interiorImages: interiorUrls,
-        serviceDocuments: serviceDocUrls,
-        mechanicalImages: mechanicalUrls,
-        otherImages: otherUrls,
+        exteriorImages: uploadedUrls.exteriorImages,
+        interiorImages: uploadedUrls.interiorImages,
+        serviceDocuments: uploadedUrls.serviceDocuments,
+        mechanicalImages: uploadedUrls.mechanicalImages,
+        otherImages: uploadedUrls.otherImages,
         verificationStatus: 'pending',
         location: user.location || {
           city: 'Garching',
@@ -489,6 +549,20 @@ function ListingWizard() {
           mechanicalImages: [],
           otherImages: []
         });
+        setUploadedUrls({
+          exteriorImages: [],
+          interiorImages: [],
+          serviceDocuments: [],
+          mechanicalImages: [],
+          otherImages: []
+        });
+        setUploadStates({
+          exteriorImages: { uploading: false, uploaded: false },
+          interiorImages: { uploading: false, uploaded: false },
+          serviceDocuments: { uploading: false, uploaded: false },
+          mechanicalImages: { uploading: false, uploaded: false },
+          otherImages: { uploading: false, uploaded: false }
+        });
         setOptionsInput('');
         setIssuesInput('');
         setChecked(false);
@@ -504,6 +578,8 @@ function ListingWizard() {
   // Component for drag and drop upload area
   const DropZone = ({ category, title, minImages, children }) => {
     const isDragging = dragStates[category];
+    const uploadState = uploadStates[category];
+    const hasImages = imageFiles[category].length > 0;
 
     return (
         <Box
@@ -548,18 +624,52 @@ function ListingWizard() {
             </Typography>
           </Box>
 
+          {/* Upload Button */}
+          {hasImages && (
+            <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={() => handleUploadSection(category)}
+                disabled={uploadState.uploading || uploadState.uploaded}
+                sx={{
+                  bgcolor: uploadState.uploaded ? 'success.main' : 'black',
+                  '&:hover': {
+                    bgcolor: uploadState.uploaded ? 'success.main' : '#333333'
+                  },
+                  '&:disabled': {
+                    bgcolor: uploadState.uploaded ? 'success.main' : 'grey.400',
+                    color: uploadState.uploaded ? 'white' : 'grey.600',
+                    cursor: 'not-allowed'
+                  }
+                }}
+              >
+                {uploadState.uploading ? 'Uploading...' : 
+                 uploadState.uploaded ? 'Uploaded ✓' : 
+                 `Upload ${imageFiles[category].length} image${imageFiles[category].length === 1 ? '' : 's'}`}
+              </Button>
+              {uploadState.uploaded && (
+                <Typography variant="body2" color="success.main" fontWeight="bold">
+                  {uploadedUrls[category].length} images uploaded successfully
+                </Typography>
+              )}
+            </Box>
+          )}
+
           {children}
         </Box>
     );
   };
 
-  if (!user || !user.email) {
+  // Show loading while auth is being checked
+  if (loading) {
     return (
-        <div style={{ textAlign: 'center', marginTop: '2rem' }}>
-          <h1>Please log in to create a car listing.</h1>
-        </div>
+      <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+        <h1>Loading...</h1>
+      </div>
     );
   }
+
   return (
       <>
         <h1 style={{ textAlign: 'center', marginTop: '2rem' }}>
@@ -901,6 +1011,43 @@ function ListingWizard() {
                 For each of those categories a certain amount of pictures is required. For further information see:
                 <Link href='#'>CarHammer image guide</Link> <br />
               </Typography>
+
+              {/* Upload Status Section */}
+              <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.400" bgcolor="grey.50">
+                <Typography variant="h6" mb={2}>Upload Status</Typography>
+                <Box display="flex" flexDirection="column" gap={1}>
+                  {Object.entries(uploadStates).map(([category, state]) => {
+                    const categoryNames = {
+                      exteriorImages: 'Exterior Images',
+                      interiorImages: 'Interior Images',
+                      serviceDocuments: 'Service Documents',
+                      mechanicalImages: 'Mechanical Images',
+                      otherImages: 'Other Images'
+                    };
+                    
+                    const hasFiles = imageFiles[category].length > 0;
+                    const statusColor = state.uploaded ? 'success.main' : 
+                                      state.uploading ? 'warning.main' : 
+                                      hasFiles ? 'primary.main' : 'grey.400';
+                    
+                    const statusText = state.uploaded ? 'Uploaded ✓' : 
+                                     state.uploading ? 'Uploading...' : 
+                                     hasFiles ? 'Ready to upload' : 'No files selected';
+                    
+                    return (
+                      <Box key={category} display="flex" alignItems="center" justifyContent="space-between" py={0.5}>
+                        <Typography variant="body2" fontWeight="medium">
+                          {categoryNames[category]} ({imageFiles[category].length} files)
+                        </Typography>
+                        <Typography variant="body2" color={statusColor} fontWeight="bold">
+                          {statusText}
+                        </Typography>
+                      </Box>
+                    );
+                  })}
+                </Box>
+              </Box>
+
               {/*"check the amount of images you uploaded"*/}
               <Box display="flex"  mt={5} alignItems="center" justifyContent="center" mb={2} ref={pictureRef}>
                 <Box display="flex" alignItems="center" flexWrap="wrap">

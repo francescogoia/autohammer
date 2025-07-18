@@ -158,7 +158,7 @@ const Header = () => {
           </Button>
           <Button
             component={RouterLink}
-            to={isAdmin ? "/review-listings" : "/sell"}
+            to={isAdmin ? "/review-listings" : (isAuthenticated ? "/sell" : "/login?redirect=sell")}
             sx={{
               whiteSpace: 'nowrap',
               minWidth: 0,
