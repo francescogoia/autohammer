@@ -224,7 +224,7 @@ export default function AuctionHistory() {
     const isUserSeller = seller === userId;
 
     return (
-      <Box display="flex" alignItems="flex-end" p={2}>
+      <>
         {/* Payment button for auction winners */}
         {auctionWon && !payment?.buyerConfirmed && (
           <Button
@@ -234,7 +234,7 @@ export default function AuctionHistory() {
             onClick={() => handleProceedToPayment(listing)}
             sx={{ minWidth: 200 }}
           >
-            💳 Proceed to Payment
+            Proceed to Payment
           </Button>
         )}
 
@@ -357,8 +357,32 @@ export default function AuctionHistory() {
           </Box>
         </CardContent>
 
-        {/* Action Buttons */}
-        {renderActionButtons(listing)}
+        {/* Right Column - Bid Info + Action Buttons */}
+      <Box 
+        sx={{ 
+          display: 'flex', 
+          flexDirection: 'column', 
+          justifyContent: 'space-between', 
+          alignItems: 'flex-end',
+          minWidth: 250,
+          p: 2 
+        }}
+      >
+        {/* Bid Information at the top */}
+        <Box sx={{ textAlign: 'right', mb: 2 }}>
+          <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+            {auctionWon ? 'Winning bid:' : 'Current bid:'}
+          </Typography>
+          <Typography variant="h5" color="company.main" sx={{ fontWeight: 'bold' }}>
+            {current_high_bid ? `€${current_high_bid.toLocaleString()}` : '€-'}
+          </Typography>
+        </Box>
+
+        {/* Action Buttons at the bottom */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
+          {renderActionButtons(listing)}
+        </Box>
+      </Box>
       </Card>
     );
   };
@@ -367,13 +391,38 @@ export default function AuctionHistory() {
     let filtered;
     
     if (isWonSection) {
+      // Auctions you won (ended + you're highest bidder + not yet sold)
       filtered = listings.filter((listing) => {
         const end = new Date(listing.endDate);
         const ended = end <= now;
         const isUserHighest = listing.current_high_bidder === userId;
-        return ended && isUserHighest;
+        const auctionWon = ended && isUserHighest;
+        return auctionWon && listing.status === 'ended';
+      });
+    } else if (statusKey === 'active') {
+      // Active listings where you have bid or are currently winning
+      filtered = listings.filter((listing) => {
+        const isUserHighest = listing.current_high_bidder === userId;
+        const hasBid = listing.bid_history?.some(bid => bid.bidder === userId);
+        return listing.status === 'active' && (isUserHighest || hasBid);
+      });
+    } else if (statusKey === 'ended') {
+      // Ended auctions you participated in (but didn't win)
+      filtered = listings.filter((listing) => {
+        const end = new Date(listing.endDate);
+        const ended = end <= now;
+        const isUserHighest = listing.current_high_bidder === userId;
+        const hasBid = listing.bid_history?.some(bid => bid.bidder === userId);
+        return listing.status === 'ended' && hasBid && !isUserHighest;
+      });
+    } else if (statusKey === 'sold') {
+      // Listings you actually acquired (won and completed transaction)
+      filtered = listings.filter((listing) => {
+        const isUserBuyer = listing.payment?.buyer === userId;
+        return listing.status === 'sold' && isUserBuyer;
       });
     } else {
+      // Fallback for other statuses
       filtered = listings.filter((listing) => listing.status === statusKey);
     }
     
@@ -410,7 +459,7 @@ export default function AuctionHistory() {
       </UserNavigation>
     );
   }
-  // ✅ Main Render
+  // Main Render
   return (
     <UserNavigation>
       <Box sx={{ flexGrow: 1, p: 4, backgroundColor: '#fff' }}>
@@ -441,9 +490,9 @@ export default function AuctionHistory() {
 
         {/* Auction Sections */}
         {!isAdmin && renderSection('Auctions You Won', '', true)}
-        {renderSection('Active Listings', 'active')}
-        {renderSection('Ended Listings', 'ended')}
-        {renderSection('Sold Listings', 'sold')}
+        {renderSection('Active Bids', 'active')}
+        {renderSection('Lost Auctions', 'ended')}
+        {renderSection('Acquired Listings', 'sold')}
       </Box>
     </UserNavigation>
   );
