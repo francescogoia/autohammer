@@ -1,13 +1,6 @@
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import {
-  Box,
-  Button,
-  TextField,
-  Typography,
-  Link,
-  Alert,
-  Paper
+import {Box,Button,TextField,Typography,Link,Alert,Paper
 } from '@mui/material';
 import {alpha} from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
@@ -16,8 +9,6 @@ import { useAuth } from '../components/features/user/AuthContext';
 
 
 /*Add username field, use the same style as email  */
-
-
 
 const initialState = {
   first_name: '',
@@ -35,7 +26,7 @@ const initialState = {
 function RegisterForm() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); 
   const [formData, setFormData] = useState(initialState);
   const [message, setMessage] = useState(null);
 
@@ -61,6 +52,27 @@ function RegisterForm() {
       setLoading(false);
       return;
     }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; //something@domain.extension
+    if (!emailPattern.test(formData.email)) {
+    setMessage({ type: 'error', text: 'Please enter a valid email address' });
+    setLoading(false);
+    return;
+  }
+
+   if (!isNaN(formData.location.city)) { //dont allow numbers
+    setMessage({ type: 'error', text: 'City cannot be a number' });
+    setLoading(false);
+    return;
+  }
+
+  if (!isNaN(formData.location.country)) {//dont allow numbers
+    setMessage({ type: 'error', text: 'Country cannot be a number' });
+    setLoading(false);
+    return;
+  }
+
+
    
     try {
       const response = await fetch('http://localhost:5001/api/register', {
@@ -79,9 +91,7 @@ function RegisterForm() {
       } else {
         setMessage({ type: 'error', text: `Error: ${data.error || 'Unknown error'}` });
       }
-      // eslint-disable-next-line no-unused-vars
     } catch (err) {
-      // avoid client side information leak
       setMessage({ type: 'error', text: 'Server error – please try again later' });
     }
     setLoading(false);    // had an error here in console
@@ -93,41 +103,50 @@ function RegisterForm() {
       component={Paper}
       elevation={3}
       sx={{
-        maxWidth: 400,
+        width: '100%',
+        maxWidth: 500,             
         mx: 'auto',
         my: '5rem',
         mt: 8,
-        p: 4,
+        p:  4 , 
         textAlign: 'center'
       }}
     >
       <Typography variant="title" sx={{ mb: 3 }}>
         Register for free
       </Typography>
-      <Box component="form" onSubmit={handleRegister} > {/* removed noValidate */}
+      <Box component="form" onSubmit={handleRegister} noValidate > {/* added noValidate, to make email check */}
 
-        <TextField
-          label="First Name"
-          name="first_name"
-          value={formData.first_name}
-          onChange={handleChange}
-          margin="normal"
+        <Box display="flex" gap={2}>  {/* To get 2 next to each other */}
+          <TextField
+            label="First Name"
+            name="first_name"
+            value={formData.first_name}
+            onChange={handleChange}
+            margin="normal"
+            sx={{ flex: 1 }}
           />
-        <TextField
-          label="Last Name"
-          name="last_name"
-          value={formData.last_name}
-          onChange={handleChange}
-          margin="normal"
+          <TextField
+            label="Last Name"
+            name="last_name"
+            value={formData.last_name}
+            onChange={handleChange}
+            margin="normal"
+            sx={{ flex: 1 }}
           />
-        <TextField
+          
+            </Box>
+                <TextField
           label="Username"
           name="username"
           value={formData.username}
           onChange={handleChange}
           margin="normal"
           required
-          />
+          fullWidth
+        />
+       
+      
         <TextField
           label="Email"
           name="email"
@@ -135,8 +154,10 @@ function RegisterForm() {
           value={formData.email}
           onChange={handleChange}
           margin="normal"
+          fullWidth
           required
           />
+
         <TextField
           label="Password"
           name="password"
@@ -144,6 +165,19 @@ function RegisterForm() {
           value={formData.password}
           onChange={handleChange}
           margin="normal"
+          fullWidth
+          required
+          />
+         
+
+           <Box display="flex" gap={2}>
+            <TextField
+            label="Postal Code"
+            name="postalCode"
+            value={formData.location.postalCode}
+            onChange={handleChange}
+            margin="normal"
+            required
           />
           <TextField
             label="City"
@@ -153,14 +187,7 @@ function RegisterForm() {
             margin="normal"
             required
           />
-          <TextField
-            label="Postal Code"
-            name="postalCode"
-            value={formData.location.postalCode}
-            onChange={handleChange}
-            margin="normal"
-            required
-          />
+          
           <TextField
             label="Country"
             name="country"
@@ -169,6 +196,7 @@ function RegisterForm() {
             margin="normal"
             required
           />
+          </Box>
         <Button
           type="submit"
           variant="contained"
@@ -177,7 +205,7 @@ function RegisterForm() {
           sx={{ mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff', '&:hover': {
             bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), }, }}
           >
-          Register
+           {loading ? 'Registering...' : 'Register'}
         </Button>
         {message && (
           <Alert
