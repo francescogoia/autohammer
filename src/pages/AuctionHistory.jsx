@@ -295,7 +295,7 @@ export default function AuctionHistory() {
           </Button>
         )
         )}
-      </Box>
+      </>
     );
   };
 
