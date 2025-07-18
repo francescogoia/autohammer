@@ -101,7 +101,6 @@ function LandingPage() {
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'row',
-        //flexWrap: 'nowrap',
         gap: 3,
         textAlign: { xs: 'center', sm: 'left' },
       }}
@@ -128,6 +127,8 @@ function LandingPage() {
             fontSize: { xs: '1.75rem', md: '2.5rem' },
             color: 'text.primary',
             mb: 1,
+            textAlign: 'left'
+            
           }}
         >
           The Marketplace for Car Auctions
@@ -135,7 +136,7 @@ function LandingPage() {
         <Typography
           variant="body1"
           color="text.secondary"
-          sx={{ maxWidth: 600,textAlign: 'center' }}
+          sx={{ maxWidth: 600,textAlign: 'left' }}
         >
           Discover and auction your dream car – safe, transparent, and just a few clicks away.
         </Typography>
