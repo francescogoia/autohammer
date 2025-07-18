@@ -9,7 +9,8 @@ import {
     getAllListings,
     getListingCards,
     getNearbyListingCards,
-    getFeaturedListing
+    getFeaturedListing,
+    searchListings
 } from "../controllers/listingController.js";
 
 // GET /api/listings - Get all listings (full data)
@@ -23,6 +24,9 @@ router.get('/cards/nearby', getNearbyListingCards);
 
 // GET /api/listings/featured - Get featured listing
 router.get('/featured', getFeaturedListing);
+
+// GET /api/listings/search - Search listings with fuzzy text search
+router.get('/search', searchListings);
 
 // POST /api/listings - Create a new listing
 router.post('/', async (req, res) => {
@@ -40,8 +44,8 @@ router.post('/', async (req, res) => {
 // GET /api/listings/history - Get all listings + checkAuthentication
 
 router.get('/history', checkAuthentication, async (req, res) => {
-    console.log(' /history route hit');          // log route hit
-    console.log('Authenticated user:', req.user); // check decoded token
+    // console.log(' /history route hit');          // log route hit
+    // console.log('Authenticated user:', req.user); // check decoded token
     try {
         const userId = req.user.id; // Extracted from the JWT token
 
@@ -59,8 +63,8 @@ router.get('/history', checkAuthentication, async (req, res) => {
 
 // GET /api/listings/active
 router.get('/active', checkAuthentication, async (req, res) => {
-    console.log(' /auctionhistory route hit');          // log route hit
-    console.log('Authenticated user:', req.user); // check decoded token
+    // console.log(' /auctionhistory route hit');          // log route hit
+    // console.log('Authenticated user:', req.user); // check decoded token
     try {
         const userId = req.user.id; // Extracted from the JWT token
 
@@ -109,7 +113,7 @@ router.get('/:id', async (req, res) => {
     try {
         const listing = await Listing.findById(req.params.id)
             .populate('car')
-            .populate('seller', 'username email') // Populate seller with username and email
+            .populate('seller', 'username email stripeAccountId stripeOnboardingComplete') // Populate seller with username and email
             .populate('qa.question_user_ID', 'username'); // Populate question user ID with username
 
         if (!listing) {
@@ -326,6 +330,8 @@ router.put('/:id/vote', async (req, res) => {
         res.status(500).json({message: 'Failed to update vote'});
     }
 });
+
+
 
 
 export default router;

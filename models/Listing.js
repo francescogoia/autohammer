@@ -81,7 +81,7 @@ const listingSchema = new mongoose.Schema({
     // AN i added tranferred
     status: {
         type: String,
-        enum: ['active', 'ended','transferred', 'draft', 'cancelled'],
+        enum: ['active', 'ended', 'sold'],
         default: 'active',
         required: true
     },

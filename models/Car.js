@@ -121,7 +121,24 @@ const carSchema = new mongoose.Schema({
     }
   });
 
-  
-
+// Add text search index for fuzzy search capabilities
+carSchema.index({
+  title: 'text',
+  description: 'text', 
+  make: 'text',
+  model: 'text',
+  options: 'text',
+  'location.city': 'text'
+}, {
+  weights: {
+    title: 10,        // Highest weight for title matches
+    make: 8,          // High weight for make matches  
+    model: 8,         // High weight for model matches
+    description: 5,   // Medium weight for description matches
+    options: 3,       // Lower weight for options matches
+    'location.city': 2 // Lowest weight for location matches
+  },
+  name: 'car_text_index'
+});
 
 export default mongoose.model('Car', carSchema);
