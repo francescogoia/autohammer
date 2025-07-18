@@ -52,6 +52,27 @@ function RegisterForm() {
       setLoading(false);
       return;
     }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; //something@domain.extension
+    if (!emailPattern.test(formData.email)) {
+    setMessage({ type: 'error', text: 'Please enter a valid email address' });
+    setLoading(false);
+    return;
+  }
+
+   if (!isNaN(formData.location.city)) { //dont allow numbers
+    setMessage({ type: 'error', text: 'City cannot be a number' });
+    setLoading(false);
+    return;
+  }
+
+  if (!isNaN(formData.location.country)) {//dont allow numbers
+    setMessage({ type: 'error', text: 'Country cannot be a number' });
+    setLoading(false);
+    return;
+  }
+
+
    
     try {
       const response = await fetch('http://localhost:5001/api/register', {
@@ -82,41 +103,50 @@ function RegisterForm() {
       component={Paper}
       elevation={3}
       sx={{
-        maxWidth: 400,
+        width: '100%',
+        maxWidth: 500,             
         mx: 'auto',
         my: '5rem',
         mt: 8,
-        p: 4,
+        p:  4 , 
         textAlign: 'center'
       }}
     >
       <Typography variant="title" sx={{ mb: 3 }}>
         Register for free
       </Typography>
-      <Box component="form" onSubmit={handleRegister} > {/* removed noValidate */}
+      <Box component="form" onSubmit={handleRegister} noValidate > {/* added noValidate, to make email check */}
 
-        <TextField
-          label="First Name"
-          name="first_name"
-          value={formData.first_name}
-          onChange={handleChange}
-          margin="normal"
+        <Box display="flex" gap={2}>  {/* To get 2 next to each other */}
+          <TextField
+            label="First Name"
+            name="first_name"
+            value={formData.first_name}
+            onChange={handleChange}
+            margin="normal"
+            sx={{ flex: 1 }}
           />
-        <TextField
-          label="Last Name"
-          name="last_name"
-          value={formData.last_name}
-          onChange={handleChange}
-          margin="normal"
+          <TextField
+            label="Last Name"
+            name="last_name"
+            value={formData.last_name}
+            onChange={handleChange}
+            margin="normal"
+            sx={{ flex: 1 }}
           />
-        <TextField
+          
+            </Box>
+                <TextField
           label="Username"
           name="username"
           value={formData.username}
           onChange={handleChange}
           margin="normal"
           required
-          />
+          fullWidth
+        />
+       
+      
         <TextField
           label="Email"
           name="email"
@@ -124,8 +154,10 @@ function RegisterForm() {
           value={formData.email}
           onChange={handleChange}
           margin="normal"
+          fullWidth
           required
           />
+
         <TextField
           label="Password"
           name="password"
@@ -133,6 +165,19 @@ function RegisterForm() {
           value={formData.password}
           onChange={handleChange}
           margin="normal"
+          fullWidth
+          required
+          />
+         
+
+           <Box display="flex" gap={2}>
+            <TextField
+            label="Postal Code"
+            name="postalCode"
+            value={formData.location.postalCode}
+            onChange={handleChange}
+            margin="normal"
+            required
           />
           <TextField
             label="City"
@@ -142,14 +187,7 @@ function RegisterForm() {
             margin="normal"
             required
           />
-          <TextField
-            label="Postal Code"
-            name="postalCode"
-            value={formData.location.postalCode}
-            onChange={handleChange}
-            margin="normal"
-            required
-          />
+          
           <TextField
             label="Country"
             name="country"
@@ -158,6 +196,7 @@ function RegisterForm() {
             margin="normal"
             required
           />
+          </Box>
         <Button
           type="submit"
           variant="contained"
