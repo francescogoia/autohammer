@@ -6,14 +6,14 @@ import UserNavigation from '../components/features/user/userNavigation.jsx';
 
 export default function StripeConnect({ onComplete }) {
   const { isAuthenticated, user, authLoading } = useAuth();
-    const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [accountStatus, setAccountStatus] = useState(null);
   const [error, setError] = useState('');
-    const [searchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
-    // Check for success/refresh parameters
-    const isSuccess = searchParams.get('success') === 'true';
-    const isRefresh = searchParams.get('refresh') === 'true';
+  // Check for success/refresh parameters
+  const isSuccess = searchParams.get('success') === 'true';
+  const isRefresh = searchParams.get('refresh') === 'true';
 
 
 
@@ -138,10 +138,17 @@ export default function StripeConnect({ onComplete }) {
     // Check if user is logged in
   if (!isAuthenticated) {
     return (
-      <div>
-        <h2>Please log in to access this page</h2>
-        <p>You need to be logged in to view this content.</p>
-      </div>
+      <Paper elevation={2} sx={{ p: 3, m: 3 }}>
+      <h2>Please log in to access this page</h2>
+      <p>You need to be logged in to view this content.</p>
+      <Button
+        variant="contained"
+        href="/login"
+        sx={{ mt: 2, bgcolor: 'company.main' }}
+      >
+        Go to Login
+      </Button>
+      </Paper>
     );
   }
 
