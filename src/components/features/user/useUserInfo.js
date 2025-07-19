@@ -155,6 +155,19 @@ const handleRemoveProfilePic = async () => {
   }, []);
 
   const handleSaveChanges = async () => {
+    //If nothing changes 
+    if (
+    form.firstName === user.first_name &&
+    form.lastName === user.last_name &&
+    form.location?.city === user.location?.city &&
+    form.location?.postalCode === user.location?.postalCode &&
+    form.location?.country === user.location?.country
+  ) {
+    setSaveMessage("You don't have any changes.");
+    setTimeout(() => setSaveMessage(''),1000);
+    return;
+  }
+    
     setError('');
     //const token = localStorage.getItem('token');
     if (!token) {

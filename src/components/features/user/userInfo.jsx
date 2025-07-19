@@ -88,14 +88,9 @@ export default function UserInfo() {
       Logged in as Admin
     </Typography>
   ) : user.verified ? (
-    <Typography
-      fontSize="14px"
-      color="success.main"
-      mt={1}
-      fontWeight={600}
-    >
-      Verified ✓
-    </Typography>
+    <Typography fontSize="12px" color="#000" mt={1} fontWeight={600}>
+  Verified <Box component="span" color="#1976d2">✓</Box>
+</Typography>
   ) : (
     <Button
       variant="outlined"
@@ -271,7 +266,9 @@ export default function UserInfo() {
           <Button sx={{ textTransform: 'none', fontSize: '14px' }} onClick={() => setPwDialogOpen(true)}>
             Change password
           </Button>
+          
           <Button variant="contained" onClick={() => {
+
           if (form.email !== user.email) {
           setEmailDialogOpen(true);
           } else {
@@ -284,9 +281,10 @@ export default function UserInfo() {
           }}>
             Save changes
           </Button>
-          {saveMessage && <Typography color="success.main" mt={2}>{saveMessage}</Typography>}
-          {error && <Typography color="error" mt={2}>{error}</Typography>}
-        </Box>
+          </Box>
+          {saveMessage && <Typography color="success.main" mt={2} textAlign="right">{saveMessage}</Typography>}
+          {error && <Typography color="error" mt={2} textAlign="right">{error}</Typography>}
+        
       </Box>
 
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
