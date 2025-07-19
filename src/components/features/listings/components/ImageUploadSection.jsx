@@ -8,6 +8,7 @@ const ImageUploadSection = ({
   dragStates,
   formErrors,
   uploadWarning,
+  pictureRef,
   onImageChange,
   onUploadSection,
   onRemoveImage,
@@ -44,6 +45,7 @@ const ImageUploadSection = ({
             bgcolor: 'action.hover'
           }
         }}
+
       >
         <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
           <Typography variant="subtitle1">{title} {minImages && `(min. ${minImages})`}</Typography>
@@ -239,7 +241,7 @@ const ImageUploadSection = ({
   };
 
   return (
-    <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300">
+    <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300" ref={pictureRef}>
       <Typography variant="h5" mb={1}>Upload Pictures</Typography>
       <Typography variant="h7" mb={3}>
         Add images to showcase your car in the best light.

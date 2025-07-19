@@ -44,8 +44,8 @@ function ListingWizard() {
     otherImages: [],
     thresholdPrice: '',
     endDate: '',
-    location: '',
-    userID: ''
+    location: user.location,
+    userID: user.id,
   });
 
   // UI state
@@ -142,15 +142,13 @@ function ListingWizard() {
         return validateWholeNumber(value, 'Model Year', 1886, new Date().getFullYear());
       case 'power':
         return validateWholeNumber(value, 'Power', 1, 2000);
-      case 'thresholdPrice':
-        return validateWholeNumber(value, 'Threshold Price', 0, 1000000);
       default:
         return null;
     }
   };
 
   const hasValidationErrors = () => {
-    return Object.values(validationErrors).some(error => error !== null && error !== '');
+    return Object.keys(validationErrors).length > 0;
   };
 
   // Image upload functions
@@ -255,12 +253,17 @@ function ListingWizard() {
       setIsValidated(false);
     }
 
-    const numericFields = ['kilometers', 'modelyear', 'power', 'thresholdPrice'];
+    const numericFields = ['kilometers', 'modelyear', 'power'];
     if (numericFields.includes(name)) {
       const validationError = validateNumericField(name, value);
-      setValidationErrors({
-        ...validationErrors,
-        [name]: validationError
+      setValidationErrors(prev => {
+        const newErrors = { ...prev };
+        if (validationError) {
+          newErrors[name] = validationError;
+        } else {
+          delete newErrors[name];
+        }
+        return newErrors;
       });
     }
   };
@@ -470,6 +473,9 @@ function ListingWizard() {
     if (!isValidated) {
       // Validation phase
       const errors = validateListingForm(formData, uploadedUrls);
+      console.log("[handleSubmit] Validation errors:", errors);
+      console.log("User location:", user ? user.location : 'No user location');
+      console.log("Form data:", formData);
       setFormErrors(errors);
       
       // Check for validation errors and scroll to first error
@@ -490,7 +496,7 @@ function ListingWizard() {
         pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      if (errors.thresholdPrice || errors.endDate) {
+      if (errors.endDate) {
         auctionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
@@ -504,6 +510,9 @@ function ListingWizard() {
         return;
       }
 
+      // Clear all error states when validation passes
+      setFormErrors({});
+      setValidationErrors({});
       setIsValidated(true);
       setMessage('All fields validated successfully! You can now submit your listing.');
       setUploadWarning('');
@@ -512,6 +521,7 @@ function ListingWizard() {
     
     // Submission phase
     const errors = validateListingForm(formData, uploadedUrls);
+    console.log("[handleSubmit] Submission errors:", errors);
     setFormErrors(errors);
 
     if (!user) {

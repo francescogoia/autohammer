@@ -81,12 +81,6 @@ const SubmitSection = ({
         </Typography>
       )}
       
-      {hasValidationErrors() && (
-        <Typography color="warning.main" sx={{ mt: 1, fontSize: '0.875rem' }}>
-          Submit button disabled: Please enter valid whole numbers only (no decimals, symbols, or letters).
-        </Typography>
-      )}
-      
       {!stripeOnboardingComplete && (
         <Alert severity="warning" sx={{ mt: 2, mb: 3 }}>
           <Typography variant="body2" sx={{ fontWeight: 'medium' }}>

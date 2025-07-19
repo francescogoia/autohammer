@@ -37,7 +37,7 @@ const AuctionDetailsSection = ({
         <TextField
           name="endDate"
           label="End Date *"
-          type="date"
+          type="datetime-local"
           value={formData.endDate}
           onChange={onFormChange}
           error={!!formErrors.endDate}

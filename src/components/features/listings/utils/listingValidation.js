@@ -32,12 +32,9 @@ export const validateListingForm = (formData, uploadedUrls) => {
     errors.power = 'Power must be at least 1 PS';
   }
   
-  if (!formData.location || formData.location.length < 3) {
-    errors.location = 'Location must be at least 3 characters';
-  }
-  
-  if (!formData.thresholdPrice || formData.thresholdPrice < 100) {
-    errors.thresholdPrice = 'Starting price must be at least €100';
+  if (!formData.location) {
+    console.log("No location provided by user:" , formData.location);
+    errors.location = 'No location provided by user: Please add your location in your profile settings';
   }
   
   if (!formData.endDate) {
