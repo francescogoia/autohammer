@@ -67,58 +67,105 @@ export default function UserInfo() {
     <UserNavigation>
       <Box sx={{ flexGrow: 1, padding: 2, backgroundColor: '#fff',  margin: '0 auto' }}>
         <Typography fontWeight={600} fontSize="16px">Profile Photo</Typography>
-        <Box mt={3} display="flex" flexWrap="wrap" alignItems="flex-start">
-          <Box sx={{ flexBasis: { xs: '100%', sm: '250px' }, flexGrow: 1, display: 'flex', alignItems: 'center', mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
-            <Avatar src={user.profile_picture} sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }} />
-            <Box ml={2} sx={{ width: '100%' }}>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleProfilePicChange}
-                id="upload-photo"
-                hidden
-              />
-              <label htmlFor="upload-photo">
-                <Button
-                  variant="outlined"
-                  component="span"
-                  fullWidth
-                  sx={{
-                    textTransform: 'none', color: '#E51C23', borderColor: '#E51C23',
-                    height: 36, fontSize: '14px', fontWeight: 500, bgcolor: '#fff',
-                    '&:hover': { bgcolor: '#FFEBEE' }, minWidth: 0,
-                    maxWidth: { xs: '100%', sm: 120 }, overflow: 'hidden',
-                    textOverflow: 'ellipsis', whiteSpace: 'nowrap'
-                  }}
-                >
-                  Upload Photo
-                </Button>
-              </label>
+  <Box mt={3} display="flex" flexWrap="wrap" gap={2} alignItems="flex-start">
+  {/* Avatar + Get verified */}
+  <Box
+    sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      minWidth: 100,
+      mr: 4 
+    }}
+  >
+    <Avatar
+      src={user.profile_picture}
+      sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }}
+    />
 
+    {user.isAdmin ? (
+      <Typography fontSize="14px" color="text.secondary" mt={1}>
+        Logged in as Admin
+      </Typography>
+    ) : (
+      <Button
+        variant="outlined"
+        size="small"
+        sx={{
+          mt: 1,
+          textTransform: 'none',
+          fontSize: '13px',
+          fontWeight: 500,
+          color: '#333',
+          borderColor: '#ccc',
+          '&:hover': {
+            backgroundColor: '#f5f5f5',
+            borderColor: '#aaa'
+          }
+        }}
+      >
+        Get verified
+      </Button>
+    )}
+  </Box>
 
-              <Button onClick={handleRemoveProfilePic} sx={{ ml: 1, color: '#757575', textTransform: 'none', fontSize: '15px' }}>remove</Button>
+  {/* Upload + remove + requirements */}
+  <Box
+    sx={{
+      display: 'flex',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: 0,
+      flexGrow: 1,
+      
+    }}
+  >
+    <input
+      type="file"
+      accept="image/*"
+      onChange={handleProfilePicChange}
+      id="upload-photo"
+      hidden
+    />
+    <label htmlFor="upload-photo">
+      <Button
+        variant="outlined"
+        component="span"
+        sx={{
+          textTransform: 'none',
+          color: '#E51C23',
+          borderColor: '#E51C23',
+          height: 36,
+          fontSize: '14px',
+          fontWeight: 500,
+          bgcolor: '#fff',
+          '&:hover': { bgcolor: '#FFEBEE' }
+        }}
+      >
+        Upload Photo
+      </Button>
+    </label>
 
-              {uploading && (
-              <Typography variant="body2" color="text.secondary" mt={1}>
-                Upload running...
-              </Typography>
-            )}
-            </Box>
-          </Box>
-          <Box sx={{ flexBasis: { xs: '100%', sm: '350px' }, flexGrow: 2, mb: { xs: 2, sm: 0 }, minWidth: 0 }}>
-            <Typography fontSize="14px" fontWeight={600}>Image requirements:</Typography>
-            <Typography fontSize="14px" mt={0.5}>1. Min. 400 x 400px</Typography>
-            <Typography fontSize="14px" mt={0.5}>2. Max. 2MB</Typography>
-            <Typography fontSize="14px" mt={0.5}>3. Your face or company logo</Typography>
-          </Box>
-          <Box sx={{ flexBasis: { xs: '100%', sm: '120px' }, flexGrow: 1, textAlign: { xs: 'left', sm: 'right' }, mt: { xs: 2, sm: 0 }, minWidth: 0 }}>
-            {user.isAdmin ? (<Typography fontSize="14px" mt={0.5} color='blue'>Logged in as Admin</Typography>):(
-            <Link href="#" underline="hover" fontSize="16px" sx={{ color: '#000000' }}> 
-              Verify
-            </Link>
-            )}
-          </Box>
-        </Box>
+    <Button
+      onClick={handleRemoveProfilePic}
+      sx={{
+        color: '#757575',
+        textTransform: 'none',
+        fontSize: '15px',
+        mr: 5 // before Requirements
+      }}
+    >
+      remove
+    </Button>
+
+    <Box>
+      <Typography fontSize="14px" fontWeight={600}>Image requirements:</Typography>
+      <Typography fontSize="14px" mt={0.5}>1. Min. 400 x 400px</Typography>
+      <Typography fontSize="14px" mt={0.5}>2. Max. 2MB</Typography>
+      <Typography fontSize="14px" mt={0.5}>3. Your face or company logo</Typography>
+    </Box>
+  </Box>
+</Box>
 
         <Divider sx={{ my: 4, borderColor: '#E0E0E0' }} />
 
