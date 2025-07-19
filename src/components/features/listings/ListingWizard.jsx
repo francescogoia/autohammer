@@ -107,7 +107,9 @@ function ListingWizard() {
   };
 
   const addMaintenanceEntry = () => {
-    setMaintenanceHistory([...maintenanceHistory, { date: '', description: '' }]);
+    const updated = [...maintenanceHistory, { date: '', description: '' }];
+    setMaintenanceHistory(updated);
+    setFormData({ ...formData, maintenanceHistory: updated });
     // Reset validation state when maintenance entries change
     if (isValidated) {
       setIsValidated(false);
@@ -467,12 +469,15 @@ function ListingWizard() {
     if (formData.options && !formData.options.every(opt => opt.trim().length > 2)) {
       errors.options = 'Each option must be at least 3 characters long.';
     }
-    if (
-        formData.maintenanceHistory &&
-        formData.maintenanceHistory.length > 0 &&
-        !formData.maintenanceHistory.every(entry => entry.description && entry.description.length >= 5)
-    ) {
-      errors.maintenanceHistory = 'Each maintenance entry must have a description of at least 5 characters.';
+    if (formData.maintenanceHistory && formData.maintenanceHistory.length > 0) {
+      // Check if all entries have both date and description
+      const invalidEntries = formData.maintenanceHistory.filter(entry => {
+        return !entry.date || !entry.description || entry.description.length < 5;
+      });
+      
+      if (invalidEntries.length > 0) {
+        errors.maintenanceHistory = 'Each maintenance entry must have a date and a description of at least 5 characters.';
+      }
     }
     if (formData.issuesAndWear && formData.issuesAndWear.length > 0) {
       const invalidIssues = formData.issuesAndWear.filter(issue => {
@@ -512,6 +517,22 @@ function ListingWizard() {
       if (errors.options || errors.maintenanceHistory) {
         detailRefBottom.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
+      }
+      
+      // Additional validation for maintenance history entries
+      if (maintenanceHistory.length > 0) {
+        const invalidMaintenance = maintenanceHistory.filter(entry => {
+          return !entry.date || !entry.description || entry.description.trim().length < 5;
+        });
+        
+        if (invalidMaintenance.length > 0) {
+          setFormErrors(prev => ({ 
+            ...prev, 
+            maintenanceHistory: 'Each maintenance entry must have a date and a description of at least 5 characters.' 
+          }));
+          detailRefBottom.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
       }
       
       // Check image requirements
