@@ -329,10 +329,6 @@ export default function AuctionHistory() {
             {!isAdmin && (
               <Chip label={status.label} color={status.color} sx={{ fontWeight: 'bold' }} />
             )}
-            <Typography variant="h6">
-              {auctionWon ? 'Winning bid: ' : 'Current bid: '}
-              {current_high_bid ? `€${current_high_bid.toLocaleString()}` : '€-'}
-            </Typography>
           </Stack>
 
           {/* Car Title */}
@@ -373,7 +369,7 @@ export default function AuctionHistory() {
           <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
             {auctionWon ? 'Winning bid:' : 'Current bid:'}
           </Typography>
-          <Typography variant="h5" color="company.main" sx={{ fontWeight: 'bold' }}>
+          <Typography variant="h5" color="company.primary" sx={{ fontWeight: 'bold' }}>
             {current_high_bid ? `€${current_high_bid.toLocaleString()}` : '€-'}
           </Typography>
         </Box>

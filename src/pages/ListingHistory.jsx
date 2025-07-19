@@ -508,7 +508,7 @@ const handleDeleteListing = async (listingId) => {
           </Typography>
         )}
 
-        {/* ✅ Listing Sections - Seller perspective */}
+        {/* Listing Sections - Seller perspective */}
         {renderSection('Active Auctions', 'active')}
         {renderSection('Ended Auctions', 'ended')}
         {renderSection('Completed Sales', 'sold')}
