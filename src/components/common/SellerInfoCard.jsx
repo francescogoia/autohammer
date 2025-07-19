@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography, Paper, Avatar } from '@mui/material';
-import { LocationOn, Verified, Star } from '@mui/icons-material';
+import { LocationOn, Verified, CalendarToday  } from '@mui/icons-material';
 
 const SellerInfoCard = ({ seller, listing, placeholderProfile }) => {
     return (
@@ -65,19 +65,21 @@ const SellerInfoCard = ({ seller, listing, placeholderProfile }) => {
                         </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
-                        <Star sx={{ fontSize: 16, color: 'warning.main', flexShrink: 0 }} />
-                        <Typography 
-                            variant="body2" 
-                            color="text.secondary"
-                            sx={{
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap'
-                            }}
-                        >
-                            {listing.seller?.rating ? `${listing.seller.rating}/5` : 'No rating'}
-                        </Typography>
-                    </Box>
+                        <CalendarToday sx={{ fontSize: 16, color: 'text.secondary' }} />
+  <Typography 
+    variant="body2" 
+    color="text.secondary"
+    sx={{
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap'
+    }}
+  >
+    {seller?.joinDate
+      ? `User since: ${new Date(seller.joinDate).toLocaleDateString('de-DE')}` //. instead of /
+      : 'User since: Unknown'}
+  </Typography>
+</Box>
                 </Box>
             </Box>
         </Paper>
