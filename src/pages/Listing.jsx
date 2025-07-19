@@ -33,7 +33,7 @@ const Listing = () => {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [descExpanded, setDescExpanded] = useState(false);
     const [bid, setBid] = useState('');
-
+    const [bidFeedback, setBidFeedback] = useState("");
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -67,6 +67,24 @@ const Listing = () => {
             });
     }, [id]);
 
+    // Poll only the current bid every 5 seconds
+    useEffect(() => {
+        if (!id) return;
+        const interval = setInterval(() => {
+            fetchListingById(id)
+                .then(data => {
+                    setListing(prev => prev ? { ...prev, current_high_bid: data.current_high_bid } : data);
+                })
+                .catch(() => {});
+        }, 5000);
+        return () => clearInterval(interval);
+    }, [id]);
+    useEffect(() => {
+        if (!bidFeedback) return;
+        const timer = setTimeout(() => setBidFeedback(""), 5000);
+        return () => clearTimeout(timer);
+    }, [bidFeedback]);
+
     if (loading) return <div>Loading...</div>;
     if (error) return <div>Error: {error}</div>;
     if (!listing) return <div>No listing found.</div>;
@@ -99,12 +117,13 @@ const Listing = () => {
     const placeholderProfile = 'https://placehold.co/80x80?text=User';
     const seller = listing.seller || {};
     const handleBid = async () => {
+        setBidFeedback("");
         if (!user) {
-            alert("You must be logged in to place a bid.");
+            setBidFeedback("You must be logged in to place a bid.");
             return;
         }
         if (!bid || isNaN(bid) || parseFloat(bid) <= 0) {
-            alert("Please enter a valid bid amount.");
+            setBidFeedback("Please enter a valid bid amount.");
             return;
         }
         try {
@@ -118,15 +137,17 @@ const Listing = () => {
             });
             if (!response.ok) {
                 const errorData = await response.json();
-                throw new Error(errorData.message || "Failed to place bid");
+                setBidFeedback(errorData.message || "Failed to place bid");
+                setBid("");
+                return;
             }
             const result = await response.json();
-            alert(`Bid placed successfully! New current bid is €${result.listing.current_high_bid}`);
-            setBid('');
+            setBidFeedback(`Bid placed successfully! New current bid is €${result.listing.current_high_bid}`);
+            setBid("");
             setListing(prev => ({ ...prev, current_high_bid: result.listing.current_high_bid }));
         } catch (error) {
-            alert(`Error placing bid: ${error.message}`);
-            setBid(''); // <-- Optionally reset on error as well
+            setBidFeedback(`Error placing bid: ${error.message}`);
+            setBid("");
         }
     }
     //Optionsarray to display options in two columns
@@ -336,6 +357,11 @@ const Listing = () => {
                                 >
                                     Place Bid
                                 </Button>
+                                {bidFeedback && (
+                                    <Typography variant="body2" sx={{ mt: 2, color: bidFeedback.includes('successfully') ? 'green' : 'red' }}>
+                                        {bidFeedback}
+                                    </Typography>
+                                )}
                             </Paper>
 
                             {/* Seller Info */}
