@@ -17,7 +17,7 @@ const Faq = () => {
   {
     question: "What happens if I win an auction?",
     answer:
-      "If you win, you'll receive a confirmation email with payment instructions and the seller's contact details. Secure payment must be completed within 3 business days."
+      "If you win, you'll see it under your auction history, here you can complete the transaction and make the payment."
   },
   {
     question: "How do I list my car for auction?",
@@ -42,7 +42,7 @@ const Faq = () => {
   {
     question: "Is my payment secure?",
     answer:
-      "Yes. All payments are processed through a secure, encrypted gateway. The platform ensures both buyer and seller are protected during the transaction."
+      "Yes. All payments are processed through a secure, encrypted gateway. Our partner Stripe ensures both buyer and seller are protected during the transaction."
   },
   {
     question: "Can I cancel a bid?",
