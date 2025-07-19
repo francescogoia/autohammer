@@ -4,8 +4,6 @@ import {
     buildListingFilter,
     buildAggregationMatchConditions,
     buildCarMatchConditions,
-    buildSearchAggregationPipeline,
-    buildEnhancedSearchAggregationPipeline,
     buildSequentialSearchPipelines
 } from '../utils/filterBuilder.js';
 import {
@@ -19,7 +17,7 @@ import {getMatchingCarIds} from '../utils/carHelpers.js';
 // Helper function to build sorting options
 function buildSortOptions(sortBy) {
     const sortOptions = {};
-    
+
     switch (sortBy) {
         case 'ending_soonest':
             sortOptions.endDate = 1; // Ascending (earliest first)
@@ -35,10 +33,10 @@ function buildSortOptions(sortBy) {
             break;
         case 'kilometers_low_to_high':
             // This requires a more complex aggregation since kilometers is in the car document
-            return { 'car.kilometers': 1 };
+            return {'car.kilometers': 1};
         case 'kilometers_high_to_low':
             // This requires a more complex aggregation since kilometers is in the car document
-            return { 'car.kilometers': -1 };
+            return {'car.kilometers': -1};
         case 'vote_count_desc':
             sortOptions.vote_count = -1; // Descending (highest votes first)
             break;
@@ -46,7 +44,7 @@ function buildSortOptions(sortBy) {
             // Default to ending soonest
             sortOptions.endDate = 1;
     }
-    
+
     return sortOptions;
 }
 
@@ -85,11 +83,11 @@ export async function getListingCards(req, res) {
         if (sortBy === 'kilometers_low_to_high' || sortBy === 'kilometers_high_to_low') {
             // Use aggregation pipeline for kilometers sorting
             const sortDirection = sortBy === 'kilometers_low_to_high' ? 1 : -1;
-            
+
             const pipeline = [
                 // Match listings based on filters
-                { $match: listingFilter },
-                
+                {$match: listingFilter},
+
                 // Lookup car data
                 {
                     $lookup: {
@@ -99,10 +97,10 @@ export async function getListingCards(req, res) {
                         as: 'car'
                     }
                 },
-                
+
                 // Unwind car array (since populate gives us single object)
-                { $unwind: '$car' },
-                
+                {$unwind: '$car'},
+
                 // Add any car filtering if needed
                 ...(Object.keys(carFilter).length > 0 ? [{
                     $match: Object.keys(carFilter).reduce((acc, key) => {
@@ -110,10 +108,10 @@ export async function getListingCards(req, res) {
                         return acc;
                     }, {})
                 }] : []),
-                
+
                 // Sort by car kilometers
-                { $sort: { 'car.kilometers': sortDirection } },
-                
+                {$sort: {'car.kilometers': sortDirection}},
+
                 // Project to match the structure expected by transformListingCard
                 {
                     $project: {
@@ -147,12 +145,12 @@ export async function getListingCards(req, res) {
             const [aggregationResult, countResult] = await Promise.all([
                 Listing.aggregate([
                     ...pipeline,
-                    { $skip: skip },
-                    { $limit: limitNum }
+                    {$skip: skip},
+                    {$limit: limitNum}
                 ]),
                 Listing.aggregate([
                     ...pipeline.slice(0, -1), // Remove projection for count
-                    { $count: "total" }
+                    {$count: "total"}
                 ])
             ]);
 
@@ -296,31 +294,31 @@ export async function getNearbyListingCards(req, res) {
 // Search listings using sequential search strategy to avoid MongoDB OR+TEXT limitation
 export async function searchListings(req, res) {
     try {
-        const { q: searchQuery, limit = '20', page = '1' } = req.query;
-        
+        const {q: searchQuery, limit = '20', page = '1'} = req.query;
+
         // Validate search query
         if (!searchQuery || searchQuery.trim() === '') {
             return handleBadRequest(res, 'Search query is required');
         }
 
-        const { pageNum, limitNum, skip } = buildPagination(req.query.page, req.query.limit);
-        
-        // Get sequential search pipelines
-        const { textPipeline, regexPipeline } = buildSequentialSearchPipelines(searchQuery);
-        
+        const {pageNum, limitNum, skip} = buildPagination(req.query.page, req.query.limit);
+
+        // Get sequential search pipelines with filter parameters
+        const {textPipeline, regexPipeline} = buildSequentialSearchPipelines(searchQuery, req.query);
+
         const Car = (await import('../models/Car.js')).default;
         let matchingCars = [];
         let searchType = 'none';
-        
+
         // Sequential search strategy
         if (textPipeline.length > 0) {
             // Try text search first
             try {
                 const textResults = await Car.aggregate([
                     ...textPipeline,
-                    { $limit: limitNum * 2 } // Get extra results for better selection
+                    {$limit: limitNum * 2} // Get extra results for better selection
                 ]);
-                
+
                 if (textResults.length > 0) {
                     matchingCars = textResults;
                     searchType = 'text';
@@ -328,7 +326,7 @@ export async function searchListings(req, res) {
                     // Fallback to regex search if no text results
                     matchingCars = await Car.aggregate([
                         ...regexPipeline,
-                        { $limit: limitNum * 2 }
+                        {$limit: limitNum * 2}
                     ]);
                     searchType = 'regex';
                 }
@@ -337,7 +335,7 @@ export async function searchListings(req, res) {
                 // Fallback to regex search
                 matchingCars = await Car.aggregate([
                     ...regexPipeline,
-                    { $limit: limitNum * 2 }
+                    {$limit: limitNum * 2}
                 ]);
                 searchType = 'regex';
             }
@@ -345,26 +343,26 @@ export async function searchListings(req, res) {
             // Short queries: use only regex
             matchingCars = await Car.aggregate([
                 ...regexPipeline,
-                { $limit: limitNum * 2 }
+                {$limit: limitNum * 2}
             ]);
             searchType = 'regex';
         }
-        
+
         if (matchingCars.length === 0) {
-            return res.json(createEmptyResponse(req.query, { pageNum, limitNum }));
+            return res.json(createEmptyResponse(req.query, {pageNum, limitNum}));
         }
-        
+
         // Extract car IDs and create a score map
         const carIds = matchingCars.map(car => car._id);
         const scoreMap = matchingCars.reduce((map, car) => {
             map[car._id.toString()] = car.searchScore || 1;
             return map;
         }, {});
-        
+
         // Build listing filter
         const listingFilter = buildListingFilter(req.query);
-        listingFilter.car = { $in: carIds };
-        
+        listingFilter.car = {$in: carIds};
+
         // Find listings and add search scores
         const [listings, totalCount] = await Promise.all([
             Listing.find(listingFilter)
@@ -376,20 +374,57 @@ export async function searchListings(req, res) {
                 .lean(),
             Listing.countDocuments(listingFilter)
         ]);
-        
-        // Add search scores and sort by relevance
+
+        // Add search scores
         const listingsWithScores = listings.map(listing => ({
             ...listing,
             searchScore: scoreMap[listing.car._id.toString()] || 0
-        })).sort((a, b) => b.searchScore - a.searchScore);
-        
+        }));
+
+        // Apply sorting based on sortBy parameter
+        const sortBy = req.query.sortBy;
+        let sortedListings;
+
+        if (sortBy && sortBy !== 'relevance') {
+            // Sort by specified parameter
+            switch (sortBy) {
+                case 'ending_soonest':
+                    sortedListings = listingsWithScores.sort((a, b) => new Date(a.endDate) - new Date(b.endDate));
+                    break;
+                case 'newly_listed':
+                    sortedListings = listingsWithScores.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                    break;
+                case 'price_low_to_high':
+                    sortedListings = listingsWithScores.sort((a, b) => a.current_high_bid - b.current_high_bid);
+                    break;
+                case 'price_high_to_low':
+                    sortedListings = listingsWithScores.sort((a, b) => b.current_high_bid - a.current_high_bid);
+                    break;
+                case 'kilometers_low_to_high':
+                    sortedListings = listingsWithScores.sort((a, b) => a.car.kilometers - b.car.kilometers);
+                    break;
+                case 'kilometers_high_to_low':
+                    sortedListings = listingsWithScores.sort((a, b) => b.car.kilometers - a.car.kilometers);
+                    break;
+                case 'vote_count_desc':
+                    sortedListings = listingsWithScores.sort((a, b) => b.vote_count - a.vote_count);
+                    break;
+                default:
+                    // Default to relevance sorting
+                    sortedListings = listingsWithScores.sort((a, b) => b.searchScore - a.searchScore);
+            }
+        } else {
+            // Default to relevance sorting
+            sortedListings = listingsWithScores.sort((a, b) => b.searchScore - a.searchScore);
+        }
+
         // Apply pagination to sorted results
-        const paginatedListings = listingsWithScores.slice(skip, skip + limitNum);
-        
+        const paginatedListings = sortedListings.slice(skip, skip + limitNum);
+
         // Transform listings
         const transformedCards = paginatedListings.map(transformListingCard);
         const finalPagination = buildPagination(req.query.page, req.query.limit, totalCount);
-        
+
         res.json({
             cards: transformedCards,
             pagination: finalPagination.pagination,
@@ -398,10 +433,10 @@ export async function searchListings(req, res) {
             filters_applied: {
                 ...req.query,
                 total_results: totalCount,
-                sorted_by: 'relevance'
+                sorted_by: sortBy || 'relevance'
             }
         });
-        
+
     } catch (err) {
         console.error('Search error details:', err);
         handleError(res, err, 'Failed to search listings');

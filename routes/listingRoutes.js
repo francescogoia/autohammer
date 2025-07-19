@@ -80,31 +80,51 @@ router.get('/active', checkAuthentication, async (req, res) => {
     }
 });
 
-//delete draft listing
+//delete listing
 router.delete('/:id', checkAuthentication, async (req, res) => {
     try {
-        const listing = await Listing.findById(req.params.id);
+        const { id: listingId } = req.params;
+        const userId = req.user.id;
+
+        const listing = await Listing.findById(listingId);
 
         if (!listing) {
-            return res.status(404).json({ error: 'Listing not found' });
+        return res.status(404).json({ message: 'Listing not found' });
         }
 
-        // Only allow deleting draft listings
-        if (listing.status !== 'draft') {
-            return res.status(400).json({ error: 'Only draft listings can be deleted' });
+        // Check if user owns the listing
+        if (listing.seller.toString() !== userId) {
+        return res.status(403).json({ message: 'You can only delete your own listings' });
         }
 
-        // Ensure the logged-in user is the listing owner
-        if (listing.seller.toString() !== req.user.id) {
-            return res.status(403).json({ error: 'Not authorized to delete this listing' });
-        }
-
-        await listing.deleteOne();
-        res.status(200).json({ message: 'Listing deleted successfully' });
-    } catch (error) {
-        console.error('Error deleting listing:', error);
-        res.status(500).json({ error: 'Failed to delete listing' });
+        // Check if listing can be deleted (no bids or payments)
+        if (listing.current_high_bidder) {
+        return res.status(400).json({ 
+            message: 'Cannot delete listing with existing bids' 
+        });
     }
+
+    if (listing.payment && listing.payment.status !== 'canceled') {
+      return res.status(400).json({ 
+        message: 'Cannot delete listing with active payment' 
+      });
+    }
+
+    // Delete the listing
+    await Listing.findByIdAndDelete(listingId);
+
+    res.json({ 
+      message: 'Listing deleted successfully',
+      deletedId: listingId 
+    });
+
+  } catch (error) {
+    console.error('Error deleting listing:', error);
+    res.status(500).json({ 
+      message: 'Failed to delete listing', 
+      error: error.message 
+    });
+  }
 });
 
 
@@ -255,12 +275,7 @@ router.put('/:id/qa/:qaId', async (req, res) => {
                     qaEntry.voters.push({ user: userId, vote: vote });
                 }
             }
-            
-            // Ensure vote_count never goes negative
-            if (qaEntry.vote_count < 0) {
-                qaEntry.vote_count = 0;
-                return res.status(400).json({message: 'Vote count cannot be negative'});
-            }
+            // allow negative votes for Q&A
         }
         // Handle answering the question logic
         if (answer !== undefined) {
@@ -273,6 +288,27 @@ router.put('/:id/qa/:qaId', async (req, res) => {
     } catch (error) {
         console.error('Error updating Q&A:', error);
         res.status(500).json({message: 'Failed to update Q&A'});
+    }
+});
+
+// GET listin Q&A
+router.get('/:id/qa', async (req, res) => {
+        try {
+        const listing = await Listing.findById(req.params.id)
+            .populate('qa.question_user_ID', 'username') // Populate question user with username
+            .select('qa'); // Only select the qa field for efficiency
+        
+        if (!listing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+        
+        // Return just the Q&A array, sorted by vote count (highest first)
+        const sortedQA = listing.qa.sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
+        
+        res.status(200).json(sortedQA);
+    } catch (error) {
+        console.error('Error fetching Q&A:', error);
+        res.status(500).json({ message: 'Failed to fetch Q&A' });
     }
 });
 
@@ -316,18 +352,31 @@ router.put('/:id/vote', async (req, res) => {
                 listing.voters.push({ user: userId, vote: vote });
             }
         }
-
-        // Ensure vote_count never goes negative
-        if (listing.vote_count < 0) {
-            listing.vote_count = 0;
-            return res.status(400).json({message: 'Vote count cannot be negative'});
-        }
-
+        // allow negative votes for listings
         await listing.save();
         res.status(200).json(listing);
     } catch (error) {
         console.error('Error updating vote:', error);
         res.status(500).json({message: 'Failed to update vote'});
+    }
+});
+
+    // PATCH /api/listings/:id/feature - Set is_featured to true
+router.patch('/:id/feature', async (req, res) => {
+    console.log(req.params.id); // log route hit
+    try {
+        const listing = await Listing.findByIdAndUpdate(
+            req.params.id,
+            { is_featured: true },
+            { new: true }
+        );
+        if (!listing) {
+            return res.status(404).json({ message: 'Listing not found' });
+        }
+        res.status(200).json({ message: 'Listing featured successfully', listing });
+    } catch (error) {
+        console.error('Error featuring listing:', error);
+        res.status(500).json({ message: 'Failed to feature listing' });
     }
 });
 

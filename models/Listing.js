@@ -20,7 +20,6 @@ const qaSchema = new mongoose.Schema({
     vote_count: {
         type: Number,
         default: 0,
-        min: 0
     },
     asked_at: {
         type: Date,
@@ -135,8 +134,7 @@ const listingSchema = new mongoose.Schema({
     // Engagement Metrics
     vote_count: {
         type: Number,
-        default: 0,
-        min: 0
+        default: 0,     // allow negative votes also for listings
     },
     voters: [{
         user: {

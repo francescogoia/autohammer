@@ -5,9 +5,15 @@ export function buildSearchFilter(searchQuery) {
         return {};
     }
 
+    // MongoDB text search already uses AND logic by default for multiple words
+    // To ensure AND behavior, we wrap each word in quotes
+    const trimmedQuery = searchQuery.trim();
+    const words = trimmedQuery.split(/\s+/);
+    const andQuery = words.map(word => `"${word}"`).join(' ');
+
     return {
         $text: {
-            $search: searchQuery.trim(),
+            $search: andQuery,
             $caseSensitive: false,
             $diacriticSensitive: false
         }
@@ -34,24 +40,51 @@ export function buildEnhancedSearchFilter(searchQuery) {
 
 // Build regex-based search filter for partial matching
 function buildRegexSearchFilter(searchQuery) {
-    const escapedQuery = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regexPattern = new RegExp(escapedQuery, 'i');
+    const words = searchQuery.trim().split(/\s+/);
     
-    // Search in high-value fields with partial matching
-    return {
-        $or: [
-            { make: regexPattern },
-            { model: regexPattern },
-            { title: regexPattern },
-            { description: regexPattern },
-            { options: { $in: [regexPattern] } },
-            { 'location.city': regexPattern }
-        ]
-    };
+    if (words.length === 1) {
+        // Single word search - use OR logic across fields
+        const escapedQuery = words[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regexPattern = new RegExp(escapedQuery, 'i');
+        
+        return {
+            $or: [
+                { make: regexPattern },
+                { model: regexPattern },
+                { title: regexPattern },
+                { description: regexPattern },
+                { options: { $in: [regexPattern] } },
+                { 'location.city': regexPattern }
+            ]
+        };
+    } else {
+        // Multiple words - use AND logic
+        // Each word must appear in at least one of the fields
+        const wordConditions = words.map(word => {
+            const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const wordRegex = new RegExp(escapedWord, 'i');
+            
+            return {
+                $or: [
+                    { make: wordRegex },
+                    { model: wordRegex },
+                    { title: wordRegex },
+                    { description: wordRegex },
+                    { options: { $in: [wordRegex] } },
+                    { 'location.city': wordRegex }
+                ]
+            };
+        });
+        
+        // All word conditions must be met (AND logic)
+        return {
+            $and: wordConditions
+        };
+    }
 }
 
 // Sequential search strategy to avoid MongoDB OR+TEXT limitation
-export function buildSequentialSearchPipelines(searchQuery) {
+export function buildSequentialSearchPipelines(searchQuery, queryParams = {}) {
     if (!searchQuery || searchQuery.trim() === '') {
         return { textPipeline: [], regexPipeline: [] };
     }
@@ -59,44 +92,112 @@ export function buildSequentialSearchPipelines(searchQuery) {
     const trimmedQuery = searchQuery.trim();
     const queryLength = trimmedQuery.length;
     
+    // Build car filter conditions from query parameters
+    const carFilterConditions = buildCarFilterConditions(queryParams);
+    
     // For very short queries, only use regex
     if (queryLength <= 2) {
+        const pipeline = [
+            { $match: buildRegexSearchFilter(trimmedQuery) }
+        ];
+        
+        // Add car filter conditions if any exist
+        if (Object.keys(carFilterConditions).length > 0) {
+            pipeline.push({ $match: carFilterConditions });
+        }
+        
+        pipeline.push(
+            { $addFields: { searchScore: 5 } }, // Base score for regex matches
+            { $sort: { searchScore: -1 } }
+        );
+        
         return {
             textPipeline: [],
-            regexPipeline: [
-                { $match: buildRegexSearchFilter(trimmedQuery) },
-                { $addFields: { searchScore: 5 } }, // Base score for regex matches
-                { $sort: { searchScore: -1 } }
-            ]
+            regexPipeline: pipeline
         };
     }
     
     // For longer queries, prepare both pipelines for sequential execution
     const textPipeline = [
-        { $match: buildSearchFilter(trimmedQuery) },
+        { $match: buildSearchFilter(trimmedQuery) }
+    ];
+    
+    // Add car filter conditions to text pipeline
+    if (Object.keys(carFilterConditions).length > 0) {
+        textPipeline.push({ $match: carFilterConditions });
+    }
+    
+    textPipeline.push(
         { $addFields: { 
             searchScore: { $multiply: [{ $meta: "textScore" }, 10] },
             searchType: "text"
         }},
         { $sort: { searchScore: -1 } }
-    ];
+    );
     
     const regexPipeline = [
-        { $match: buildRegexSearchFilter(trimmedQuery) },
+        { $match: buildRegexSearchFilter(trimmedQuery) }
+    ];
+    
+    // Add car filter conditions to regex pipeline
+    if (Object.keys(carFilterConditions).length > 0) {
+        regexPipeline.push({ $match: carFilterConditions });
+    }
+    
+    regexPipeline.push(
         { $addFields: { 
             searchScore: 3, // Simple fixed score for regex matches
             searchType: "regex"
         }},
         { $sort: { searchScore: -1 } }
-    ];
+    );
     
     return { textPipeline, regexPipeline };
+}
+
+// Helper function to build car filter conditions for aggregation pipelines
+function buildCarFilterConditions(query) {
+    const conditions = {};
+    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel } = query;
+    
+    // Note: We don't include text search here as it's handled separately
+    if (make) conditions.make = new RegExp(make.split(',').join('|'), 'i');
+    if (model) conditions.model = new RegExp(model.split(',').join('|'), 'i');
+    
+    if (minYear || maxYear) {
+        conditions.modelyear = {};
+        if (minYear) conditions.modelyear.$gte = parseInt(minYear);
+        if (maxYear) conditions.modelyear.$lte = parseInt(maxYear);
+    }
+    
+    if (minKilometers || maxKilometers) {
+        conditions.kilometers = {};
+        if (minKilometers) conditions.kilometers.$gte = parseInt(minKilometers);
+        if (maxKilometers) conditions.kilometers.$lte = parseInt(maxKilometers);
+    }
+    
+    if (minPower || maxPower) {
+        conditions.power = {};
+        if (minPower) conditions.power.$gte = parseInt(minPower);
+        if (maxPower) conditions.power.$lte = parseInt(maxPower);
+    }
+    
+    if (transmission) {
+        const transmissionValues = transmission.split(',').map(t => t.trim());
+        conditions.transmission = new RegExp(transmissionValues.join('|'), 'i');
+    }
+    if (fuel) {
+        const fuelValues = fuel.split(',').map(f => f.trim());
+        conditions.fueltype = new RegExp(fuelValues.join('|'), 'i');
+    }
+    
+    return conditions;
 }
 
 
 export function buildCarFilter(query) {
     const carFilter = {};
-    const { make, model, minYear, maxYear, minKilometers, maxKilometers, q: searchQuery } = query;
+    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, q: searchQuery } = query;
     
     // Add enhanced text search if search query is provided
     if (searchQuery) {
@@ -117,6 +218,21 @@ export function buildCarFilter(query) {
         carFilter.kilometers = {};
         if (minKilometers) carFilter.kilometers.$gte = parseInt(minKilometers);
         if (maxKilometers) carFilter.kilometers.$lte = parseInt(maxKilometers);
+    }
+    
+    if (minPower || maxPower) {
+        carFilter.power = {};
+        if (minPower) carFilter.power.$gte = parseInt(minPower);
+        if (maxPower) carFilter.power.$lte = parseInt(maxPower);
+    }
+    
+    if (transmission) {
+        const transmissionValues = transmission.split(',').map(t => t.trim());
+        carFilter.transmission = new RegExp(transmissionValues.join('|'), 'i');
+    }
+    if (fuel) {
+        const fuelValues = fuel.split(',').map(f => f.trim());
+        carFilter.fueltype = new RegExp(fuelValues.join('|'), 'i');
     }
     
     return carFilter;
@@ -158,7 +274,7 @@ export function buildAggregationMatchConditions(query) {
 
 export function buildCarMatchConditions(query) {
     const carMatchConditions = {};
-    const { make, model, minYear, maxYear, minKilometers, maxKilometers } = query;
+    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel } = query;
     
     if (make) carMatchConditions['car.make'] = new RegExp(make, 'i');
     if (model) carMatchConditions['car.model'] = new RegExp(model, 'i');
@@ -173,6 +289,21 @@ export function buildCarMatchConditions(query) {
         carMatchConditions['car.kilometers'] = {};
         if (minKilometers) carMatchConditions['car.kilometers'].$gte = parseInt(minKilometers);
         if (maxKilometers) carMatchConditions['car.kilometers'].$lte = parseInt(maxKilometers);
+    }
+    
+    if (minPower || maxPower) {
+        carMatchConditions['car.power'] = {};
+        if (minPower) carMatchConditions['car.power'].$gte = parseInt(minPower);
+        if (maxPower) carMatchConditions['car.power'].$lte = parseInt(maxPower);
+    }
+    
+    if (transmission) {
+        const transmissionValues = transmission.split(',').map(t => t.trim());
+        carMatchConditions['car.transmission'] = new RegExp(transmissionValues.join('|'), 'i');
+    }
+    if (fuel) {
+        const fuelValues = fuel.split(',').map(f => f.trim());
+        carMatchConditions['car.fueltype'] = new RegExp(fuelValues.join('|'), 'i');
     }
     
     return carMatchConditions;
