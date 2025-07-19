@@ -91,6 +91,8 @@ export default function UserInfo() {
       <Button
         variant="outlined"
         size="small"
+        href="/verify"
+        
         sx={{
           mt: 1,
           textTransform: 'none',
