@@ -44,8 +44,8 @@ function ListingWizard() {
     otherImages: [],
     thresholdPrice: '',
     endDate: '',
-    location: user.location,
-    userID: user.id,
+    location: '',
+    userID: ''
   });
 
   // UI state
@@ -106,6 +106,17 @@ function ListingWizard() {
       navigate('/login?redirect=sell');
     }
   }, [loading, isAuthenticated, navigate]);
+
+  // Update form data when user data becomes available
+  useEffect(() => {
+    if (user && !loading) {
+      setFormData(prevData => ({
+        ...prevData,
+        location: user.location || '',
+        userID: user.id || user._id || ''
+      }));
+    }
+  }, [user, loading]);
 
   // Validation functions
   const validateWholeNumber = (value, fieldName, min = 0, max = null) => {

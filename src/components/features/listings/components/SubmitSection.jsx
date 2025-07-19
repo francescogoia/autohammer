@@ -90,11 +90,11 @@ const SubmitSection = ({
       )}
       
       {message && (
-        <Typography mb={5}>
+        <Box mb={5}>
           <Alert severity={message.startsWith('Error') ? 'error' : 'success'}>
             {message}
           </Alert>
-        </Typography>
+        </Box>
       )}
     </>
   );
