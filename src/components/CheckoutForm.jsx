@@ -22,7 +22,7 @@ export default function CheckoutForm({ listing, winningBid}) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [paymentSuccess, setPaymentSuccess] = useState(false);
-  const [sellerStripeStatus, setSellerStripeStatus] = useState(null); // ✅ Add this state
+  const [sellerStripeStatus, setSellerStripeStatus] = useState(null);
   const navigate = useNavigate();
 
     // Check seller's Stripe status on component mount
@@ -178,11 +178,11 @@ useEffect(() => {
       if (result.error) {
         setMessage(result.error.message);
       } else if (result.paymentIntent.status === 'succeeded') {
-        console.log('Payment succeeded!'); // ✅ Add logging
+        console.log('Payment succeeded!'); // Add logging
         setMessage('Payment successful! The car is yours!');
         setPaymentSuccess(true);
         
-        // ✅ Update listing payment status
+        // Update listing payment status
       try {
         await fetch(`http://localhost:5001/api/listings/${listing._id}`, {
           method: 'PUT',
@@ -200,7 +200,7 @@ useEffect(() => {
       }
 
       } else {
-      // ✅ Handle other payment statuses
+      // Handle other payment statuses
       console.log('Payment status:', result.paymentIntent.status);
       setMessage(`Payment status: ${result.paymentIntent.status}`);
     }
@@ -215,7 +215,7 @@ useEffect(() => {
     return (
       <Paper elevation={3} sx={{ p: 4, maxWidth: 500, mx: 'auto' }}>
         <Alert severity="success" sx={{ mb: 2 }}>
-          🎉 Payment Successful!
+          Payment Successful!
         </Alert>
         <Typography variant="h6" gutterBottom>
           Congratulations! You've won the auction for {listing.car?.make} {listing.car?.model} ({listing.car?.modelyear})

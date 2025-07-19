@@ -158,24 +158,22 @@ const Header = () => {
           </Button>
           <Button
             component={RouterLink}
-            to="/sell"
-            disabled={isAdmin} // Button not clickable if user is admin
+            to={isAdmin ? "/review-listings" : (isAuthenticated ? "/sell" : "/login?redirect=sell")}
             sx={{
-            whiteSpace: 'nowrap',          // stays in one line
-            minWidth: 0, //able to get smaller
-            maxWidth: '100%', //limit
+              whiteSpace: 'nowrap',
+              minWidth: 0,
+              maxWidth: '100%',
               bgcolor: isAdmin ? 'blue' : 'company.main',
-              color: isAdmin? 'white !important' : 'common.white',
+              color: isAdmin ? 'white !important' : 'common.white',
               fontSize: { xs: '0.75rem', sm: '0.875rem' },
               px: { xs: 1, sm: 2 },
-              '&:hover': {
-                bgcolor: (theme) => alpha(theme.palette.company.main, 0.85),
-              },
+              '&:hover': !isAdmin
+                ? { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85) }
+                : { bgcolor: 'blue', opacity: 0.85 },
             }}
           >
-            {isAdmin ? 'Admin Backend' : 'Sell your car'}
+              {isAdmin ? 'Admin Backend' : 'Sell your car'}
           </Button>
-
           {!isAuthenticated && (
             <Button
               component={RouterLink}

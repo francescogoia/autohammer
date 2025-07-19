@@ -1,66 +1,18 @@
 import { Box, Button, Typography, FormControl, InputLabel, Select, MenuItem, Collapse, TextField } from '@mui/material';
 import { useEffect } from 'react';
 import RangeFilter from '../../../common/RangeFilter';
-import MultiStringFilter from '../../../common/MultiStringFilter';
 import SortMenu from './SortMenu';
 
 const FilterBar = ({
     showFilters,
     filters,
-    priceRange,
-    yearRange,
-    kilometersRange,
-    powerRange,
-    makeValues,
-    modelValues,
-    showPriceRange,
-    showYearRange,
-    showKilometersRange,
-    showPowerRange,
-    showMakeFilter,
-    showModelFilter,
-    priceRangeRef,
-    priceButtonRef,
-    yearRangeRef,
-    yearButtonRef,
-    kilometersRangeRef,
-    kilometersButtonRef,
-    powerRangeRef,
-    powerButtonRef,
-    makeFilterRef,
-    makeButtonRef,
-    modelFilterRef,
-    modelButtonRef,
-    handleFilterChange,
-    handlePriceRangeChange,
-    handlePriceRangeConfirm,
-    handlePriceDropdownClick,
-    handleYearRangeChange,
-    handleYearRangeConfirm,
-    handleYearDropdownClick,
-    handleKilometersRangeChange,
-    handleKilometersRangeConfirm,
-    handleKilometersDropdownClick,
-    handlePowerRangeChange,
-    handlePowerRangeConfirm,
-    handlePowerDropdownClick,
-    handleMakeValuesChange,
-    handleMakeConfirm,
-    handleMakeDropdownClick,
-    handleModelValuesChange,
-    handleModelConfirm,
-    handleModelDropdownClick,
-    handleResetFilters,
-    handleResetPriceFilter,
-    handleResetYearFilter,
-    handleResetKilometersFilter,
-    handleResetPowerFilter,
-    setShowPriceRange,
-    setShowYearRange,
-    setShowKilometersRange,
-    setShowPowerRange,
-    setShowMakeFilter,
-    setShowModelFilter,
+    ranges,
+    visibility,
+    refs,
+    onFilterChange,
+    onResetFilters,
+    rangeHandlers,
+    setVisibility,
     // Sorting props
     sortOption = 'Ending soonest',
     sortOptions = [],
@@ -70,40 +22,32 @@ const FilterBar = ({
     // Click-outside handling
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (priceRangeRef.current && !priceRangeRef.current.contains(event.target) &&
-                priceButtonRef.current && !priceButtonRef.current.contains(event.target)) {
-                setShowPriceRange(false);
+            if (refs.priceRange.current && !refs.priceRange.current.contains(event.target) &&
+                refs.priceButton.current && !refs.priceButton.current.contains(event.target)) {
+                setVisibility(prev => ({ ...prev, priceRange: false }));
             }
-            if (yearRangeRef.current && !yearRangeRef.current.contains(event.target) &&
-                yearButtonRef.current && !yearButtonRef.current.contains(event.target)) {
-                setShowYearRange(false);
+            if (refs.yearRange.current && !refs.yearRange.current.contains(event.target) &&
+                refs.yearButton.current && !refs.yearButton.current.contains(event.target)) {
+                setVisibility(prev => ({ ...prev, yearRange: false }));
             }
-            if (kilometersRangeRef.current && !kilometersRangeRef.current.contains(event.target) &&
-                kilometersButtonRef.current && !kilometersButtonRef.current.contains(event.target)) {
-                setShowKilometersRange(false);
+            if (refs.kilometersRange.current && !refs.kilometersRange.current.contains(event.target) &&
+                refs.kilometersButton.current && !refs.kilometersButton.current.contains(event.target)) {
+                setVisibility(prev => ({ ...prev, kilometersRange: false }));
             }
-            if (powerRangeRef.current && !powerRangeRef.current.contains(event.target) &&
-                powerButtonRef.current && !powerButtonRef.current.contains(event.target)) {
-                setShowPowerRange(false);
-            }
-            if (makeFilterRef.current && !makeFilterRef.current.contains(event.target) &&
-                makeButtonRef.current && !makeButtonRef.current.contains(event.target)) {
-                setShowMakeFilter(false);
-            }
-            if (modelFilterRef.current && !modelFilterRef.current.contains(event.target) &&
-                modelButtonRef.current && !modelButtonRef.current.contains(event.target)) {
-                setShowModelFilter(false);
+            if (refs.powerRange.current && !refs.powerRange.current.contains(event.target) &&
+                refs.powerButton.current && !refs.powerButton.current.contains(event.target)) {
+                setVisibility(prev => ({ ...prev, powerRange: false }));
             }
         };
 
-        if (showPriceRange || showYearRange || showKilometersRange || showPowerRange || showMakeFilter || showModelFilter) {
+        if (visibility.priceRange || visibility.yearRange || visibility.kilometersRange || visibility.powerRange) {
             document.addEventListener('mousedown', handleClickOutside);
         }
 
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
-    }, [showPriceRange, showYearRange, showKilometersRange, showPowerRange, showMakeFilter, showModelFilter, priceRangeRef, priceButtonRef, yearRangeRef, yearButtonRef, kilometersRangeRef, kilometersButtonRef, powerRangeRef, powerButtonRef, makeFilterRef, makeButtonRef, modelFilterRef, modelButtonRef, setShowPriceRange, setShowYearRange, setShowKilometersRange, setShowPowerRange, setShowMakeFilter, setShowModelFilter]);
+    }, [visibility, refs, setVisibility]);
 
     const formatFilterDisplay = (filterValue, type) => {
         if (!filterValue) return null;
@@ -144,16 +88,6 @@ const FilterBar = ({
                     return `${filterValue.replace('+', '')}+ HP`;
                 } else {
                     return `0 - ${filterValue} HP`;
-                }
-            case 'make':
-            case 'model':
-                if (filterValue.includes(',')) {
-                    const values = filterValue.split(',');
-                    return values.length > 2 
-                        ? `${values[0]}, ${values[1]}...` 
-                        : values.join(', ');
-                } else {
-                    return filterValue;
                 }
             default:
                 return filterValue;
@@ -196,7 +130,7 @@ const FilterBar = ({
             const value = event.target.value;
             const selectedArray = typeof value === 'string' ? value.split(',') : value;
             const filterString = selectedArray.length > 0 ? selectedArray.join(',') : '';
-            handleFilterChange(filterName, filterString);
+            onFilterChange(filterName, filterString);
         };
 
         return (
@@ -211,7 +145,7 @@ const FilterBar = ({
                     }
                 }}
             >
-                <InputLabel id={`${filterName}-label`}>
+                <InputLabel id={`${filterName}-label`} sx={{ fontSize: '0.95rem' }}>
                     {filterName.charAt(0).toUpperCase() + filterName.slice(1)}
                 </InputLabel>
                 <Select
@@ -224,6 +158,12 @@ const FilterBar = ({
                         if (selected.length === 0) return '';
                         if (selected.length === 1) return selected[0];
                         return `${selected[0]}, ${selected[1]}${selected.length > 2 ? '...' : ''}`;
+                    }}
+
+                    sx={{
+                        '& .MuiSelect-icon': {
+                            color: 'black'
+                        }
                     }}
                 >
                     {options.map(option => (
@@ -273,16 +213,16 @@ const FilterBar = ({
                         <Box key={filterName} sx={{ position: 'relative' }}>
                             {filterName === 'price' ? (
                                 <>
-                                    {renderFilterButton(filterName, priceButtonRef, handlePriceDropdownClick, 'Price')}
-                                    {showPriceRange && (
+                                    {renderFilterButton(filterName, refs.priceButton, rangeHandlers.price.handleDropdownClick, 'Price')}
+                                    {visibility.priceRange && (
                                         <RangeFilter
                                             title="Set Price Range"
                                             unit="€"
-                                            range={priceRange}
-                                            onRangeChange={handlePriceRangeChange}
-                                            onConfirm={handlePriceRangeConfirm}
-                                            onReset={handleResetPriceFilter}
-                                            rangeRef={priceRangeRef}
+                                            range={ranges.price}
+                                            onRangeChange={rangeHandlers.price.handleChange}
+                                            onConfirm={rangeHandlers.price.handleConfirm}
+                                            onReset={rangeHandlers.price.handleReset}
+                                            rangeRef={refs.priceRange}
                                             minPlaceholder="Min"
                                             maxPlaceholder="Max"
                                             inputProps={{ min: 0, step: 1000 }}
@@ -291,15 +231,15 @@ const FilterBar = ({
                                 </>
                             ) : filterName === 'year' ? (
                                 <>
-                                    {renderFilterButton(filterName, yearButtonRef, handleYearDropdownClick, 'Year')}
-                                    {showYearRange && (
+                                    {renderFilterButton(filterName, refs.yearButton, rangeHandlers.year.handleDropdownClick, 'Year')}
+                                    {visibility.yearRange && (
                                         <RangeFilter
                                             title="Set Year Range"
-                                            range={yearRange}
-                                            onRangeChange={handleYearRangeChange}
-                                            onConfirm={handleYearRangeConfirm}
-                                            onReset={handleResetYearFilter}
-                                            rangeRef={yearRangeRef}
+                                            range={ranges.year}
+                                            onRangeChange={rangeHandlers.year.handleChange}
+                                            onConfirm={rangeHandlers.year.handleConfirm}
+                                            onReset={rangeHandlers.year.handleReset}
+                                            rangeRef={refs.yearRange}
                                             minPlaceholder="Min Year"
                                             maxPlaceholder="Max Year"
                                             inputProps={{ min: 1900, max: new Date().getFullYear(), step: 1 }}
@@ -308,16 +248,16 @@ const FilterBar = ({
                                 </>
                             ) : filterName === 'kilometers' ? (
                                 <>
-                                    {renderFilterButton(filterName, kilometersButtonRef, handleKilometersDropdownClick, 'Kilometers')}
-                                    {showKilometersRange && (
+                                    {renderFilterButton(filterName, refs.kilometersButton, rangeHandlers.kilometers.handleDropdownClick, 'Kilometers')}
+                                    {visibility.kilometersRange && (
                                         <RangeFilter
                                             title="Set Kilometers Range"
                                             unit="KM"
-                                            range={kilometersRange}
-                                            onRangeChange={handleKilometersRangeChange}
-                                            onConfirm={handleKilometersRangeConfirm}
-                                            onReset={handleResetKilometersFilter}
-                                            rangeRef={kilometersRangeRef}
+                                            range={ranges.kilometers}
+                                            onRangeChange={rangeHandlers.kilometers.handleChange}
+                                            onConfirm={rangeHandlers.kilometers.handleConfirm}
+                                            onReset={rangeHandlers.kilometers.handleReset}
+                                            rangeRef={refs.kilometersRange}
                                             minPlaceholder="Min KM"
                                             maxPlaceholder="Max KM"
                                             inputProps={{ min: 0, step: 1000 }}
@@ -326,49 +266,19 @@ const FilterBar = ({
                                 </>
                             ) : filterName === 'power' ? (
                                 <>
-                                    {renderFilterButton(filterName, powerButtonRef, handlePowerDropdownClick, 'Power')}
-                                    {showPowerRange && (
+                                    {renderFilterButton(filterName, refs.powerButton, rangeHandlers.power.handleDropdownClick, 'Power')}
+                                    {visibility.powerRange && (
                                         <RangeFilter
                                             title="Set Power Range"
                                             unit="HP"
-                                            range={powerRange}
-                                            onRangeChange={handlePowerRangeChange}
-                                            onConfirm={handlePowerRangeConfirm}
-                                            onReset={handleResetPowerFilter}
-                                            rangeRef={powerRangeRef}
+                                            range={ranges.power}
+                                            onRangeChange={rangeHandlers.power.handleChange}
+                                            onConfirm={rangeHandlers.power.handleConfirm}
+                                            onReset={rangeHandlers.power.handleReset}
+                                            rangeRef={refs.powerRange}
                                             minPlaceholder="Min HP"
                                             maxPlaceholder="Max HP"
                                             inputProps={{ min: 0, step: 10 }}
-                                        />
-                                    )}
-                                </>
-                            ) : filterName === 'make' ? (
-                                <>
-                                    {renderFilterButton(filterName, makeButtonRef, handleMakeDropdownClick, 'Make')}
-                                    {showMakeFilter && (
-                                        <MultiStringFilter
-                                            title="Select Makes"
-                                            values={makeValues}
-                                            onValuesChange={handleMakeValuesChange}
-                                            onConfirm={handleMakeConfirm}
-                                            onCancel={() => setShowMakeFilter(false)}
-                                            filterRef={makeFilterRef}
-                                            placeholder="Type make and press Enter"
-                                        />
-                                    )}
-                                </>
-                            ) : filterName === 'model' ? (
-                                <>
-                                    {renderFilterButton(filterName, modelButtonRef, handleModelDropdownClick, 'Model')}
-                                    {showModelFilter && (
-                                        <MultiStringFilter
-                                            title="Select Models"
-                                            values={modelValues}
-                                            onValuesChange={handleModelValuesChange}
-                                            onConfirm={handleModelConfirm}
-                                            onCancel={() => setShowModelFilter(false)}
-                                            filterRef={modelFilterRef}
-                                            placeholder="Type model and press Enter"
                                         />
                                     )}
                                 </>
@@ -378,18 +288,27 @@ const FilterBar = ({
                         </Box>
                     ))}
                     <Button
-                        variant="outlined"
+                        variant="contained"
                         size="small"
-                        onClick={handleResetFilters}
+                        onClick={onResetFilters}
                         sx={{
                             minWidth: 120,
                             height: 40,
-                            color: 'grey.600',
-                            borderColor: 'grey.400',
-                            bgcolor: 'grey.100',
+                            color: 'white',
+                            bgcolor: 'black',
+                            textTransform: 'none',
+                            fontWeight: 600,
+                            borderRadius: 2,
+                            boxShadow: '0 2px 4px rgba(244, 67, 54, 0.2)',
+                            transition: 'all 0.2s ease-in-out',
                             '&:hover': {
-                                bgcolor: 'grey.200',
-                                borderColor: 'grey.500'
+                                bgcolor: '#d32f2f',
+                                boxShadow: '0 4px 8px rgba(244, 67, 54, 0.3)',
+                                transform: 'translateY(-1px)'
+                            },
+                            '&:active': {
+                                transform: 'translateY(0px)',
+                                boxShadow: '0 2px 4px rgba(244, 67, 54, 0.2)'
                             }
                         }}
                     >

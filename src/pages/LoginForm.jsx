@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box,
   Button,
@@ -18,9 +18,14 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [searchParams] = useSearchParams();
 
   const { login } = useAuth(); // from Context
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
+  
+  // Check if user was redirected from sell page
+  const redirectFrom = searchParams.get('redirect');
+  const isFromSellPage = redirectFrom === 'sell'; 
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -37,9 +42,10 @@ function LoginForm() {
       const data = await res.json();
 
       if (res.ok) {
-        login(data.token, data.user);// zentralize login logic
+        await login(data.token, data.user);// zentralize login logic
         setMessage("success: Login successful"); 
-        navigate('/'); 
+        // Redirect to sell page if user came from there, otherwise go to home
+        navigate(isFromSellPage ? '/sell' : '/'); 
       } else {
         setMessage(`Error: ${data.error}`);
       }
@@ -69,6 +75,13 @@ function LoginForm() {
       <Typography variant="subtitle" sx={{ mb: 3 }}>
         Please log in to continue
       </Typography>
+
+      {/* Show special message if user was redirected from sell page */}
+      {isFromSellPage && (
+        <Alert severity="info" sx={{ mb: 3 }}>
+          Please log in to list your car for sale
+        </Alert>
+      )}
 
       <Box component="form" onSubmit={handleLogin} noValidate>
         <TextField

@@ -39,10 +39,6 @@ const ListingGridWithoutFilter = ({ listingCards: initialListingCards }) => {
                 borderRadius: 2,
                 py: 4
             }}>
-                <Typography variant="h4" component="h2" sx={{ fontWeight: 'bold', mb: 3 }}>
-                    All auctions
-                </Typography>
-                
                 <Box
                     sx={{
                         display: 'flex',
