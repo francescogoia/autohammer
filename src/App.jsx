@@ -24,6 +24,8 @@ import RejectedListings from './pages/RejectedListings.jsx';
 import StripeConnect from './pages/StripeConnect.jsx';
 import CarPreview from './pages/CarPreview';
 import Verify from './pages/Verify.jsx';
+import TermsAndConditions from './pages/TermsAndConditions';
+
 
 //Payment
 import { Elements } from '@stripe/react-stripe-js';
@@ -60,6 +62,7 @@ function App() {
                         <Route path="/stripe-connect" element={<StripeConnect />} />
                         <Route path="/payment" element={<Payment />} />
                         <Route path="/verify" element={<Verify />} />
+                        <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
       
                         {/* Legacy routes for backward compatibility */}
                         <Route path="/LoginForm" element={<LoginForm />} />
