@@ -113,7 +113,7 @@ router.get('/:id', async (req, res) => {
     try {
         const listing = await Listing.findById(req.params.id)
             .populate('car')
-            .populate('seller', 'username email stripeAccountId stripeOnboardingComplete') // Populate seller with username and email
+            .populate('seller', 'username email stripeAccountId stripeOnboardingComplete joinDate') // Populate seller with username and email
             .populate('qa.question_user_ID', 'username'); // Populate question user ID with username
 
         if (!listing) {
