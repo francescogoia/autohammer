@@ -17,7 +17,6 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
     stripe_account_id, //dont use it for now
     verified, //not used
     location,
-    
   } = req.body;
 
   try {
@@ -25,9 +24,7 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
     if (!email || !password || !username) {
       return res.status(400).json({ error: 'Email, password and username are required' });
     }
-    if (!location.city ||
-  !location.postalCode ||
-  !location.country){
+    if (!location.city || !location.postalCode || !location.country){
       return res.status(400).json({ error: 'Location required' });
     }
 
@@ -35,13 +32,18 @@ router.post('/register', async (req, res) => { // test here if you need all fiel
 
 
     // Check email, maybe also username
-    const exists = await User.findOne({ email: email.toLowerCase() }); // Emails are always lowercase in the DB
-    if (exists) {
+    const existsEmail = await User.findOne({ email: email.toLowerCase() }); // Emails are always lowercase in the DB
+    if (existsEmail) {
       return res.status(400).json({ error: 'Email already registered' });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10); // Hashing happens here
+    const existUser = await User.findOne({ username });
+    if (existUser) {
+      return res.status(400).json({ error: "Username already taken"});
+    }
 
+    const hashedPassword = await bcrypt.hash(password, 10); // Hashing happens here
+    
     // Create user
     const user = new User({
       email: email.toLowerCase(), // email always lower case
