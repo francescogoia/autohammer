@@ -391,6 +391,16 @@ function ListingWizard() {
     }
   };
 
+  const handleReorderImages = (category, newImages) => {
+    setImageFiles(prev => ({
+      ...prev,
+      [category]: newImages
+    }));
+    if (isValidated) {
+      setIsValidated(false);
+    }
+  };
+
   const handleUploadSection = async (category) => {
     const files = imageFiles[category];
     if (files.length === 0) {
@@ -653,7 +663,8 @@ function ListingWizard() {
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
-d          />
+            onReorderImages={handleReorderImages}
+          />
 
           <AuctionDetailsSection
             formData={formData}
