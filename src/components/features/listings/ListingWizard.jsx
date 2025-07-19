@@ -1328,7 +1328,7 @@ function ListingWizard() {
                 <TextField
                     name="endDate"
                     label="End Date *"
-                    type="date"
+                    type="datetime-local" //date with time
                     value={formData.endDate}
                     onChange={handleChange}
                     error={!!formErrors.endDate}
