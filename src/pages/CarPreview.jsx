@@ -50,7 +50,7 @@ export default function CarPreview() {
   return (
     <UserNavigation>
       <Box sx={{ maxWidth: 1200, mx: 'auto', p: 3 }}>
-        {/* ✅ Header with status */}
+        {/* Header with status */}
         <Stack direction="row" justifyContent="space-between" alignItems="center" mb={3}>
           <Typography variant="h4">
             {car.make} {car.model} ({car.modelyear})
@@ -61,14 +61,14 @@ export default function CarPreview() {
           />
         </Stack>
 
-        {/* ✅ Admin notice */}
+        {/* Admin notice */}
         <Alert severity="info" sx={{ mb: 3 }}>
           <strong>Admin Preview:</strong> This car is pending approval. 
           Use the approve/disapprove buttons in the Review Listings page.
         </Alert>
 
         <Grid container spacing={3}>
-          {/* ✅ Images section */}
+          {/*  Images section */}
           <Grid item xs={12} md={8}>
             <Card>
               <CardMedia
@@ -83,7 +83,7 @@ export default function CarPreview() {
                   {car.description || 'No description provided'}
                 </Typography>
                 
-                {/* ✅ Image gallery */}
+                {/* Image gallery */}
                 {car.exteriorImages?.length > 1 && (
                   <Box mt={2}>
                     <Typography variant="subtitle2" gutterBottom>Additional Images</Typography>
@@ -104,7 +104,7 @@ export default function CarPreview() {
             </Card>
           </Grid>
 
-          {/* ✅ Car details section */}
+          {/* Car details section */}
           <Grid item xs={12} md={4}>
             <Card>
               <CardContent>
@@ -146,7 +146,7 @@ export default function CarPreview() {
                   </Box>
                 </Stack>
 
-                {/* ✅ Actions */}
+                {/* Actions */}
                 <Stack spacing={2} mt={3}>
                   <Button
                     variant="contained"
