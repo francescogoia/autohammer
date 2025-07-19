@@ -70,46 +70,49 @@ export default function UserInfo() {
   <Box mt={3} display="flex" flexWrap="wrap" gap={2} alignItems="flex-start">
   {/* Avatar + Get verified */}
   <Box
-    sx={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      minWidth: 100,
-      mr: 4 
-    }}
-  >
-    <Avatar
-      src={user.profile_picture}
-      sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }}
-    />
+  sx={{
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    minWidth: 100,
+    mr: 4 
+  }}
+>
+  <Avatar
+    src={user.profile_picture}
+    sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }}
+  />
 
-    {user.isAdmin ? (
-      <Typography fontSize="14px" color="text.secondary" mt={1}>
-        Logged in as Admin
-      </Typography>
-    ) : (
-      <Button
-        variant="outlined"
-        size="small"
-        href="/verify"
-        
-        sx={{
-          mt: 1,
-          textTransform: 'none',
-          fontSize: '13px',
-          fontWeight: 500,
-          color: '#333',
-          borderColor: '#ccc',
-          '&:hover': {
-            backgroundColor: '#f5f5f5',
-            borderColor: '#aaa'
-          }
-        }}
-      >
-        Get verified
-      </Button>
-    )}
-  </Box>
+  {user.isAdmin ? (
+    <Typography fontSize="14px" color="text.secondary" mt={1}>
+      Logged in as Admin
+    </Typography>
+  ) : user.verified ? (
+    <Typography fontSize="12px" color="#000" mt={1} fontWeight={600}>
+  Verified <Box component="span" color="#1976d2">✓</Box>
+</Typography>
+  ) : (
+    <Button
+      variant="outlined"
+      size="small"
+      href="/verify"
+      sx={{
+        mt: 1,
+        textTransform: 'none',
+        fontSize: '13px',
+        fontWeight: 500,
+        color: '#333',
+        borderColor: '#ccc',
+        '&:hover': {
+          backgroundColor: '#f5f5f5',
+          borderColor: '#aaa'
+        }
+      }}
+    >
+      Get verified
+    </Button>
+  )}
+</Box>
 
   {/* Upload + remove + requirements */}
   <Box
@@ -263,7 +266,9 @@ export default function UserInfo() {
           <Button sx={{ textTransform: 'none', fontSize: '14px' }} onClick={() => setPwDialogOpen(true)}>
             Change password
           </Button>
+          
           <Button variant="contained" onClick={() => {
+
           if (form.email !== user.email) {
           setEmailDialogOpen(true);
           } else {
@@ -276,9 +281,10 @@ export default function UserInfo() {
           }}>
             Save changes
           </Button>
-          {saveMessage && <Typography color="success.main" mt={2}>{saveMessage}</Typography>}
-          {error && <Typography color="error" mt={2}>{error}</Typography>}
-        </Box>
+          </Box>
+          {saveMessage && <Typography color="success.main" mt={2} textAlign="right">{saveMessage}</Typography>}
+          {error && <Typography color="error" mt={2} textAlign="right">{error}</Typography>}
+        
       </Box>
 
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
