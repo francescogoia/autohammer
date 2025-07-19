@@ -412,9 +412,14 @@ const handleDeleteListing = async (listingId) => {
             <Typography variant="h5" color="primary" sx={{ fontWeight: 'bold' }}>
               {current_high_bid ? `€${current_high_bid.toLocaleString()}` : '€-'}
             </Typography>
-            {current_high_bid && (
+            {/* Show different text based on bid status */}
+            {current_high_bid ? (
               <Typography variant="body2" color="text.secondary">
-                {listing.bid_history?.length || 0} bid(s)
+                {listing.bid_history?.length || 1} bid(s)
+              </Typography>
+            ) : (
+              <Typography variant="body2" color="text.secondary">
+                No bids yet
               </Typography>
             )}
           </Box>
