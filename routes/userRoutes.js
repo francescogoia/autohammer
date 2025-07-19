@@ -1,6 +1,6 @@
 import express from 'express';
 import User from '../models/User.js';
-import { checkAuthentication } from '../middleware/auth.js';
+import { checkAuthentication } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
