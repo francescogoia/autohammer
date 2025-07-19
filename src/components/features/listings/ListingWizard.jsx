@@ -379,10 +379,21 @@ function ListingWizard() {
   };
 
   const handleRemoveImage = (category, idx) => {
+    const uploadState = uploadStates[category];
+    
+    // If images have been uploaded, also remove the corresponding URL
+    if (uploadState.uploaded && uploadedUrls[category].length > idx) {
+      setUploadedUrls(prev => ({
+        ...prev,
+        [category]: prev[category].filter((_, i) => i !== idx)
+      }));
+    }
+    
     setImageFiles(prev => ({
       ...prev,
       [category]: prev[category].filter((_, i) => i !== idx)
     }));
+    
     if (isValidated) {
       setIsValidated(false);
     }
@@ -392,10 +403,27 @@ function ListingWizard() {
   };
 
   const handleReorderImages = (category, newImages) => {
+    const oldImages = imageFiles[category];
+    const uploadState = uploadStates[category];
+    
+    // If images have been uploaded, we need to reorder the URLs to match
+    if (uploadState.uploaded && uploadedUrls[category].length > 0) {
+      const reorderedUrls = newImages.map(newFile => {
+        const oldIndex = oldImages.findIndex(oldFile => oldFile === newFile);
+        return uploadedUrls[category][oldIndex];
+      });
+      
+      setUploadedUrls(prev => ({
+        ...prev,
+        [category]: reorderedUrls
+      }));
+    }
+    
     setImageFiles(prev => ({
       ...prev,
       [category]: newImages
     }));
+    
     if (isValidated) {
       setIsValidated(false);
     }
