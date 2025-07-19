@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Button, Typography, Paper, Alert } from '@mui/material';
-
 import { useAuth } from '../components/features/user/AuthContext.jsx';
-
 import {useSearchParams} from 'react-router-dom';
+import UserNavigation from '../components/features/user/userNavigation.jsx';
 
 export default function StripeConnect({ onComplete }) {
   const { isAuthenticated, user, authLoading } = useAuth();
-    const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [accountStatus, setAccountStatus] = useState(null);
   const [error, setError] = useState('');
-    const [searchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
-    // Check for success/refresh parameters
-    const isSuccess = searchParams.get('success') === 'true';
-    const isRefresh = searchParams.get('refresh') === 'true';
+  // Check for success/refresh parameters
+  const isSuccess = searchParams.get('success') === 'true';
+  const isRefresh = searchParams.get('refresh') === 'true';
 
 
 
@@ -139,10 +138,17 @@ export default function StripeConnect({ onComplete }) {
     // Check if user is logged in
   if (!isAuthenticated) {
     return (
-      <div>
-        <h2>Please log in to access this page</h2>
-        <p>You need to be logged in to view this content.</p>
-      </div>
+      <Paper elevation={2} sx={{ p: 3, m: 3 }}>
+      <h2>Please log in to access this page</h2>
+      <p>You need to be logged in to view this content.</p>
+      <Button
+        variant="contained"
+        href="/login"
+        sx={{ mt: 2, bgcolor: 'company.main' }}
+      >
+        Go to Login
+      </Button>
+      </Paper>
     );
   }
 
@@ -157,48 +163,50 @@ export default function StripeConnect({ onComplete }) {
   }
 
   return (
-    <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-      <Typography variant="h6" gutterBottom>
-        Connect to Stripe to Receive Payments
-      </Typography>
-      
-      {!user?.stripeAccountId ? (
-        <>
-          <Alert severity="warning" sx={{ mt: 2 }}>
-            <Typography variant="body2">
-              <strong>Important:</strong> You must complete Stripe setup before submitting cars for approval. 
-              Cars submitted without Stripe will not be approved.
+    <UserNavigation>
+      <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
+        <Typography variant="h6" gutterBottom>
+          Connect to Stripe to Receive Payments
+        </Typography>
+        
+        {!user?.stripeAccountId ? (
+          <>
+            <Alert severity="warning" sx={{ mt: 2 }}>
+              <Typography variant="body2">
+                <strong>Important:</strong> You must complete Stripe setup before submitting cars for approval. 
+                Cars submitted without Stripe will not be approved.
+              </Typography>
+            </Alert>
+            <Button
+              variant="contained"
+              onClick={handleConnectToStripe}
+              disabled={loading}
+              sx={{ mt: 2 }}
+            >
+              {loading ? 'Setting up...' : 'Connect with Stripe'}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Complete your Stripe account setup to start receiving payments.
             </Typography>
-          </Alert>
-          <Button
-            variant="contained"
-            onClick={handleConnectToStripe}
-            disabled={loading}
-            sx={{ mt: 2 }}
-          >
-            {loading ? 'Setting up...' : 'Connect with Stripe'}
-          </Button>
-        </>
-      ) : (
-        <>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Complete your Stripe account setup to start receiving payments.
-          </Typography>
-          <Button
-            variant="contained"
-            onClick={handleConnectToStripe}
-            disabled={loading}
-          >
-            Complete Stripe Setup
-          </Button>
-        </>
-      )}
+            <Button
+              variant="contained"
+              onClick={handleConnectToStripe}
+              disabled={loading}
+            >
+              Complete Stripe Setup
+            </Button>
+          </>
+        )}
 
-      {error && (
-        <Alert severity="error" sx={{ mt: 2 }}>
-          {error}
-        </Alert>
-      )}
-    </Paper>
+        {error && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {error}
+          </Alert>
+        )}
+      </Paper>
+    </UserNavigation>
   );
 }
