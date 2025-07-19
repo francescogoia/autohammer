@@ -42,6 +42,8 @@ function ListingWizard() {
   const [maintenanceHistory, setMaintenanceHistory] = useState([]);
   const [checked, setChecked] = useState(false);
   const [checkboxError, setCheckboxError] = useState('');
+  const [isValidated, setIsValidated] = useState(false);
+  const [uploadWarning, setUploadWarning] = useState('');
   const [imageFiles, setImageFiles] = useState({
     exteriorImages: [],
     interiorImages: [],
@@ -98,16 +100,28 @@ function ListingWizard() {
     );
     setMaintenanceHistory(updated);
     setFormData({ ...formData, maintenanceHistory: updated });
+    // Reset validation state when maintenance entries change
+    if (isValidated) {
+      setIsValidated(false);
+    }
   };
 
   const addMaintenanceEntry = () => {
     setMaintenanceHistory([...maintenanceHistory, { date: '', description: '' }]);
+    // Reset validation state when maintenance entries change
+    if (isValidated) {
+      setIsValidated(false);
+    }
   };
 
   const removeMaintenanceEntry = (idx) => {
     const updated = maintenanceHistory.filter((_, i) => i !== idx);
     setMaintenanceHistory(updated);
     setFormData({ ...formData, maintenanceHistory: updated });
+    // Reset validation state when maintenance entries change
+    if (isValidated) {
+      setIsValidated(false);
+    }
   };
 
   // Validation functions for numeric fields
@@ -156,6 +170,33 @@ function ListingWizard() {
   // Check if any validation errors exist
   const hasValidationErrors = () => {
     return Object.values(validationErrors).some(error => error !== null && error !== '');
+  };
+
+  // Comprehensive validation check for all fields and image uploads
+  const isFormFullyValid = () => {
+    // Check form validation errors
+    const formValidationErrors = validate();
+    if (Object.keys(formValidationErrors).length > 0) return false;
+    
+    // Check numeric field validation errors
+    if (hasValidationErrors()) return false;
+    
+    // Check checkbox
+    if (!checked) return false;
+    
+    // Check required image uploads
+    const requiredCategories = ['exteriorImages', 'interiorImages', 'serviceDocuments'];
+    for (const category of requiredCategories) {
+      if (imageFiles[category].length === 0) return false;
+      if (!uploadStates[category].uploaded) return false;
+    }
+    
+    // Check minimum image requirements
+    if (imageFiles.exteriorImages.length < 10) return false;
+    if (imageFiles.interiorImages.length < 10) return false;
+    if (imageFiles.serviceDocuments.length < 1) return false;
+    
+    return true;
   };
 
   // two constants to upload images to cloudinary
@@ -244,6 +285,14 @@ function ListingWizard() {
         ...prev,
         [category]: [...prev[category], ...validFiles]
       }));
+      // Reset validation state when images change
+      if (isValidated) {
+        setIsValidated(false);
+      }
+      // Clear upload warning when images are added
+      if (uploadWarning) {
+        setUploadWarning('');
+      }
     }
   };
 
@@ -288,6 +337,14 @@ function ListingWizard() {
       ...prev,
       [category]: prev[category].filter((_, i) => i !== idx)
     }));
+    // Reset validation state when images are removed
+    if (isValidated) {
+      setIsValidated(false);
+    }
+    // Clear upload warning when images are removed
+    if (uploadWarning) {
+      setUploadWarning('');
+    }
   };
   
   // Individual upload function for each section
@@ -339,6 +396,11 @@ function ListingWizard() {
       [name]: ''
     });
 
+    // Reset validation state when form changes
+    if (isValidated) {
+      setIsValidated(false);
+    }
+
     // Real-time validation for numeric fields
     const numericFields = ['kilometers', 'modelyear', 'power', 'thresholdPrice'];
     if (numericFields.includes(name)) {
@@ -354,6 +416,14 @@ function ListingWizard() {
     setChecked(e.target.checked);
     if (e.target.checked) {
       setCheckboxError('');
+    }
+    // Reset validation state when checkbox changes
+    if (isValidated) {
+      setIsValidated(false);
+    }
+    // Clear upload warning when checkbox changes
+    if (uploadWarning) {
+      setUploadWarning('');
     }
   };
   //ref as reference to make scroll to error field possible
@@ -424,57 +494,90 @@ function ListingWizard() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // If not validated yet, perform validation check
+    if (!isValidated) {
+      const errors = validate();
+      setFormErrors(errors);
+      
+      // Check for errors and scroll to appropriate section
+      if (errors.title || errors.description) {
+        informationRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (errors.make || errors.model || errors.kilometers || errors.modelyear || errors.power) {
+        detailRefTop.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (errors.options || errors.maintenanceHistory) {
+        detailRefBottom.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      
+      // Check image requirements
+      if (imageFiles.exteriorImages.length < 10) {
+        setFormErrors(prev => ({ ...prev, exteriorImages: 'At least 10 exterior images are required.' }));
+        pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (imageFiles.interiorImages.length < 10) {
+        setFormErrors(prev => ({ ...prev, interiorImages: 'At least 10 interior images are required.' }));
+        pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (imageFiles.serviceDocuments.length < 1) {
+        setFormErrors(prev => ({ ...prev, serviceDocuments: 'At least 1 service document is required.' }));
+        pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      
+      // Check if images are uploaded
+      const imageCategories = ['exteriorImages', 'interiorImages', 'serviceDocuments'];
+      const missingUploads = [];
+      
+      for (const category of imageCategories) {
+        if (imageFiles[category].length > 0 && !uploadStates[category].uploaded) {
+          missingUploads.push(category);
+        }
+      }
+      
+      if (missingUploads.length > 0) {
+        setUploadWarning(`Please upload images for the following categories before submitting: ${missingUploads.join(', ')}`);
+        pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      
+      if (!checked) {
+        setCheckboxError('You must agree to continue.');
+        return;
+      }
+      
+      if (errors.thresholdPrice || errors.endDate) {
+        auctionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      
+      if (Object.keys(errors).length > 0) {
+        return;
+      }
+      
+      // If all validation passes, mark as validated
+      setIsValidated(true);
+      setMessage('All fields validated successfully! You can now submit your listing.');
+      setUploadWarning(''); // Clear upload warning
+      return;
+    }
+    
+    // If already validated, proceed with submission
     const errors = validate();
     setFormErrors(errors);
 
-    if (formErrors.title || formErrors.description) {
-      informationRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    if (formErrors.make || formErrors.model || formErrors.kilometers || formErrors.modelyear || formErrors.power) {
-      detailRefTop.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    if (formErrors.options || formErrors.maintenanceHistory) {
-      detailRefBottom.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    if (formErrors.exteriorImages || formErrors.interiorImages || formErrors.serviceDocuments || formErrors.mechanicalImages || formErrors.otherImages) {
-      pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    if (!checked) {
-      setCheckboxError('You must agree to continue.');
-      return;
-    }
-    if (formErrors.thresholdPrice || formErrors.endDate) {
-      auctionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    if (Object.keys(errors).length > 0) {
-      return;
-    }
     //TODO: validate the token and its age instead of an user
     if (!user) {
       setMessage('You must be logged in to create a listing.');
       return;
     }
 
-    // Check if all required image categories have been uploaded
-    const imageCategories = ['exteriorImages', 'interiorImages', 'serviceDocuments', 'mechanicalImages', 'otherImages'];
-    const missingUploads = [];
-    
-    for (const category of imageCategories) {
-      if (imageFiles[category].length > 0 && !uploadStates[category].uploaded) {
-        missingUploads.push(category);
-      }
-    }
-    
-    if (missingUploads.length > 0) {
-      setMessage(`Please upload images for the following categories before submitting: ${missingUploads.join(', ')}`);
-      pictureRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
 
     try {
       setMessage('Submitting listing...');
@@ -551,6 +654,7 @@ function ListingWizard() {
           userID: '',
           verififactionStatus: 'pending'
         });
+        setIsValidated(false);
         setImageFiles({
           exteriorImages: [],
           interiorImages: [],
@@ -575,6 +679,12 @@ function ListingWizard() {
         setOptionsInput('');
         setIssuesInput('');
         setChecked(false);
+        setMaintenanceHistory([]);
+        setFormErrors({});
+        setValidationErrors({});
+        setCheckboxError('');
+        setMessage('');
+        setUploadWarning('');
       } else {
         setMessage(`Error: ${data.message || response.statusText}`);
       }
@@ -746,6 +856,10 @@ function ListingWizard() {
                         ...formErrors,
                         make: ''
                       });
+                      // Reset validation state when make changes
+                      if (isValidated) {
+                        setIsValidated(false);
+                      }
                     }}
                     renderInput={(params) => (
                         <TextField
@@ -940,6 +1054,10 @@ function ListingWizard() {
                         ...formData,
                         options: e.target.value.split(',').map(opt => opt.trim()).filter(Boolean)
                       });
+                      // Reset validation state when options change
+                      if (isValidated) {
+                        setIsValidated(false);
+                      }
                     }}
                     multiline
                     rows={3}
@@ -1003,6 +1121,10 @@ function ListingWizard() {
                         ...formData,
                         issuesAndWear: e.target.value.split(',').map(item => item.trim()).filter(Boolean)
                       });
+                      // Reset validation state when issues change
+                      if (isValidated) {
+                        setIsValidated(false);
+                      }
                     }}
                     multiline
                     rows={3}
@@ -1056,6 +1178,11 @@ function ListingWizard() {
                     );
                   })}
                 </Box>
+                {uploadWarning && (
+                  <Alert severity="warning" sx={{ mt: 2 }}>
+                    {uploadWarning}
+                  </Alert>
+                )}
               </Box>
 
               {/*"check the amount of images you uploaded"*/}
@@ -1362,18 +1489,22 @@ function ListingWizard() {
                 <Button
                     type="submit"
                     variant="contained"
-                    color="company"
                     disabled={hasValidationErrors()}
                     sx={{
                       mt: 2, mb: 1, py: 1.5, fontWeight: 'bold', color: '#fff',
-                      '&:hover': { bgcolor: (theme) => alpha(theme.palette.company.main, 0.85), },
+                      bgcolor: isValidated ? 'success.main' : 'error.main',
+                      '&:hover': { 
+                        bgcolor: isValidated ? 
+                          (theme) => alpha(theme.palette.success.main, 0.85) : 
+                          (theme) => alpha(theme.palette.error.main, 0.85)
+                      },
                       '&:disabled': {
                         bgcolor: 'grey.400',
                         color: 'grey.600',
                         cursor: 'not-allowed'
                       },
                     }}>
-                  Submit Listing
+                  {isValidated ? 'Submit Listing' : 'Check Listing'}
                 </Button>
               </Box>
             </Box>
@@ -1384,7 +1515,7 @@ function ListingWizard() {
             )}
             {hasValidationErrors() && (
                 <Typography color="warning.main" sx={{ mt: 1, fontSize: '0.875rem' }}>
-                  ⚠️ Submit button disabled: Please enter valid whole numbers only (no decimals, symbols, or letters).
+                  Submit button disabled: Please enter valid whole numbers only (no decimals, symbols, or letters).
                 </Typography>
             )}
             {message && <Typography mb={5}><Alert severity={message.startsWith('Error') ? 'error' : 'success'}>{message}</Alert></Typography>}

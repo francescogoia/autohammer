@@ -113,5 +113,3 @@ export const POPULAR_MAKES = [
     "Škoda",
     "Volkswagen"
 ];
-
-export default CAR_MAKES;
