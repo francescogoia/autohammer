@@ -565,6 +565,48 @@ const Listing = () => {
                         </Box>
                     </>
                 )}
+                {/* Maintenance History */}
+                <>
+                    <Divider sx={{ my: 2 }} />
+                    <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                        Maintenance History
+                    </Typography>
+                    {listing.car?.maintenanceHistory && listing.car.maintenanceHistory.length > 0 ? (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            {listing.car.maintenanceHistory.map((maintenance, idx) => (
+                                <Box key={idx} sx={{ p: 2, bgcolor: '#f8f9fa', borderRadius: 1, border: '1px solid #e9ecef' }}>
+                                    <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary', mb: 1 }}>
+                                        {new Date(maintenance.date).toLocaleDateString('de-DE')}
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                                        {maintenance.description}
+                                    </Typography>
+                                </Box>
+                            ))}
+                        </Box>
+                    ) : (
+                        <Typography variant="body2" color="text.secondary">
+                            User didn't provide maintenance history.
+                        </Typography>
+                    )}
+                </>
+
+                {/* Issues and Wear */}
+                <>
+                    <Divider sx={{ my: 2 }} />
+                    <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                        Issues and Wear
+                    </Typography>
+                    {listing.car?.issuesAndWear ? (
+                        <Typography variant="body1" sx={{ lineHeight: 1.6, color: 'text.secondary' }}>
+                            {listing.car.issuesAndWear}
+                        </Typography>
+                    ) : (
+                        <Typography variant="body2" color="text.secondary">
+                            User didn't provide issues and wear information.
+                        </Typography>
+                    )}
+                </>
             </Paper>
 
             {/* Bottom: Q&A Section */}
