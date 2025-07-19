@@ -131,9 +131,13 @@ const Listing = () => {
     }
     //Optionsarray to display options in two columns
     const optionsRaw = listing.car?.options;
+    const capitalize = str => str.charAt(0).toUpperCase() + str.slice(1);
     const optionsArray = Array.isArray(optionsRaw)
-        ? optionsRaw
-        : (typeof optionsRaw === 'string' ? optionsRaw.split(',').map(opt => opt.trim()).filter(Boolean) : []);    const half = Math.ceil(optionsArray.length / 2);
+        ? optionsRaw.map(opt => capitalize(opt))
+        : (typeof optionsRaw === 'string' 
+            ? optionsRaw.split(',').map(opt => capitalize(opt.trim())).filter(Boolean)
+            : []);
+    const half = Math.ceil(optionsArray.length / 2);
     const leftColumn = optionsArray.slice(0, half);
     const rightColumn = optionsArray.slice(half);
     //functionality to diynamically adjust description
@@ -161,7 +165,7 @@ const Listing = () => {
             {/* Image + Bidding Section */}
             <Box sx={{ display: 'flex', gap: 4, alignItems: 'flex-start', mb: 4, width: '100%' }}>
                 {/* Left: Images Section - Increased width to match overall layout */}
-                <Box sx={{ flex: 1, maxWidth: '60%' }}>
+                <Box sx={{ flex: 1, maxWidth: '60%',minWidth:'60%' }}>
                     <Paper elevation={3} sx={{ bgcolor: '#fff', borderRadius: 2, p: 3 }}>
                             {/* Main Image */}
                             {images.length > 0 ? (
@@ -478,15 +482,15 @@ const Listing = () => {
                     </Box>
                     <Box>
                         <Typography variant="body2" color="text.secondary">Transmission</Typography>
-                        <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.transmission || 'N/A'}</Typography>
+                        <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.transmission ? capitalize(listing.car.transmission) : 'N/A'}</Typography>
                     </Box>
                     <Box>
                         <Typography variant="body2" color="text.secondary">Kilometers</Typography>
-                        <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.kilometers || 'N/A'}</Typography>
+                        <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.kilometers ? Number(listing.car.kilometers).toLocaleString('de-DE') : 'N/A'}</Typography>
                     </Box>
                     <Box>
                         <Typography variant="body2" color="text.secondary">Fuel Type</Typography>
-                        <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.fueltype || 'N/A'}</Typography>
+                        <Typography variant="body1" sx={{ fontWeight: 500 }}>{listing.car?.fueltype ? capitalize(listing.car.fueltype) : 'N/A'}</Typography>
                     </Box>
                 </Box>
 
