@@ -70,46 +70,54 @@ export default function UserInfo() {
   <Box mt={3} display="flex" flexWrap="wrap" gap={2} alignItems="flex-start">
   {/* Avatar + Get verified */}
   <Box
-    sx={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      minWidth: 100,
-      mr: 4 
-    }}
-  >
-    <Avatar
-      src={user.profile_picture}
-      sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }}
-    />
+  sx={{
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    minWidth: 100,
+    mr: 4 
+  }}
+>
+  <Avatar
+    src={user.profile_picture}
+    sx={{ width: 72, height: 72, bgcolor: '#EFEFEF' }}
+  />
 
-    {user.isAdmin ? (
-      <Typography fontSize="14px" color="text.secondary" mt={1}>
-        Logged in as Admin
-      </Typography>
-    ) : (
-      <Button
-        variant="outlined"
-        size="small"
-        href="/verify"
-        
-        sx={{
-          mt: 1,
-          textTransform: 'none',
-          fontSize: '13px',
-          fontWeight: 500,
-          color: '#333',
-          borderColor: '#ccc',
-          '&:hover': {
-            backgroundColor: '#f5f5f5',
-            borderColor: '#aaa'
-          }
-        }}
-      >
-        Get verified
-      </Button>
-    )}
-  </Box>
+  {user.isAdmin ? (
+    <Typography fontSize="14px" color="text.secondary" mt={1}>
+      Logged in as Admin
+    </Typography>
+  ) : user.verified ? (
+    <Typography
+      fontSize="14px"
+      color="success.main"
+      mt={1}
+      fontWeight={600}
+    >
+      Verified ✓
+    </Typography>
+  ) : (
+    <Button
+      variant="outlined"
+      size="small"
+      href="/verify"
+      sx={{
+        mt: 1,
+        textTransform: 'none',
+        fontSize: '13px',
+        fontWeight: 500,
+        color: '#333',
+        borderColor: '#ccc',
+        '&:hover': {
+          backgroundColor: '#f5f5f5',
+          borderColor: '#aaa'
+        }
+      }}
+    >
+      Get verified
+    </Button>
+  )}
+</Box>
 
   {/* Upload + remove + requirements */}
   <Box
