@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Button, Typography, Alert } from '@mui/material';
+import { Box, Button, Typography, Alert, Link } from '@mui/material';
 
 const ImageUploadSection = ({
   imageFiles,
@@ -244,7 +244,7 @@ const ImageUploadSection = ({
     <Box mb={3} p={2} border={1} borderRadius={2} borderColor="grey.300" ref={pictureRef}>
       <Typography variant="h5" mb={1}>Upload Pictures</Typography>
       <Typography variant="h7" mb={3}>
-        Add images to showcase your car in the best light.
+        Add images to showcase your car in the best light. <Link href="/PictureGuide" target="_blank" rel="noopener">View image guide</Link>
       </Typography>
 
       {/* Upload Status Section */}
