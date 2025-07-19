@@ -13,6 +13,8 @@ import {
 import {buildPagination, createEmptyResponse} from '../utils/pagination.js';
 import {handleError, handleNotFound, handleBadRequest} from '../utils/errorHandler.js';
 import {getMatchingCarIds} from '../utils/carHelpers.js';
+import geonamesService from '../services/geonamesService.js';
+import GermanZipCodeValidator from '../utils/germanZipCodeValidator.js';
 
 // Helper function to build sorting options
 function buildSortOptions(sortBy) {
@@ -61,10 +63,44 @@ export async function getAllListings(req, res) {
 // Get listing cards with filtering and sorting support
 export async function getListingCards(req, res) {
     try {
-        const carFilter = buildCarFilter(req.query);
-        const listingFilter = buildListingFilter(req.query);
-        const {pageNum, limitNum, skip} = buildPagination(req.query.page, req.query.limit);
-        const sortBy = req.query.sortBy;
+        // Handle postal code radius filtering
+        let modifiedQuery = { ...req.query };
+        
+        // If postalCode and radius are provided, fetch nearby postal codes
+        if (req.query.postalCode && req.query.radius) {
+            const { postalCode, radius } = req.query;
+            
+            // Validate inputs
+            if (!GermanZipCodeValidator.isValid(postalCode)) {
+                return handleBadRequest(res, 'Invalid German postal code. Must be 5 digits between 01001 and 99998');
+            }
+            
+            const radiusNum = Number(radius);
+            if (!GermanZipCodeValidator.isValidRadius(radiusNum)) {
+                return handleBadRequest(res, 'Invalid radius. Must be between 1 and 30 kilometers');
+            }
+            
+            try {
+                // Get nearby postal codes
+                const nearbyPostalCodes = await geonamesService.getNearbyPostalCodes(postalCode, radiusNum);
+                
+                // Add postal codes to the query for filtering
+                modifiedQuery.postalCodes = nearbyPostalCodes;
+                
+                // Remove the original postalCode and radius from query to avoid conflicts
+                delete modifiedQuery.postalCode;
+                delete modifiedQuery.radius;
+                
+            } catch (geoError) {
+                console.error('Error fetching nearby postal codes:', geoError);
+                return handleBadRequest(res, `Failed to fetch nearby postal codes: ${geoError.message}`);
+            }
+        }
+        
+        const carFilter = buildCarFilter(modifiedQuery);
+        const listingFilter = buildListingFilter(modifiedQuery);
+        const {pageNum, limitNum, skip} = buildPagination(modifiedQuery.page, modifiedQuery.limit);
+        const sortBy = modifiedQuery.sortBy;
 
         // Handle car filtering if needed
         if (Object.keys(carFilter).length > 0) {

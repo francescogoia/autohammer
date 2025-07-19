@@ -158,7 +158,7 @@ export function buildSequentialSearchPipelines(searchQuery, queryParams = {}) {
 // Helper function to build car filter conditions for aggregation pipelines
 function buildCarFilterConditions(query) {
     const conditions = {};
-    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel } = query;
+    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, postalCodes } = query;
     
     // Note: We don't include text search here as it's handled separately
     if (make) conditions.make = new RegExp(make.split(',').join('|'), 'i');
@@ -191,13 +191,21 @@ function buildCarFilterConditions(query) {
         conditions.fueltype = new RegExp(fuelValues.join('|'), 'i');
     }
     
+    // Add postal codes filter
+    if (postalCodes) {
+        const postalCodesArray = Array.isArray(postalCodes) 
+            ? postalCodes 
+            : postalCodes.split(',').map(pc => pc.trim());
+        conditions['location.postalCode'] = { $in: postalCodesArray };
+    }
+    
     return conditions;
 }
 
 
 export function buildCarFilter(query) {
     const carFilter = {};
-    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, q: searchQuery } = query;
+    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, q: searchQuery, postalCodes } = query;
     
     // Add enhanced text search if search query is provided
     if (searchQuery) {
@@ -233,6 +241,14 @@ export function buildCarFilter(query) {
     if (fuel) {
         const fuelValues = fuel.split(',').map(f => f.trim());
         carFilter.fueltype = new RegExp(fuelValues.join('|'), 'i');
+    }
+    
+    // Add postal codes filter
+    if (postalCodes) {
+        const postalCodesArray = Array.isArray(postalCodes) 
+            ? postalCodes 
+            : postalCodes.split(',').map(pc => pc.trim());
+        carFilter['location.postalCode'] = { $in: postalCodesArray };
     }
     
     return carFilter;
@@ -274,7 +290,7 @@ export function buildAggregationMatchConditions(query) {
 
 export function buildCarMatchConditions(query) {
     const carMatchConditions = {};
-    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel } = query;
+    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, postalCodes } = query;
     
     if (make) carMatchConditions['car.make'] = new RegExp(make, 'i');
     if (model) carMatchConditions['car.model'] = new RegExp(model, 'i');
@@ -304,6 +320,14 @@ export function buildCarMatchConditions(query) {
     if (fuel) {
         const fuelValues = fuel.split(',').map(f => f.trim());
         carMatchConditions['car.fueltype'] = new RegExp(fuelValues.join('|'), 'i');
+    }
+    
+    // Add postal codes filter
+    if (postalCodes) {
+        const postalCodesArray = Array.isArray(postalCodes) 
+            ? postalCodes 
+            : postalCodes.split(',').map(pc => pc.trim());
+        carMatchConditions['car.location.postalCode'] = { $in: postalCodesArray };
     }
     
     return carMatchConditions;

@@ -15,6 +15,8 @@ import paymentRoutes from './routes/payment.js';
 import stripeConnectRoutes from './routes/stripeConnectRoutes.js'
 // User Information (Stripe)
 import userRoutes from './routes/userRoutes.js';
+// Postal Code/Geocoding
+import postalCodeRoutes from './routes/postalCodeRoutes.js';
 
 //dotenv.config();
 const app = express();
@@ -33,6 +35,7 @@ app.use('/api/upload', imageRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/stripe', stripeConnectRoutes)
 app.use('/api/users', userRoutes);
+app.use('/api/geocode', postalCodeRoutes);
 mongoose.connect(process.env.MONGO_URI)
 
     .then(() => {
