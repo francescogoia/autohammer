@@ -9,6 +9,8 @@ import { CAR_MAKES, POPULAR_MAKES } from '../../../constants/carData';
 function ListingWizard() {
   const navigate = useNavigate();
   const { user, isAuthenticated, loading } = useAuth();
+  const stripeOnboardingComplete = !!(user && user.stripeOnboardingComplete);
+  
   
   //declaring our constants or better our states
   const [formData, setFormData] = useState({
@@ -1356,7 +1358,11 @@ function ListingWizard() {
                   {checkboxError && (
                       <FormHelperText>{checkboxError}</FormHelperText>
                   )}
+                  <Typography sx={{ mt: 1, fontSize: '0.875rem', color: 'company.main' }}>
+                    {stripeOnboardingComplete ? '' : 'Warning: without a completed Stripe onboarding your listing can not be approved!'}
+                  </Typography>
                 </FormControl>
+                
               </Box>
               <Box flex="" alignItems="right" textAlign="right" mb={2}>
                 <Button
