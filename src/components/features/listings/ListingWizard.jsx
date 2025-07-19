@@ -21,7 +21,8 @@ import {
 function ListingWizard() {
   const navigate = useNavigate();
   const { user, isAuthenticated, loading } = useAuth();
-  
+  const stripeOnboardingComplete = !!(user && user.stripeOnboardingComplete);
+
   // Form state
   const [formData, setFormData] = useState({
     title: '',
@@ -711,8 +712,8 @@ function ListingWizard() {
             formErrors={formErrors}
             onCheckboxChange={handleCheckboxChange}
             onSubmit={handleSubmit}
+            stripeOnboardingComplete={stripeOnboardingComplete}
           />
-
         </form>
       </div>
     </>
