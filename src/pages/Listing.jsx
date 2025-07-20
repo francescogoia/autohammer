@@ -85,6 +85,21 @@ const Listing = () => {
         return () => clearTimeout(timer);
     }, [bidFeedback]);
 
+    // Auto-select first available category when listing loads
+    useEffect(() => {
+        if (listing?.car) {
+            const allCategories = ['exteriorImages', 'interiorImages', 'mechanicalImages', 'serviceDocuments', 'otherImages'];
+            const firstAvailableCategory = allCategories.find(cat => 
+                listing.car[cat] && listing.car[cat].length > 0
+            );
+            
+            if (firstAvailableCategory && (!listing.car[selectedCategory] || listing.car[selectedCategory].length === 0)) {
+                setSelectedCategory(firstAvailableCategory);
+                setSelectedIndex(0);
+            }
+        }
+    }, [listing, selectedCategory]);
+
     if (loading) return <div>Loading...</div>;
     if (error) return <div>Error: {error}</div>;
     if (!listing) return <div>No listing found.</div>;
