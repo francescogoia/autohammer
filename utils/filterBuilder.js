@@ -158,11 +158,9 @@ export function buildSequentialSearchPipelines(searchQuery, queryParams = {}) {
 // Helper function to build car filter conditions for aggregation pipelines
 function buildCarFilterConditions(query) {
     const conditions = {};
-    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, postalCodes } = query;
+    const { minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, postalCodes } = query;
     
     // Note: We don't include text search here as it's handled separately
-    if (make) conditions.make = new RegExp(make.split(',').join('|'), 'i');
-    if (model) conditions.model = new RegExp(model.split(',').join('|'), 'i');
     
     if (minYear || maxYear) {
         conditions.modelyear = {};
@@ -205,15 +203,13 @@ function buildCarFilterConditions(query) {
 
 export function buildCarFilter(query) {
     const carFilter = {};
-    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, q: searchQuery, postalCodes } = query;
+    const { minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, q: searchQuery, postalCodes } = query;
     
     // Add enhanced text search if search query is provided
     if (searchQuery) {
         Object.assign(carFilter, buildEnhancedSearchFilter(searchQuery));
     } else {
         // Only use RegExp filters if no text search is provided (for backwards compatibility)
-        if (make) carFilter.make = new RegExp(make, 'i');
-        if (model) carFilter.model = new RegExp(model, 'i');
     }
     
     if (minYear || maxYear) {
@@ -290,10 +286,8 @@ export function buildAggregationMatchConditions(query) {
 
 export function buildCarMatchConditions(query) {
     const carMatchConditions = {};
-    const { make, model, minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, postalCodes } = query;
+    const { minYear, maxYear, minKilometers, maxKilometers, minPower, maxPower, transmission, fuel, postalCodes } = query;
     
-    if (make) carMatchConditions['car.make'] = new RegExp(make, 'i');
-    if (model) carMatchConditions['car.model'] = new RegExp(model, 'i');
     
     if (minYear || maxYear) {
         carMatchConditions['car.modelyear'] = {};
