@@ -80,48 +80,48 @@ router.get('/active', checkAuthentication, async (req, res) => {
 //delete listing
 router.delete('/:id', checkAuthentication, async (req, res) => {
     try {
-        const { id: listingId } = req.params;
+        const {id: listingId} = req.params;
         const userId = req.user.id;
 
         const listing = await Listing.findById(listingId);
 
         if (!listing) {
-        return res.status(404).json({ message: 'Listing not found' });
+            return res.status(404).json({message: 'Listing not found'});
         }
 
         // Check if user owns the listing
         if (listing.seller.toString() !== userId) {
-        return res.status(403).json({ message: 'You can only delete your own listings' });
+            return res.status(403).json({message: 'You can only delete your own listings'});
         }
 
         // Check if listing can be deleted (no bids or payments)
         if (listing.current_high_bidder) {
-        return res.status(400).json({ 
-            message: 'Cannot delete listing with existing bids' 
+            return res.status(400).json({
+                message: 'Cannot delete listing with existing bids'
+            });
+        }
+
+        if (listing.payment && listing.payment.status !== 'canceled') {
+            return res.status(400).json({
+                message: 'Cannot delete listing with active payment'
+            });
+        }
+
+        // Delete the listing
+        await Listing.findByIdAndDelete(listingId);
+
+        res.json({
+            message: 'Listing deleted successfully',
+            deletedId: listingId
+        });
+
+    } catch (error) {
+        console.error('Error deleting listing:', error);
+        res.status(500).json({
+            message: 'Failed to delete listing',
+            error: error.message
         });
     }
-
-    if (listing.payment && listing.payment.status !== 'canceled') {
-      return res.status(400).json({ 
-        message: 'Cannot delete listing with active payment' 
-      });
-    }
-
-    // Delete the listing
-    await Listing.findByIdAndDelete(listingId);
-
-    res.json({ 
-      message: 'Listing deleted successfully',
-      deletedId: listingId 
-    });
-
-  } catch (error) {
-    console.error('Error deleting listing:', error);
-    res.status(500).json({ 
-      message: 'Failed to delete listing', 
-      error: error.message 
-    });
-  }
 });
 
 
@@ -191,10 +191,10 @@ router.post('/:id/bid', checkAuthentication, async (req, res) => {
         listing.current_high_bid = bid;
         listing.current_high_bidder = req.user.id; // Use req.user.id from authenticated user
         listing.bid_history.push({
-                bid_amount: bid,
-                bidder: req.user.id,
-                bid_time: new Date()
-            });
+            bid_amount: bid,
+            bidder: req.user.id,
+            bid_time: new Date()
+        });
         await listing.save();
         res.status(200).json({message: 'Bid placed successfully', currentBid: listing.current_high_bid, listing});
     } catch (error) {
@@ -227,7 +227,7 @@ router.post('/:id/qa', async (req, res) => {
 
 // Update a Q&A entry in a listing --> answering a question and change vote count
 router.put('/:id/qa/:qaId', async (req, res) => {
-    const { vote, answer, userId } = req.body;
+    const {vote, answer, userId} = req.body;
 
     try {
         const listing = await Listing.findById(req.params.id);
@@ -246,14 +246,14 @@ router.put('/:id/qa/:qaId', async (req, res) => {
             }
 
             if (![1, 0, -1].includes(vote)) {
-                return res.status(400).json({ message: 'Invalid vote value' });
+                return res.status(400).json({message: 'Invalid vote value'});
             }
-            
+
             const userIdStr = String(userId);
             const existingVote = qaEntry.voters.find(v => String(v.user) === userIdStr);
-            if (existingVote){
+            if (existingVote) {
                 // User has already voted
-                if (vote=== 0) {
+                if (vote === 0) {
                     // Remove vote (cancel previous vote)
                     qaEntry.vote_count -= existingVote.vote;
                     qaEntry.voters = qaEntry.voters.filter(v => String(v.user) !== userIdStr);
@@ -289,28 +289,28 @@ router.put('/:id/qa/:qaId', async (req, res) => {
 
 // GET listing Q&A
 router.get('/:id/qa', async (req, res) => {
-        try {
+    try {
         const listing = await Listing.findById(req.params.id)
             .populate('qa.question_user_ID', 'username') // Populate question user with username
             .select('qa'); // Only select the qa field for efficiency
 
         if (!listing) {
-            return res.status(404).json({ message: 'Listing not found' });
+            return res.status(404).json({message: 'Listing not found'});
         }
-        
+
         // Return just the Q&A array, sorted by vote count (highest first)
         const sortedQA = listing.qa.sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0));
-        
+
         res.status(200).json(sortedQA);
     } catch (error) {
         console.error('Error fetching Q&A:', error);
-        res.status(500).json({ message: 'Failed to fetch Q&A' });
+        res.status(500).json({message: 'Failed to fetch Q&A'});
     }
 });
 
 // PUT /api/listings/:id/vote - Change vote count on listing
 router.put('/:id/vote', async (req, res) => {
-    const { vote, userId } = req.body;
+    const {vote, userId} = req.body;
 
     try {
         const listing = await Listing.findById(req.params.id);
@@ -345,7 +345,7 @@ router.put('/:id/vote', async (req, res) => {
             // First-time vote
             if (vote !== 0) {
                 listing.vote_count += vote; // Add new vote
-                listing.voters.push({ user: userId, vote: vote });
+                listing.voters.push({user: userId, vote: vote});
             }
         }
         // allow negative votes for listings
@@ -357,26 +357,24 @@ router.put('/:id/vote', async (req, res) => {
     }
 });
 
-    // PATCH /api/listings/:id/feature - Set is_featured to true
+// PATCH /api/listings/:id/feature - Set is_featured to true
 router.patch('/:id/feature', async (req, res) => {
     console.log(req.params.id); // log route hit
     try {
         const listing = await Listing.findByIdAndUpdate(
             req.params.id,
-            { is_featured: true },
-            { new: true }
+            {is_featured: true},
+            {new: true}
         );
         if (!listing) {
-            return res.status(404).json({ message: 'Listing not found' });
+            return res.status(404).json({message: 'Listing not found'});
         }
-        res.status(200).json({ message: 'Listing featured successfully', listing });
+        res.status(200).json({message: 'Listing featured successfully', listing});
     } catch (error) {
         console.error('Error featuring listing:', error);
-        res.status(500).json({ message: 'Failed to feature listing' });
+        res.status(500).json({message: 'Failed to feature listing'});
     }
 });
-
-
 
 
 export default router;
