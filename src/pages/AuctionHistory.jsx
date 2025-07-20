@@ -280,7 +280,7 @@ export default function AuctionHistory() {
           </Button>
         )}
         {/* Mark as featured button to update isFeatured boolean in DB */}
-        {isAdmin && !listing.is_featured && (
+        {isAdmin && !listing.is_featured && status != 'ended' && status === 'active' && (
           featureMessages[listing._id] ? (
           <Typography color={featureMessages[listing._id].includes('error') ? 'error' : 'success'} sx={{ ml: 2 }}>
             {featureMessages[listing._id]}
@@ -385,76 +385,102 @@ export default function AuctionHistory() {
 
     const renderSection = (title, statusKey, isWonSection = false) => {
     let filtered;
-    
-    if (isWonSection) {
-      // Auctions you won (ended + you're highest bidder + not yet sold)
-      filtered = listings.filter((listing) => {
-        const end = new Date(listing.endDate);
-        const ended = end <= now;
-        const isUserHighest = listing.current_high_bidder === userId;
-        const auctionWon = ended && isUserHighest;
-        return auctionWon && listing.status === 'ended';
-      });
-    } else if (statusKey === 'active') {
-      // Active listings where you have bid or are currently winning
-      filtered = listings.filter((listing) => {
-        const isUserHighest = listing.current_high_bidder === userId;
-        const hasBid = listing.bid_history?.some(bid => bid.bidder === userId);
-        return listing.status === 'active' && (isUserHighest || hasBid);
-      });
-    } else if (statusKey === 'ended') {
-      // Ended auctions you participated in (but didn't win)
-      filtered = listings.filter((listing) => {
-        const end = new Date(listing.endDate);
-        const ended = end <= now;
-        const isUserHighest = listing.current_high_bidder === userId;
-        const hasBid = listing.bid_history?.some(bid => bid.bidder === userId);
-        return listing.status === 'ended' && hasBid && !isUserHighest;
-      });
-    } else if (statusKey === 'sold') {
-      // Listings you actually acquired (won and completed transaction)
-      filtered = listings.filter((listing) => {
-        const isUserBuyer = listing.payment?.buyer === userId;
-        return listing.status === 'sold' && isUserBuyer;
-      });
+    // Admin sees ALL listings, users see only their participated listings
+    if (isAdmin) {
+      if (statusKey === 'active') {
+        filtered = listings.filter(listing => listing.status === 'active');
+      } else if (statusKey === 'ended') {
+        filtered = listings.filter(listing => listing.status === 'ended');
+      } else if (statusKey === 'sold') {
+        filtered = listings.filter(listing => listing.status === 'sold');
+      } else {
+        // For any other status
+        filtered = listings.filter(listing => listing.status === statusKey);
+      }
+      if (filtered.length === 0) return null;
+
+      return (
+        <Box mb={4}>
+          <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
+            {title} ({filtered.length})
+          </Typography>
+          <Stack spacing={2}>
+            {filtered.map(renderCard)}
+          </Stack>
+        </Box>
+      );
+
     } else {
-      // Fallback for other statuses
-      filtered = listings.filter((listing) => listing.status === statusKey);
+      if (isWonSection) {
+        // Auctions you won (ended + you're highest bidder + not yet sold)
+        filtered = listings.filter((listing) => {
+          const end = new Date(listing.endDate);
+          const ended = end <= now;
+          const isUserHighest = listing.current_high_bidder === userId;
+          const auctionWon = ended && isUserHighest;
+          return auctionWon && listing.status === 'ended';
+        });
+      } else if (statusKey === 'active') {
+        // Active listings where you have bid or are currently winning
+        filtered = listings.filter((listing) => {
+          const isUserHighest = listing.current_high_bidder === userId;
+          const hasBid = listing.bid_history?.some(bid => bid.bidder === userId);
+          return listing.status === 'active' && (isUserHighest || hasBid);
+        });
+      } else if (statusKey === 'ended') {
+        // Ended auctions you participated in (but didn't win)
+        filtered = listings.filter((listing) => {
+          const end = new Date(listing.endDate);
+          const ended = end <= now;
+          const isUserHighest = listing.current_high_bidder === userId;
+          const hasBid = listing.bid_history?.some(bid => bid.bidder === userId);
+          return listing.status === 'ended' && hasBid && !isUserHighest;
+        });
+      } else if (statusKey === 'sold') {
+        // Listings you actually acquired (won and completed transaction)
+        filtered = listings.filter((listing) => {
+          const isUserBuyer = listing.payment?.buyer === userId;
+          return listing.status === 'sold' && isUserBuyer;
+        });
+      } else {
+        // Fallback for other statuses
+        filtered = listings.filter((listing) => listing.status === statusKey);
+      }
+      
+      if (filtered.length === 0) return null;
+
+      return (
+        <Box mb={4}>
+          <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
+            {title}
+          </Typography>
+          <Stack spacing={2}>
+            {filtered.map(renderCard)}
+          </Stack>
+        </Box>
+      );
+    };
+    // Early Returns
+    if (!isAuthenticated && !authLoading) {
+      return (
+        <UserNavigation>
+          <Box sx={{ p: 4, textAlign: 'center' }}>
+            <Typography variant="h5">Please log in to view your auction history.</Typography>
+          </Box>
+        </UserNavigation>
+      );
     }
-    
-    if (filtered.length === 0) return null;
 
-    return (
-      <Box mb={4}>
-        <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-          {title}
-        </Typography>
-        <Stack spacing={2}>
-          {filtered.map(renderCard)}
-        </Stack>
-      </Box>
-    );
-  };
-  // ✅ Early Returns
-  if (!isAuthenticated && !authLoading) {
-    return (
-      <UserNavigation>
-        <Box sx={{ p: 4, textAlign: 'center' }}>
-          <Typography variant="h5">Please log in to view your auction history.</Typography>
-        </Box>
-      </UserNavigation>
-    );
-  }
-
-  if (loading) {
-    return (
-      <UserNavigation>
-        <Box sx={{ p: 4, textAlign: 'center' }}>
-          <Typography>Loading...</Typography>
-        </Box>
-      </UserNavigation>
-    );
-  }
+    if (loading) {
+      return (
+        <UserNavigation>
+          <Box sx={{ p: 4, textAlign: 'center' }}>
+            <Typography>Loading...</Typography>
+          </Box>
+        </UserNavigation>
+      );
+    }
+}
   // Main Render
   return (
     <UserNavigation>
@@ -480,15 +506,30 @@ export default function AuctionHistory() {
         {/* Empty State */}
         {listings.length === 0 && !loading && (
           <Typography variant="body1" sx={{ fontWeight: 'bold', textAlign: 'center', mt: 4 }}>
-            Currently you don't have any auction history. Once you start bidding you will see it here.
+            {isAdmin 
+              ? 'No listings found in the system.'
+              : 'Currently you don\'t have any auction history. Once you start bidding you will see it here.'
+            }
           </Typography>
         )}
 
         {/* Auction Sections */}
-        {!isAdmin && renderSection('Auctions You Won', '', true)}
-        {renderSection('Active Bids', 'active')}
-        {renderSection('Lost Auctions', 'ended')}
-        {renderSection('Acquired Listings', 'sold')}
+        {isAdmin ? (
+          // Admin sections - show ALL listings by status
+          <>
+            {renderSection('Active Listings', 'active')}
+            {renderSection('Ended Listings', 'ended')}
+            {renderSection('Sold Listings', 'sold')}
+          </>
+        ) : (
+          // User sections - show only participated listings
+          <>
+            {renderSection('Auctions You Won', '', true)}
+            {renderSection('Active Bids', 'active')}
+            {renderSection('Lost Auctions', 'ended')}
+            {renderSection('Acquired Listings', 'sold')}
+          </>
+        )}
       </Box>
     </UserNavigation>
   );
