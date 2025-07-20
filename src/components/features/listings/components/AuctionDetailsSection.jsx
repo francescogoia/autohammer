@@ -20,7 +20,7 @@ const AuctionDetailsSection = ({
         </Box>
         <TextField
           name="thresholdPrice"
-          label="Threshold Price *"
+          label="Threshold Price"
           type="text"
           value={formData.thresholdPrice}
           onChange={onFormChange}
