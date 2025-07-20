@@ -78,50 +78,91 @@ export default function StripeConnect({ onComplete }) {
     return (
       <UserNavigation>
         <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-          <Alert severity="success" sx={{ mb: 2 }}>
-            Welcome back! Checking your Stripe account status...
-          </Alert>
-          {/* The useEffect will check the account status */}
-          <Typography variant="body2" color="text.secondary">
-            Please wait while we verify your account.
-          </Typography>
-          <Button
-            variant="contained"
-            onClick={checkAccountStatus}
-            disabled={loading}
-            sx={{ mt: 2 }}
-          >
-            {loading ? 'Checking...' : 'Check Account Status'}
-          </Button>
-          {accountStatus && (
-            <Box mt={2}>
-              <Typography variant="body2" color="text.secondary">
-                Account Status: {accountStatus.chargesEnabled ? 'Ready to receive payments!' : 'Pending setup'}
-              </Typography>
-            </Box>
-          )}
-          {error && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {error}
+        {/* Check if account is ready first */}
+        {accountStatus?.onboardingComplete ? (
+          // Account is ready - show success message
+          <>
+            <Alert severity="success" sx={{ mb: 2 }}>
+              Your Stripe account is fully set up and ready to receive payments!
             </Alert>
-          )}
-          <Button
-            variant="outlined"
-            onClick={() => window.location.href = '/'}
-            sx={{ mt: 2 }}
-          >
-            Go to Home
-          </Button>
-          {onComplete && (
+            <Typography variant="body1" sx={{ mb: 2 }}>
+              You can now start selling cars and receive payments directly to your account.
+            </Typography>
             <Button
               variant="contained"
-              onClick={onComplete}
-              sx={{ mt: 2, ml: 2 }}
+              onClick={() => window.location.href = '/user-info'}
+              sx={{ mt: 2, mr: 2 }}
             >
-              Continue
+              Go to Dashboard
             </Button>
-          )}
-        </Paper>
+            <Button
+              variant="outlined"
+              onClick={() => window.location.href = '/'}
+              sx={{ mt: 2 }}
+            >
+              Go to Home
+            </Button>
+          </>
+        ) : (
+          // Account not ready yet - show checking status
+          <>
+            <Alert severity="info" sx={{ mb: 2 }}>
+              Welcome back! Checking your Stripe account status...
+            </Alert>
+            <Typography variant="body2" color="text.secondary">
+              Please wait while we verify your account setup.
+            </Typography>
+            
+            {/* Only show button if we haven't checked yet or account isn't ready */}
+            {!accountStatus && (
+              <Button
+                variant="contained"
+                onClick={checkAccountStatus}
+                disabled={loading}
+                sx={{ mt: 2 }}
+              >
+                {loading ? 'Checking...' : 'Check Account Status'}
+              </Button>
+            )}
+            
+            {/* Show status if we have it but account isn't complete */}
+            {accountStatus && !accountStatus.onboardingComplete && (
+              <Box sx={{ mt: 2 }}>
+                <Alert severity="warning" sx={{ mb: 2 }}>
+                  Your Stripe account setup is not complete yet.
+                </Alert>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                  <strong>Status:</strong><br/>
+                  • Charges Enabled: {accountStatus.chargesEnabled ? '✅' : '❌'}<br/>
+                  • Details Submitted: {accountStatus.detailsSubmitted ? '✅' : '❌'}<br/>
+                  • Payouts Enabled: {accountStatus.payoutsEnabled ? '✅' : '❌'}
+                </Typography>
+                <Button
+                  variant="contained"
+                  onClick={handleConnectToStripe}
+                  disabled={loading}
+                  sx={{ mr: 2 }}
+                >
+                  Complete Setup
+                </Button>
+                <Button
+                  variant="outlined"
+                  onClick={checkAccountStatus}
+                  disabled={loading}
+                >
+                  Refresh Status
+                </Button>
+              </Box>
+            )}
+          </>
+        )}
+
+        {error && (
+          <Alert severity="error" sx={{ mt: 2 }}>
+            {error}
+          </Alert>
+        )}
+      </Paper>
       </UserNavigation>
     );
   }
@@ -174,13 +215,30 @@ export default function StripeConnect({ onComplete }) {
     );
   }
 
-  if (accountStatus?.chargesEnabled && accountStatus?.detailsSubmitted) {
+  if (accountStatus?.onboardingComplete || (accountStatus?.chargesEnabled && accountStatus?.detailsSubmitted && accountStatus?.payoutsEnabled)) {
     return (
       <UserNavigation>
         <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-          <Alert severity="success">
-            Your Stripe account is set up and ready to receive payments!
+          <Alert severity="success" sx={{ mb: 2 }}>
+            Your Stripe account is fully set up and ready to receive payments!
           </Alert>
+          <Typography variant="body1" sx={{ mb: 2 }}>
+            You can now start selling cars and receive payments directly to your account.
+          </Typography>
+          <Button
+            variant="contained"
+            onClick={() => window.location.href = '/user-info'}
+            sx={{ mt: 2, mr: 2 }}
+          >
+            Go to Dashboard
+          </Button>
+          <Button
+            variant="outlined"
+            onClick={() => window.location.href = '/'}
+            sx={{ mt: 2 }}
+          >
+            Go to Home
+          </Button>
         </Paper>
       </UserNavigation>
     );
