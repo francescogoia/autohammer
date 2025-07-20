@@ -16,7 +16,7 @@ export default function UserInfo() {
   //Change email
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const [emailPassword, setEmailPassword] = useState('');
-
+  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   
   const navigate = useNavigate();
   const { logout, isAuthenticated, loading } = useAuth();
@@ -37,8 +37,8 @@ export default function UserInfo() {
     handleChangePassword,
     pwError,
     pwSuccess,
-    //setPwSuccess, can be removed 
-    //setPwError,
+    setPwSuccess, 
+    setPwError,
     handleProfilePicChange,
     handleRemoveProfilePic,
     uploading,
@@ -167,7 +167,7 @@ export default function UserInfo() {
       <Typography fontSize="14px" fontWeight={600}>Image requirements:</Typography>
       <Typography fontSize="14px" mt={0.5}>1. Min. 400 x 400px</Typography>
       <Typography fontSize="14px" mt={0.5}>2. Max. 2MB</Typography>
-      <Typography fontSize="14px" mt={0.5}>3. Your face or company logo</Typography>
+      <Typography fontSize="14px" mt={0.5}>3. Personal photo or company logo</Typography>
     </Box>
   </Box>
 </Box>
@@ -200,12 +200,13 @@ export default function UserInfo() {
             </Box>
           </Box>
           <Box mb={2}>
-            <Typography fontSize="14px" mb={1.5}>Username</Typography>
+            <Typography fontSize="14px" mb={1.5} >Username</Typography>
             <TextField
               fullWidth
               size="small"
               value={form.username}
-              InputProps={{ readOnly: true, sx: { backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }}
+              
+              InputProps={{ readOnly: true, sx: { backgroundColor: '#F5F5F5', borderRadius: '4px',cursor: 'default', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }}
             />
           </Box>
           <Box mb={2}>
@@ -263,7 +264,7 @@ export default function UserInfo() {
           <Button onClick={() => setConfirmOpen(true)} sx={{ textTransform: 'none', color: '#E51C23', fontSize: '14px', fontWeight: 500 }}>
             Delete account
           </Button>
-          <Button sx={{ textTransform: 'none', fontSize: '14px' }} onClick={() => setPwDialogOpen(true)}>
+          <Button sx={{ textTransform: 'none', fontSize: '14px' }} onClick={() => {setPwSuccess(''); setPwError(''); setPwDialogOpen(true);}}>
             Change password
           </Button>
           
@@ -294,6 +295,8 @@ export default function UserInfo() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmOpen(false)} color="inherit">Cancel</Button>
+
+
           <Button onClick={handleDeleteAccount} color="error" variant="contained">Delete</Button>
         </DialogActions>
       </Dialog>
@@ -332,6 +335,11 @@ export default function UserInfo() {
       variant="contained"
       onClick={async () => {
         
+        if (!isValidEmail(form.email)) {
+      setSaveMessage('Please enter a valid email address.');
+      return;
+    }
+      
         try {
       const success = await handleSaveChanges(emailPassword);
       if (!success) {
@@ -361,7 +369,23 @@ export default function UserInfo() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setPwDialogOpen(false)} color="inherit">Cancel</Button>
-          <Button onClick={handleChangePassword} color="primary" variant="contained">Change</Button>
+
+          <Button
+          onClick={async () => {
+            const success = await handleChangePassword();
+            if (success) {
+              setTimeout(() => {
+              setPwDialogOpen(false);
+             }, 700);
+    
+            }
+          }}
+          color="primary" 
+          variant="contained"
+        >
+          Change
+        </Button>
+
         </DialogActions>
       </Dialog>
 
