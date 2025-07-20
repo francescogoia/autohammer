@@ -2,7 +2,7 @@ import express from 'express';
 import Stripe from 'stripe';
 import User from '../models/User.js';
 import Listing from '../models/Listing.js';
-
+import { checkAuthentication } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -50,25 +50,24 @@ router.post('/create-connect-account', async (req, res) => {
 });
 
 // Check account status
-router.get('/account-status/:accountId', async (req, res) => {
+router.get('/account-status/:accountId', checkAuthentication, async (req, res) => {
   try {
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const account = await stripe.accounts.retrieve(req.params.accountId);
     
-    // ✅ If account is ready, mark onboarding as complete
+    // If account is ready, mark onboarding as complete
     if (account.charges_enabled && account.details_submitted && account.payouts_enabled) {
-      // Find user and update status
-      await User.findOneAndUpdate(
-        { stripeAccountId: req.params.accountId },
-        { stripeOnboardingComplete: true }
-      );
-      console.log('✅ Marked Stripe onboarding as complete');
+      await User.findByIdAndUpdate(req.user.id, {
+        stripeOnboardingComplete: true
+      });
+      console.log(`Marked Stripe onboarding complete for user ${req.user.id}`);
     }
     
     res.json({
       chargesEnabled: account.charges_enabled,
       detailsSubmitted: account.details_submitted,
-      payoutsEnabled: account.payouts_enabled
+      payoutsEnabled: account.payouts_enabled,
+      onboardingComplete: account.charges_enabled && account.details_submitted && account.payouts_enabled
     });
   } catch (error) {
     console.error('Error checking account status:', error);
@@ -115,7 +114,7 @@ router.post('/create-payment-intent', async (req, res) => {
     });
     console.log('Created payment intent:', paymentIntent.id);
 
-    // ✅ Update listing with payment info
+    // Update listing with payment info
     await Listing.findByIdAndUpdate(listingId, {
       'payment.paymentIntentId': paymentIntent.id,
       'payment.amount': amount,
