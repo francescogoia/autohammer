@@ -81,10 +81,11 @@ export default function AuctionHistory() {
     }
   }, [isAdmin, token, isAuthenticated]);
 
+  //Timer updates every second
   useEffect(() => {
   const interval = setInterval(() => {
     setNow(new Date());
-  }, 1000); // every second
+  }, 1000); 
 
   return () => clearInterval(interval);
 }, []);
@@ -460,26 +461,7 @@ export default function AuctionHistory() {
         </Box>
       );
     };
-    // Early Returns
-    if (!isAuthenticated && !authLoading) {
-      return (
-        <UserNavigation>
-          <Box sx={{ p: 4, textAlign: 'center' }}>
-            <Typography variant="h5">Please log in to view your auction history.</Typography>
-          </Box>
-        </UserNavigation>
-      );
-    }
-
-    if (loading) {
-      return (
-        <UserNavigation>
-          <Box sx={{ p: 4, textAlign: 'center' }}>
-            <Typography>Loading...</Typography>
-          </Box>
-        </UserNavigation>
-      );
-    }
+    
 }
   // Main Render
   return (
