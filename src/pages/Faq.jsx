@@ -12,7 +12,7 @@ const Faq = () => {
   {
     question: "Do I need to pay a fee as a buyer?",
     answer:
-      "No, there are no buyer fees. You only pay the final bid amount if you win the auction."
+      "No, there are no buyer fees. We deduct a fee from the seller's final sale price."
   },
   {
     question: "What happens if I win an auction?",
