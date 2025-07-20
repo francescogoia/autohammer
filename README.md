@@ -86,11 +86,3 @@ and Docker Compose installed.
    ```bash
    docker-compose down
    ```
-
-## Contributing
-
-TBD
-
-## License
-
-TBD
