@@ -26,6 +26,8 @@ const RANGE_FILTERS = {
     power: { min: 'minPower', max: 'maxPower', defaultMin: 0 },
 };
 
+const SORT_OPTIONS = Object.keys(SORT_MAPPING);
+
 export const useListings = (initialListings = [], setSearchParams) => {
     const [searchParams] = useSearchParams();
     const searchQuery = searchParams.get('q');
@@ -38,62 +40,16 @@ export const useListings = (initialListings = [], setSearchParams) => {
     // ===== SORT STATE =====
     const [sortOption, setSortOption] = useState(() => {
         const urlSort = searchParams.get('sort');
-        return urlSort ? REVERSE_SORT_MAPPING[urlSort] || 'Ending soonest' : 'Ending soonest';
+        return REVERSE_SORT_MAPPING[urlSort] || 'Ending soonest';
     });
-
-    const sortOptions = [
-        'Ending soonest',
-        'Newly listed',
-        'Price: Low to High',
-        'Price: High to Low',
-        'Kilometers: Low to High',
-        'Kilometers: High to Low',
-        'Highest Vote Count'
-    ];
 
     // ===== FILTER STATE =====
-    const parseRangeFromURL = useCallback((filterName) => {
-        const config = RANGE_FILTERS[filterName];
-        const min = searchParams.get(config.min);
-        const max = searchParams.get(config.max);
-
-        if (min && max) return `${min}-${max}`;
-        if (min) return `${min}+`;
-        if (max) return `${config.defaultMin}-${max}`;
-        return '';
-    }, [searchParams]);
-
-    const getInitialFiltersFromURL = useCallback(() => ({
-        price: parseRangeFromURL('price'),
-        year: parseRangeFromURL('year'),
-        kilometers: parseRangeFromURL('kilometers'),
-        power: parseRangeFromURL('power'),
-        transmission: searchParams.get('transmission') || '',
-        fuel: searchParams.get('fuel') || '',
-        location: searchParams.get('postalCode') || ''
-    }), [searchParams, parseRangeFromURL]);
-
-    const getInitialRangeFromURL = useCallback((filterName) => {
-        const config = RANGE_FILTERS[filterName];
-        return {
-            min: searchParams.get(config.min) || '',
-            max: searchParams.get(config.max) || ''
-        };
-    }, [searchParams]);
-
-    const [filters, setFilters] = useState(getInitialFiltersFromURL());
-    const [ranges, setRanges] = useState({
-        price: getInitialRangeFromURL('price'),
-        year: getInitialRangeFromURL('year'),
-        kilometers: getInitialRangeFromURL('kilometers'),
-        power: getInitialRangeFromURL('power')
-    });
-    
-    const [locationState, setLocationState] = useState({
+    const [filters, setFilters] = useState(() => getFiltersFromURL(searchParams));
+    const [ranges, setRanges] = useState(() => getRangesFromURL(searchParams));
+    const [locationState, setLocationState] = useState(() => ({
         zipCode: searchParams.get('postalCode') || '',
         radius: searchParams.get('radius') || '10'
-    });
-
+    }));
 
     const [visibility, setVisibility] = useState({
         priceRange: false,
@@ -123,6 +79,45 @@ export const useListings = (initialListings = [], setSearchParams) => {
         return listingsArray.filter(listing => new Date(listing.end_time) > now);
     }
 
+    function parseRangeFromURL(searchParams, filterName) {
+        const config = RANGE_FILTERS[filterName];
+        const min = searchParams.get(config.min);
+        const max = searchParams.get(config.max);
+
+        if (min && max) return `${min}-${max}`;
+        if (min) return `${min}+`;
+        if (max) return `${config.defaultMin}-${max}`;
+        return '';
+    }
+
+    function getFiltersFromURL(searchParams) {
+        return {
+            // Generate range filters dynamically
+            ...Object.fromEntries(
+                Object.keys(RANGE_FILTERS).map(filterName => [
+                    filterName,
+                    parseRangeFromURL(searchParams, filterName)
+                ])
+            ),
+            // Simple string filters
+            transmission: searchParams.get('transmission') || '',
+            fuel: searchParams.get('fuel') || '',
+            location: searchParams.get('postalCode') || ''
+        };
+    }
+
+    function getRangesFromURL(searchParams) {
+        return Object.fromEntries(
+            Object.entries(RANGE_FILTERS).map(([filterName, config]) => [
+                filterName,
+                {
+                    min: searchParams.get(config.min) || '',
+                    max: searchParams.get(config.max) || ''
+                }
+            ])
+        );
+    }
+
     const buildAPIParams = useCallback((overrides = {}) => {
         const params = new URLSearchParams();
         const allFilters = { ...filters, ...overrides.filters };
@@ -140,9 +135,6 @@ export const useListings = (initialListings = [], setSearchParams) => {
             } else if (filterValue.includes('+')) {
                 const min = filterValue.replace('+', '');
                 if (min) params.append(config.min, min);
-            } else if (filterValue.startsWith(`${config.defaultMin}-`)) {
-                const max = filterValue.replace(`${config.defaultMin}-`, '');
-                if (max) params.append(config.max, max);
             }
         });
 
@@ -150,8 +142,8 @@ export const useListings = (initialListings = [], setSearchParams) => {
         ['transmission', 'fuel'].forEach(filterName => {
             if (allFilters[filterName]) params.append(filterName, allFilters[filterName]);
         });
-        
-        // Add location filters - use locationState for radius
+
+        // Add location filters
         if (allFilters.location) params.append('postalCode', allFilters.location);
         if (locationState.radius) params.append('radius', locationState.radius);
 
@@ -238,6 +230,7 @@ export const useListings = (initialListings = [], setSearchParams) => {
 
     // ===== HANDLERS =====
     const handleFilterChange = useCallback((filterName, value) => {
+        console.log(`Filter change: ${filterName} = ${value}`);
         const newFilters = { ...filters, [filterName]: value };
         setFilters(newFilters);
 
@@ -247,7 +240,7 @@ export const useListings = (initialListings = [], setSearchParams) => {
         }
     }, [filters, updateURLParams, fetchListings]);
 
-const createRangeHandlers = useCallback((filterName) => {
+    const createRangeHandlers = useCallback((filterName) => {
         const config = RANGE_FILTERS[filterName];
 
         return {
@@ -262,8 +255,6 @@ const createRangeHandlers = useCallback((filterName) => {
 
             handleConfirm: async () => {
                 const range = ranges[filterName];
-                const min = parseFloat(range.min) || config.defaultMin;
-                const max = parseFloat(range.max) || Infinity;
 
                 // Validation
                 if (filterName === 'year') {
@@ -278,6 +269,8 @@ const createRangeHandlers = useCallback((filterName) => {
                     }
                 }
 
+                const min = parseFloat(range.min) || config.defaultMin;
+                const max = parseFloat(range.max) || Infinity;
                 if (min > max && range.max !== '') {
                     setError('Minimum cannot be greater than maximum');
                     return;
@@ -321,51 +314,40 @@ const createRangeHandlers = useCallback((filterName) => {
         kilometers: createRangeHandlers('kilometers'),
         power: createRangeHandlers('power')
     };
-    
-    const handleLocationChange = useCallback((value) => {
-        setLocationState(prev => ({ ...prev, zipCode: value }));
-    }, []);
-    
-    const handleRadiusChange = useCallback((value) => {
-        setLocationState(prev => ({ ...prev, radius: value.toString() }));
-    }, []);
-    
-    const handleLocationDropdownClick = useCallback(() => {
-        console.log("Toggling location filter visibility");
-        setVisibility(prev => ({ ...prev, locationFilter: !prev.locationFilter }));
-    }, []);
-    
-    const handleLocationConfirm = useCallback(async () => {
-        const newFilters = { 
-            ...filters, 
-            location: locationState.zipCode
-        };
-        setFilters(newFilters);
-        setVisibility(prev => ({ ...prev, locationFilter: false }));
-        
-        updateURLParams({ filters: newFilters });
-        await fetchListings({ filters: newFilters });
-    }, [filters, locationState, updateURLParams, fetchListings]);
-    
-    const handleLocationReset = useCallback(async () => {
-        setLocationState({ zipCode: '', radius: '10' });
-        const newFilters = { ...filters, location: '' };
-        setFilters(newFilters);
-        setVisibility(prev => ({ ...prev, locationFilter: false }));
-        
-        updateURLParams({ filters: newFilters });
-        await fetchListings({ filters: newFilters });
-    }, [filters, updateURLParams, fetchListings]);
 
     const locationHandlers = {
-        handleLocationChange,
-        handleRadiusChange,
-        handleDropdownClick: handleLocationDropdownClick,
-        handleConfirm: handleLocationConfirm,
-        handleReset: handleLocationReset
+        handleLocationChange: useCallback((value) => {
+            setLocationState(prev => ({ ...prev, zipCode: value }));
+        }, []),
+
+        handleRadiusChange: useCallback((value) => {
+            setLocationState(prev => ({ ...prev, radius: value.toString() }));
+        }, []),
+
+        handleDropdownClick: useCallback(() => {
+            setVisibility(prev => ({ ...prev, locationFilter: !prev.locationFilter }));
+        }, []),
+
+        handleConfirm: useCallback(async () => {
+            const newFilters = { ...filters, location: locationState.zipCode };
+            setFilters(newFilters);
+            setVisibility(prev => ({ ...prev, locationFilter: false }));
+
+            updateURLParams({ filters: newFilters });
+            await fetchListings({ filters: newFilters });
+        }, [filters, locationState, updateURLParams, fetchListings]),
+
+        handleReset: useCallback(async () => {
+            setLocationState({ zipCode: '', radius: '10' });
+            const newFilters = { ...filters, location: '' };
+            setFilters(newFilters);
+            setVisibility(prev => ({ ...prev, locationFilter: false }));
+
+            updateURLParams({ filters: newFilters });
+            await fetchListings({ filters: newFilters });
+        }, [filters, updateURLParams, fetchListings])
     };
-    
-    console.log("useListings - locationHandlers created:", locationHandlers);
+
 
     const handleResetFilters = useCallback(async () => {
         const emptyFilters = Object.keys(filters).reduce((acc, key) => ({ ...acc, [key]: '' }), {});
@@ -388,7 +370,6 @@ const createRangeHandlers = useCallback((filterName) => {
         if (setSearchParams) {
             const newParams = new URLSearchParams(searchParams);
             FILTER_PARAMS.forEach(param => newParams.delete(param));
-            // Keep the sort parameter if it's not the default
             if (sortOption === 'Ending soonest') {
                 newParams.delete('sort');
             }
@@ -400,43 +381,26 @@ const createRangeHandlers = useCallback((filterName) => {
 
     const handleSortSelect = useCallback(async (option) => {
         setSortOption(option);
-
-        // Update URL immediately and directly
-        if (setSearchParams) {
-            const newParams = new URLSearchParams(searchParams);
-            const sortBy = SORT_MAPPING[option] || 'ending_soonest';
-
-            if (sortBy !== 'ending_soonest') {
-                newParams.set('sort', sortBy);
-            } else {
-                newParams.delete('sort');
-            }
-
-            setSearchParams(newParams);
-        }
-
+        updateURLParams({ sort: option });
         await fetchListings({ sort: option });
-    }, [setSearchParams, searchParams, fetchListings]);
+    }, [updateURLParams, fetchListings]);
 
     // ===== EFFECTS =====
     useEffect(() => {
         const urlSort = searchParams.get('sort');
-        const urlSortOption = urlSort ? REVERSE_SORT_MAPPING[urlSort] || 'Ending soonest' : 'Ending soonest';
-        
-        // Update sort option if needed
+        const urlSortOption = REVERSE_SORT_MAPPING[urlSort] || 'Ending soonest';
+
         if (urlSortOption !== sortOption) {
             setSortOption(urlSortOption);
         }
-        
-        // Always fetch when searchParams change (handles initial load, search changes, filter changes)
+
         fetchListings();
     }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
-        const checkForEndedAuctions = () => {
+        const interval = setInterval(() => {
             setListings(current => filterActiveListings(current));
-        };
-        const interval = setInterval(checkForEndedAuctions, 60000);
+        }, 60000);
         return () => clearInterval(interval);
     }, []);
 
@@ -450,7 +414,7 @@ const createRangeHandlers = useCallback((filterName) => {
         // Sort
         sort: {
             option: sortOption,
-            options: sortOptions,
+            options: SORT_OPTIONS,
             handleSelect: handleSortSelect
         },
 
