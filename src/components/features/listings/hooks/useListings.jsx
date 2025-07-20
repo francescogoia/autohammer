@@ -17,13 +17,13 @@ const REVERSE_SORT_MAPPING = Object.fromEntries(
 );
 
 const FILTER_PARAMS = ['minPrice', 'maxPrice', 'minYear', 'maxYear', 'minKilometers', 'maxKilometers',
-    'minPower', 'maxPower', 'transmission', 'fuel'];
+    'minPower', 'maxPower', 'transmission', 'fuel', 'postalCode', 'radius'];
 
 const RANGE_FILTERS = {
     price: { min: 'minPrice', max: 'maxPrice', defaultMin: 0 },
     year: { min: 'minYear', max: 'maxYear', defaultMin: 1900 },
     kilometers: { min: 'minKilometers', max: 'maxKilometers', defaultMin: 0 },
-    power: { min: 'minPower', max: 'maxPower', defaultMin: 0 }
+    power: { min: 'minPower', max: 'maxPower', defaultMin: 0 },
 };
 
 export const useListings = (initialListings = [], setSearchParams) => {
@@ -69,7 +69,8 @@ export const useListings = (initialListings = [], setSearchParams) => {
         kilometers: parseRangeFromURL('kilometers'),
         power: parseRangeFromURL('power'),
         transmission: searchParams.get('transmission') || '',
-        fuel: searchParams.get('fuel') || ''
+        fuel: searchParams.get('fuel') || '',
+        location: searchParams.get('postalCode') || ''
     }), [searchParams, parseRangeFromURL]);
 
     const getInitialRangeFromURL = useCallback((filterName) => {
@@ -87,13 +88,19 @@ export const useListings = (initialListings = [], setSearchParams) => {
         kilometers: getInitialRangeFromURL('kilometers'),
         power: getInitialRangeFromURL('power')
     });
+    
+    const [locationState, setLocationState] = useState({
+        zipCode: searchParams.get('postalCode') || '',
+        radius: searchParams.get('radius') || '10'
+    });
 
 
     const [visibility, setVisibility] = useState({
         priceRange: false,
         yearRange: false,
         kilometersRange: false,
-        powerRange: false
+        powerRange: false,
+        locationFilter: false
     });
 
     // Refs for click-outside handling
@@ -105,7 +112,9 @@ export const useListings = (initialListings = [], setSearchParams) => {
         kilometersRange: useRef(null),
         kilometersButton: useRef(null),
         powerRange: useRef(null),
-        powerButton: useRef(null)
+        powerButton: useRef(null),
+        locationFilter: useRef(null),
+        locationButton: useRef(null)
     };
 
     // ===== UTILITY FUNCTIONS =====
@@ -141,6 +150,10 @@ export const useListings = (initialListings = [], setSearchParams) => {
         ['transmission', 'fuel'].forEach(filterName => {
             if (allFilters[filterName]) params.append(filterName, allFilters[filterName]);
         });
+        
+        // Add location filters - use locationState for radius
+        if (allFilters.location) params.append('postalCode', allFilters.location);
+        if (locationState.radius) params.append('radius', locationState.radius);
 
         // Add search query
         if (searchQuery) params.append('q', searchQuery);
@@ -150,7 +163,7 @@ export const useListings = (initialListings = [], setSearchParams) => {
         params.append('sortBy', sortBy);
 
         return params;
-    }, [filters, sortOption, searchQuery]);
+    }, [filters, locationState, sortOption, searchQuery]);
 
     const buildApiUrl = useCallback((params) => {
         const endpoint = searchQuery ? '/search' : '/cards';
@@ -198,6 +211,10 @@ export const useListings = (initialListings = [], setSearchParams) => {
             const response = await fetch(url, { headers });
 
             if (!response.ok) {
+                if (response.status === 400) {
+                    const errorData = await response.json().catch(() => ({ message: 'Invalid postal code' }));
+                    throw new Error(errorData.message || 'Invalid postal code. Please check and try again.');
+                }
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
 
@@ -208,7 +225,11 @@ export const useListings = (initialListings = [], setSearchParams) => {
             return activeListings;
         } catch (err) {
             console.error('API call error:', err);
-            setError(err.message);
+            if (err.message.includes('postal code') || err.message.includes('Invalid')) {
+                setError('Invalid postal code. Please enter a valid postal code and try again.');
+            } else {
+                setError(err.message);
+            }
             throw err;
         } finally {
             setLoading(false);
@@ -226,7 +247,7 @@ export const useListings = (initialListings = [], setSearchParams) => {
         }
     }, [filters, updateURLParams, fetchListings]);
 
-    const createRangeHandlers = useCallback((filterName) => {
+const createRangeHandlers = useCallback((filterName) => {
         const config = RANGE_FILTERS[filterName];
 
         return {
@@ -300,6 +321,51 @@ export const useListings = (initialListings = [], setSearchParams) => {
         kilometers: createRangeHandlers('kilometers'),
         power: createRangeHandlers('power')
     };
+    
+    const handleLocationChange = useCallback((value) => {
+        setLocationState(prev => ({ ...prev, zipCode: value }));
+    }, []);
+    
+    const handleRadiusChange = useCallback((value) => {
+        setLocationState(prev => ({ ...prev, radius: value.toString() }));
+    }, []);
+    
+    const handleLocationDropdownClick = useCallback(() => {
+        console.log("Toggling location filter visibility");
+        setVisibility(prev => ({ ...prev, locationFilter: !prev.locationFilter }));
+    }, []);
+    
+    const handleLocationConfirm = useCallback(async () => {
+        const newFilters = { 
+            ...filters, 
+            location: locationState.zipCode
+        };
+        setFilters(newFilters);
+        setVisibility(prev => ({ ...prev, locationFilter: false }));
+        
+        updateURLParams({ filters: newFilters });
+        await fetchListings({ filters: newFilters });
+    }, [filters, locationState, updateURLParams, fetchListings]);
+    
+    const handleLocationReset = useCallback(async () => {
+        setLocationState({ zipCode: '', radius: '10' });
+        const newFilters = { ...filters, location: '' };
+        setFilters(newFilters);
+        setVisibility(prev => ({ ...prev, locationFilter: false }));
+        
+        updateURLParams({ filters: newFilters });
+        await fetchListings({ filters: newFilters });
+    }, [filters, updateURLParams, fetchListings]);
+
+    const locationHandlers = {
+        handleLocationChange,
+        handleRadiusChange,
+        handleDropdownClick: handleLocationDropdownClick,
+        handleConfirm: handleLocationConfirm,
+        handleReset: handleLocationReset
+    };
+    
+    console.log("useListings - locationHandlers created:", locationHandlers);
 
     const handleResetFilters = useCallback(async () => {
         const emptyFilters = Object.keys(filters).reduce((acc, key) => ({ ...acc, [key]: '' }), {});
@@ -310,11 +376,13 @@ export const useListings = (initialListings = [], setSearchParams) => {
             kilometers: { min: '', max: '' },
             power: { min: '', max: '' }
         });
+        setLocationState({ zipCode: '', radius: '10' });
         setVisibility({
             priceRange: false,
             yearRange: false,
             kilometersRange: false,
-            powerRange: false
+            powerRange: false,
+            locationFilter: false
         });
 
         if (setSearchParams) {
@@ -395,6 +463,8 @@ export const useListings = (initialListings = [], setSearchParams) => {
             handleChange: handleFilterChange,
             handleReset: handleResetFilters,
             rangeHandlers,
+            locationHandlers,
+            locationState,
             setVisibility
         },
 

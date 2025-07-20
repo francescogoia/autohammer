@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Container, Box, Typography, IconButton, CircularProgress } from '@mui/material';
+import { Container, Box, Typography, IconButton, CircularProgress, Alert } from '@mui/material';
 import { Tune } from '@mui/icons-material';
 import ListingCard from './ListingCard';
 import FilterBar from './components/FilterBar';
@@ -53,15 +53,15 @@ const ListingGrid = ({ listingCards: initialListingCards = [], setSearchParams }
                     onFilterChange={filters.handleChange}
                     onResetFilters={filters.handleReset}
                     rangeHandlers={filters.rangeHandlers}
+                    locationHandlers={filters.locationHandlers}
+                    locationState={filters.locationState}
                     setVisibility={filters.setVisibility}
                 />
 
                 {error && (
-                    <Box sx={{ mb: 2, p: 2, bgcolor: 'error.light', borderRadius: 1 }}>
-                        <Typography color="error" variant="body2">
-                            Error: {error}
-                        </Typography>
-                    </Box>
+                    <Alert severity="error" sx={{ mb: 3 }}>
+                        {error}
+                    </Alert>
                 )}
 
                 <Box sx={{

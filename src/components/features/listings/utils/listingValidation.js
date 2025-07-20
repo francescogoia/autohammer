@@ -1,6 +1,6 @@
 // Validation utility functions for listing creation
 
-export const validateListingForm = (formData, uploadedUrls) => {
+export const validateListingForm = (  formData, uploadedUrls) => {
   const errors = {};
 
   // Basic information validation

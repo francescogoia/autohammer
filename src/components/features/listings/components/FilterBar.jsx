@@ -1,4 +1,4 @@
-import { Box, Button, Typography, FormControl, InputLabel, Select, MenuItem, Collapse, TextField } from '@mui/material';
+import { Box, Button, Typography, FormControl, InputLabel, Select, MenuItem, Collapse, TextField, Slider } from '@mui/material';
 import { useEffect } from 'react';
 import RangeFilter from '../../../common/RangeFilter';
 import SortMenu from './SortMenu';
@@ -12,6 +12,8 @@ const FilterBar = ({
     onFilterChange,
     onResetFilters,
     rangeHandlers,
+    locationHandlers = {},
+    locationState = { zipCode: '', radius: '10' },
     setVisibility,
     // Sorting props
     sortOption = 'Ending soonest',
@@ -38,9 +40,13 @@ const FilterBar = ({
                 refs.powerButton.current && !refs.powerButton.current.contains(event.target)) {
                 setVisibility(prev => ({ ...prev, powerRange: false }));
             }
+            if (refs.locationFilter.current && !refs.locationFilter.current.contains(event.target) &&
+                refs.locationButton.current && !refs.locationButton.current.contains(event.target)) {
+                setVisibility(prev => ({ ...prev, locationFilter: false }));
+            }
         };
 
-        if (visibility.priceRange || visibility.yearRange || visibility.kilometersRange || visibility.powerRange) {
+        if (visibility.priceRange || visibility.yearRange || visibility.kilometersRange || visibility.powerRange || visibility.locationFilter) {
             document.addEventListener('mousedown', handleClickOutside);
         }
 
@@ -49,6 +55,8 @@ const FilterBar = ({
         };
     }, [visibility, refs, setVisibility]);
 
+
+    console.log("FilterBar rendered with locationHandlers:", locationHandlers);
     const formatFilterDisplay = (filterValue, type) => {
         if (!filterValue) return null;
         
@@ -89,6 +97,8 @@ const FilterBar = ({
                 } else {
                     return `0 - ${filterValue} HP`;
                 }
+            case 'location':
+                return filterValue || null;
             default:
                 return filterValue;
         }
@@ -280,6 +290,121 @@ const FilterBar = ({
                                             maxPlaceholder="Max HP"
                                             inputProps={{ min: 0, step: 10 }}
                                         />
+                                    )}
+                                </>
+                            ) : filterName === 'location' ? (
+                                <>
+                                    {renderFilterButton('location', refs.locationButton, locationHandlers?.handleDropdownClick || (() => {}), 'Location')}
+                                    {visibility.locationFilter && (
+                                        <Box
+                                            ref={refs.locationFilter}
+                                            sx={{
+                                                position: 'absolute',
+                                                top: '100%',
+                                                left: 0,
+                                                zIndex: 1000,
+                                                bgcolor: 'white',
+                                                border: '1px solid',
+                                                borderColor: 'grey.300',
+                                                borderRadius: 1,
+                                                boxShadow: 2,
+                                                p: 2,
+                                                minWidth: 280,
+                                                mt: 0.5
+                                            }}
+                                        >
+                                            <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                                                Set Location
+                                            </Typography>
+                                            
+                                            <Box sx={{ mb: 2 }}>
+                                                <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>
+                                                    Zip Code
+                                                </Typography>
+                                                <TextField
+                                                    fullWidth
+                                                    size="small"
+                                                    placeholder="Enter zip code"
+                                                    value={locationState.zipCode}
+                                                    onChange={(e) => {
+                                                        const value = e.target.value;
+                                                        // Only allow numbers
+                                                        if (/^\d*$/.test(value)) {
+                                                            locationHandlers?.handleLocationChange?.(value);
+                                                        }
+                                                    }}
+                                                    inputProps={{
+                                                        inputMode: 'numeric',
+                                                        pattern: '[0-9]*',
+                                                        maxLength: 10
+                                                    }}
+                                                    sx={{
+                                                        '& .MuiOutlinedInput-root': {
+                                                            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                                                                borderColor: 'black'
+                                                            }
+                                                        }
+                                                    }}
+                                                />
+                                            </Box>
+                            
+                                            <Box sx={{ mb: 3 }}>
+                                                <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>
+                                                    Radius: {locationState.radius} km
+                                                </Typography>
+                                                <Slider
+                                                    value={parseInt(locationState.radius)}
+                                                    onChange={(e, newValue) => locationHandlers?.handleRadiusChange?.(newValue)}
+                                                    min={1}
+                                                    max={30}
+                                                    step={1}
+                                                    marks={[
+                                                        { value: 1, label: '1km' },
+                                                        { value: 15, label: '15km' },
+                                                        { value: 30, label: '30km' }
+                                                    ]}
+                                                    sx={{
+                                                        color: 'black',
+                                                        '& .MuiSlider-thumb': {
+                                                            '&:hover, &.Mui-focusVisible': {
+                                                                boxShadow: '0 0 0 8px rgba(0, 0, 0, 0.16)'
+                                                            }
+                                                        },
+                                                        '& .MuiSlider-track': {
+                                                            border: 'none'
+                                                        }
+                                                    }}
+                                                />
+                                            </Box>
+                            
+                                            <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
+                                                <Button
+                                                    size="small"
+                                                    onClick={locationHandlers?.handleReset || (() => {})}
+                                                    sx={{ 
+                                                        color: 'grey.600',
+                                                        textTransform: 'none'
+                                                    }}
+                                                >
+                                                    Reset
+                                                </Button>
+                                                <Button
+                                                    variant="contained"
+                                                    size="small"
+                                                    onClick={locationHandlers?.handleConfirm || (() => {})}
+                                                    sx={{
+                                                        bgcolor: 'black',
+                                                        color: 'white',
+                                                        textTransform: 'none',
+                                                        '&:hover': {
+                                                            bgcolor: 'grey.800'
+                                                        }
+                                                    }}
+                                                >
+                                                    Apply
+                                                </Button>
+                                            </Box>
+                                        </Box>
                                     )}
                                 </>
                             ) : (
