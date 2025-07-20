@@ -98,7 +98,7 @@ const handleRemoveProfilePic = async () => {
   
   useEffect(() => {
     const fetchUser = async () => {
-      const localUser = localStorage.getItem('user');
+      const localUser = localStorage.getItem('user'); //can be replaces by 
       if (localUser) {
         try {
           const u = JSON.parse(localUser);
@@ -131,6 +131,7 @@ const handleRemoveProfilePic = async () => {
         });
         const data = await res.json();
         if (data.user) {
+          localStorage.setItem('user', JSON.stringify(data.user)); //update local storage
           setUser(data.user);
           setForm({
             firstName: data.user.first_name || '',
