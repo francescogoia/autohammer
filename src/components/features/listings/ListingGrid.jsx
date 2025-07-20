@@ -92,30 +92,36 @@ const ListingGrid = ({ listingCards: initialListingCards = [], setSearchParams }
                         </Box>
                     )}
 
-                    {listings.map((listing) => (
-                        <Box
-                            key={listing._id}
-                            sx={{
-                                flexGrow: 0,
-                                flexShrink: 0,
-                                flexBasis: {
-                                    xs: '100%',
-                                    sm: 'calc(50% - 12px)',
-                                    md: 'calc(33.333% - 16px)',
-                                    lg: 'calc(25% - 18px)'
-                                },
-                                maxWidth: {
-                                    xs: '100%',
-                                    sm: 'calc(50% - 12px)',
-                                    md: 'calc(33.333% - 16px)',
-                                    lg: 'calc(25% - 18px)'
-                                },
-                                minWidth: 280,
-                            }}
-                        >
-                            <ListingCard listing={listing} />
-                        </Box>
-                    ))}
+                    {!loading && listings.length === 0 ? (
+                        <Typography variant="body1" sx={{ textAlign: 'center', py: 4, width: '100%' }}>
+                            No listings found.
+                        </Typography>
+                    ) : (
+                        listings.map((listing) => (
+                            <Box
+                                key={listing._id}
+                                sx={{
+                                    flexGrow: 0,
+                                    flexShrink: 0,
+                                    flexBasis: {
+                                        xs: '100%',
+                                        sm: 'calc(50% - 12px)',
+                                        md: 'calc(33.333% - 16px)',
+                                        lg: 'calc(25% - 18px)'
+                                    },
+                                    maxWidth: {
+                                        xs: '100%',
+                                        sm: 'calc(50% - 12px)',
+                                        md: 'calc(33.333% - 16px)',
+                                        lg: 'calc(25% - 18px)'
+                                    },
+                                    minWidth: 280,
+                                }}
+                            >
+                                <ListingCard listing={listing} />
+                            </Box>
+                        ))
+                    )}
                 </Box>
             </Container>
         </Box>
