@@ -26,12 +26,10 @@ const CarDetailsSection = ({
 }) => {
   
   const carMakes = [
-    // Show popular makes first (already sorted in carData.js)
     ...POPULAR_MAKES,
-    // Then a separator
+    // seperator
     "──────────",
-    // Then all other makes sorted alphabetically
-    ...CAR_MAKES.filter(make => !POPULAR_MAKES.includes(make)).sort()
+      ...CAR_MAKES.filter(make => !POPULAR_MAKES.includes(make)).sort()
   ];
 
   return (
@@ -57,7 +55,7 @@ const CarDetailsSection = ({
             />
           )}
           renderOption={(props, option) => {
-            // Render separator differently
+            // seperator shouldnt be option
             if (option === "──────────") {
               return (
                 <Box
