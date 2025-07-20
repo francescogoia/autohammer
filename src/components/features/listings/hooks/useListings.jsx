@@ -36,6 +36,7 @@ export const useListings = (initialListings = [], setSearchParams) => {
     const [listings, setListings] = useState(() => filterActiveListings(initialListings));
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [filterErrors, setFilterErrors] = useState([]);
 
     // ===== SORT STATE =====
     const [sortOption, setSortOption] = useState(() => {
@@ -218,7 +219,10 @@ export const useListings = (initialListings = [], setSearchParams) => {
         } catch (err) {
             console.error('API call error:', err);
             if (err.message.includes('postal code') || err.message.includes('Invalid')) {
-                setError('Invalid postal code. Please enter a valid postal code and try again.');
+                setFilterErrors(prev => [...prev, { 
+                    filter: 'location', 
+                    message: 'Invalid postal code. Please enter a valid postal code and try again.' 
+                }]);
             } else {
                 setError(err.message);
             }
@@ -230,7 +234,6 @@ export const useListings = (initialListings = [], setSearchParams) => {
 
     // ===== HANDLERS =====
     const handleFilterChange = useCallback((filterName, value) => {
-        console.log(`Filter change: ${filterName} = ${value}`);
         const newFilters = { ...filters, [filterName]: value };
         setFilters(newFilters);
 
@@ -255,24 +258,67 @@ export const useListings = (initialListings = [], setSearchParams) => {
 
             handleConfirm: async () => {
                 const range = ranges[filterName];
+                const errors = [];
 
-                // Validation
+                // Clear previous filter errors for this filter
+                setFilterErrors(prev => prev.filter(error => error.filter !== filterName));
+
+                // Enhanced validation
+                const min = parseFloat(range.min) || null;
+                const max = parseFloat(range.max) || null;
+
+                // Filter-specific validation
                 if (filterName === 'year') {
                     const currentYear = new Date().getFullYear();
-                    if (range.min && (parseInt(range.min) < 1900 || parseInt(range.min) > currentYear)) {
-                        setError(`Year must be between 1900 and ${currentYear}`);
-                        return;
+                    if (min && (min < 1900 || min > currentYear)) {
+                        errors.push({ filter: filterName, message: `Year must be between 1900 and ${currentYear}` });
                     }
-                    if (range.max && (parseInt(range.max) < 1900 || parseInt(range.max) > currentYear)) {
-                        setError(`Year must be between 1900 and ${currentYear}`);
-                        return;
+                    if (max && (max < 1900 || max > currentYear)) {
+                        errors.push({ filter: filterName, message: `Year must be between 1900 and ${currentYear}` });
+                    }
+                } else if (filterName === 'price') {
+                    if (min && min < 0) {
+                        errors.push({ filter: filterName, message: 'Price cannot be negative' });
+                    }
+                    if (max && max < 0) {
+                        errors.push({ filter: filterName, message: 'Price cannot be negative' });
+                    }
+                } else if (filterName === 'kilometers') {
+                    if (min && min < 0) {
+                        errors.push({ filter: filterName, message: 'Kilometers cannot be negative' });
+                    }
+                    if (max && max < 0) {
+                        errors.push({ filter: filterName, message: 'Kilometers cannot be negative' });
+                    }
+                    if (min && min > 2000000) {
+                        errors.push({ filter: filterName, message: 'Kilometers seems unreasonably high (max: 2,000,000 KM)' });
+                    }
+                    if (max && max > 2000000) {
+                        errors.push({ filter: filterName, message: 'Kilometers seems unreasonably high (max: 2,000,000 KM)' });
+                    }
+                } else if (filterName === 'power') {
+                    if (min && min < 0) {
+                        errors.push({ filter: filterName, message: 'Power cannot be negative' });
+                    }
+                    if (max && max < 0) {
+                        errors.push({ filter: filterName, message: 'Power cannot be negative' });
+                    }
+                    if (min && min > 5000) {
+                        errors.push({ filter: filterName, message: 'Power seems unreasonably high (max: 5,000 HP)' });
+                    }
+                    if (max && max > 5000) {
+                        errors.push({ filter: filterName, message: 'Power seems unreasonably high (max: 5,000 HP)' });
                     }
                 }
 
-                const min = parseFloat(range.min) || config.defaultMin;
-                const max = parseFloat(range.max) || Infinity;
-                if (min > max && range.max !== '') {
-                    setError('Minimum cannot be greater than maximum');
+                // Min/Max comparison validation
+                if (min && max && min > max) {
+                    errors.push({ filter: filterName, message: `Minimum ${filterName} cannot be greater than maximum` });
+                }
+
+                // If there are validation errors, add them to filterErrors and return
+                if (errors.length > 0) {
+                    setFilterErrors(prev => [...prev, ...errors]);
                     return;
                 }
 
@@ -329,6 +375,9 @@ export const useListings = (initialListings = [], setSearchParams) => {
         }, []),
 
         handleConfirm: useCallback(async () => {
+            // Clear previous location errors
+            setFilterErrors(prev => prev.filter(error => error.filter !== 'location'));
+            
             const newFilters = { ...filters, location: locationState.zipCode };
             setFilters(newFilters);
             setVisibility(prev => ({ ...prev, locationFilter: false }));
@@ -366,6 +415,7 @@ export const useListings = (initialListings = [], setSearchParams) => {
             powerRange: false,
             locationFilter: false
         });
+        setFilterErrors([]);
 
         if (setSearchParams) {
             const newParams = new URLSearchParams(searchParams);
@@ -378,6 +428,10 @@ export const useListings = (initialListings = [], setSearchParams) => {
 
         await fetchListings({ filters: emptyFilters });
     }, [filters, searchParams, setSearchParams, fetchListings, sortOption]);
+
+    const clearFilterErrors = useCallback(() => {
+        setFilterErrors([]);
+    }, []);
 
     const handleSortSelect = useCallback(async (option) => {
         setSortOption(option);
@@ -429,7 +483,9 @@ export const useListings = (initialListings = [], setSearchParams) => {
             rangeHandlers,
             locationHandlers,
             locationState,
-            setVisibility
+            setVisibility,
+            errors: filterErrors,
+            clearErrors: clearFilterErrors
         },
 
         // Utils

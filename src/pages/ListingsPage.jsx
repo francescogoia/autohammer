@@ -79,6 +79,8 @@ const ListingsPage = () => {
                     locationHandlers={filters.locationHandlers}
                     locationState={filters.locationState}
                     setVisibility={filters.setVisibility}
+                    filterErrors={filters.errors}
+                    onClearFilterErrors={filters.clearErrors}
                     sortOption={sort.option}
                     sortOptions={sort.options}
                     sortLoading={loading}

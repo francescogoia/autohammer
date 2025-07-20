@@ -1,5 +1,6 @@
-import { Box, Button, Typography, FormControl, InputLabel, Select, MenuItem, Collapse, TextField, Slider } from '@mui/material';
+import { Box, Button, Typography, FormControl, InputLabel, Select, MenuItem, Collapse, TextField, Slider, Alert, IconButton } from '@mui/material';
 import { useEffect } from 'react';
+import CloseIcon from '@mui/icons-material/Close';
 import RangeFilter from '../../../common/RangeFilter';
 import SortMenu from './SortMenu';
 
@@ -13,8 +14,11 @@ const FilterBar = ({
                        onResetFilters,
                        rangeHandlers,
                        locationHandlers = {},
-                              locationState = { zipCode: '', radius: '10' },
+                       locationState = { zipCode: '', radius: '10' },
                        setVisibility,
+                       // Filter errors
+                       filterErrors = [],
+                       onClearFilterErrors = () => {},
                        // Sorting props
                        sortOption = 'Ending soonest',
                        sortOptions = [],
@@ -265,14 +269,14 @@ const FilterBar = ({
                                     value={locationState.zipCode}
                                     onChange={(e) => {
                                         const value = e.target.value;
-                                        if (/^\d*$/.test(value)) {
+                                        if (/^\d{0,5}$/.test(value)) {
                                             locationHandlers?.handleLocationChange?.(value);
                                         }
                                     }}
                                     inputProps={{
                                         inputMode: 'numeric',
                                         pattern: '[0-9]*',
-                                        maxLength: 10
+                                        maxLength: 5
                                     }}
                                     sx={{
                                         '& .MuiOutlinedInput-root': {
@@ -351,67 +355,121 @@ const FilterBar = ({
     };
 
     return (
-        <Collapse in={showFilters} timeout={300}>
-            <Box sx={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-start',
-                mb: 0,
-                p: 2,
-                bgcolor: 'white',
-                borderRadius: 1,
-                boxShadow: 1,
-                transition: 'all 0.3s ease-in-out'
-            }}>
+        <>
+            <Collapse in={showFilters} timeout={300}>
                 <Box sx={{
                     display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: 2,
-                    flex: 1
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    mb: 0,
+                    p: 2,
+                    bgcolor: 'white',
+                    borderRadius: 1,
+                    boxShadow: 1,
+                    transition: 'all 0.3s ease-in-out'
                 }}>
-                    {Object.keys(filters).map((filterName) => (
-                        <Box key={filterName} sx={{ position: 'relative' }}>
-                            {renderFilter(filterName)}
-                        </Box>
-                    ))}
-                    <Button
-                        variant="contained"
-                        size="small"
-                        onClick={onResetFilters}
-                        sx={{
-                            minWidth: 120,
-                            height: 40,
-                            color: 'white',
-                            bgcolor: 'black',
-                            textTransform: 'none',
-                            fontWeight: 600,
-                            borderRadius: 2,
-                            boxShadow: '0 2px 4px rgba(244, 67, 54, 0.2)',
-                            transition: 'all 0.2s ease-in-out',
-                            '&:hover': {
-                                bgcolor: '#d32f2f',
-                                boxShadow: '0 4px 8px rgba(244, 67, 54, 0.3)',
-                                transform: 'translateY(-1px)'
-                            },
-                            '&:active': {
-                                transform: 'translateY(0px)',
-                                boxShadow: '0 2px 4px rgba(244, 67, 54, 0.2)'
-                            }
-                        }}
-                    >
-                        Reset Filters
-                    </Button>
+                    <Box sx={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 2,
+                        flex: 1
+                    }}>
+                        {Object.keys(filters).map((filterName) => (
+                            <Box key={filterName} sx={{ position: 'relative' }}>
+                                {renderFilter(filterName)}
+                            </Box>
+                        ))}
+                        <Button
+                            variant="contained"
+                            size="small"
+                            onClick={onResetFilters}
+                            sx={{
+                                minWidth: 120,
+                                height: 40,
+                                color: 'white',
+                                bgcolor: 'black',
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                borderRadius: 2,
+                                boxShadow: '0 2px 4px rgba(244, 67, 54, 0.2)',
+                                transition: 'all 0.2s ease-in-out',
+                                '&:hover': {
+                                    bgcolor: '#d32f2f',
+                                    boxShadow: '0 4px 8px rgba(244, 67, 54, 0.3)',
+                                    transform: 'translateY(-1px)'
+                                },
+                                '&:active': {
+                                    transform: 'translateY(0px)',
+                                    boxShadow: '0 2px 4px rgba(244, 67, 54, 0.2)'
+                                }
+                            }}
+                        >
+                            Reset Filters
+                        </Button>
+                    </Box>
+                    {sortOptions && sortOptions.length > 0 && (
+                        <SortMenu
+                            sortOption={sortOption}
+                            sortOptions={sortOptions}
+                            loading={sortLoading}
+                            onSortSelect={onSortSelect}
+                        />
+                    )}
                 </Box>
-                {sortOptions && sortOptions.length > 0 && (
-                    <SortMenu
-                        sortOption={sortOption}
-                        sortOptions={sortOptions}
-                        loading={sortLoading}
-                        onSortSelect={onSortSelect}
-                    />
-                )}
-            </Box>
-        </Collapse>
+            </Collapse>
+            
+            {/* Filter Error Alert Box */}
+            {filterErrors.length > 0 && (
+                <Box sx={{ mt: 1 }}>
+                    {filterErrors.map((error, index) => (
+                        <Alert
+                            key={`${error.filter}-${index}`}
+                            severity="error"
+                            sx={{
+                                mb: filterErrors.length > 1 && index < filterErrors.length - 1 ? 1 : 0,
+                                '& .MuiAlert-message': {
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    width: '100%'
+                                }
+                            }}
+                            action={
+                                <IconButton
+                                    size="small"
+                                    onClick={() => {
+                                        const newErrors = filterErrors.filter((_, i) => i !== index);
+                                        if (newErrors.length === 0) {
+                                            onClearFilterErrors();
+                                        } else {
+                                            // This would need to be handled differently since we don't have individual error removal
+                                            onClearFilterErrors();
+                                        }
+                                    }}
+                                    sx={{ 
+                                        color: 'inherit',
+                                        '&:hover': {
+                                            bgcolor: 'rgba(255, 255, 255, 0.1)'
+                                        }
+                                    }}
+                                >
+                                    <CloseIcon fontSize="small" />
+                                </IconButton>
+                            }
+                        >
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <Typography variant="body2" sx={{ fontWeight: 500, textTransform: 'capitalize' }}>
+                                    {error.filter}:
+                                </Typography>
+                                <Typography variant="body2">
+                                    {error.message}
+                                </Typography>
+                            </Box>
+                        </Alert>
+                    ))}
+                </Box>
+            )}
+        </>
     );
 };
 
