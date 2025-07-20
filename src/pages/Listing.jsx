@@ -104,15 +104,6 @@ const Listing = () => {
     if (error) return <div>Error: {error}</div>;
     if (!listing) return <div>No listing found.</div>;
 
-    // Format price to EUR
-    const formatPrice = (price) => {
-        return new Intl.NumberFormat('de-DE', {
-            style: 'currency',
-            currency: 'EUR',
-            minimumFractionDigits: 0,
-        }).format(price);
-    };
-
     if (user) {
         const seller_id = listing?.seller._id || listing?.seller?.id;
         var isSeller = null;
@@ -183,9 +174,12 @@ const Listing = () => {
         : (typeof optionsRaw === 'string' 
             ? optionsRaw.split(',').map(opt => capitalize(opt.trim())).filter(Boolean)
             : []);
-    const half = Math.ceil(optionsArray.length / 2);
-    const leftColumn = optionsArray.slice(0, half);
-    const rightColumn = optionsArray.slice(half);
+    const issuesAndWearRaw = listing.car?.issuesAndWear;
+    const issuesAndWearArray = Array.isArray(issuesAndWearRaw)
+        ? issuesAndWearRaw.map(opt => capitalize(opt))
+        : (typeof issuesAndWearRaw === 'string'
+            ? issuesAndWearRaw.split(',').map(opt => capitalize(opt.trim())).filter(Boolean)
+            : []);
     //functionality to diynamically adjust description
     const descLimit = 180; // character limit
     const description = listing.car?.description || '';
@@ -210,7 +204,7 @@ const Listing = () => {
 
             {/* Image + Bidding Section */}
             <Box sx={{ display: 'flex', gap: 4, alignItems: 'flex-start', mb: 4, width: '100%' }}>
-                {/* Left: Images Section - Increased width to match overall layout */}
+                {/* Left: Images Section */}
                 <Box sx={{ flex: 1, maxWidth: '85%',minWidth:'80%' }}>
                     <Paper elevation={3} sx={{ bgcolor: '#fff', borderRadius: 2, p: 3 }}>
                             {/* Main Image */}
@@ -401,9 +395,8 @@ const Listing = () => {
                             <SellerInfoCard 
                                 seller={seller}
                                 listing={listing}
-                                placeholderProfile={placeholderProfile}
+                                profilePicture={seller.profile_picture? seller.profile_picture : placeholderProfile}
                             />
-                            {/* Listing voting*/}
                             {/* Listing voting */}
                             <Box sx={{ mt: 2, mb: 2 }}>
                                 <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
@@ -630,10 +623,14 @@ const Listing = () => {
                     <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
                         Issues and Wear
                     </Typography>
-                    {listing.car?.issuesAndWear ? (
-                        <Typography variant="body1" sx={{ lineHeight: 1.6, color: 'text.secondary' }}>
-                            {listing.car.issuesAndWear}
-                        </Typography>
+                    {issuesAndWearRaw ? (
+                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 1 }}>
+                            {issuesAndWearArray.map((issue, idx) => (
+                                <Typography key={idx} variant="body2" sx={{ mb: 0.5 }}>
+                                    • {issue}
+                                </Typography>
+                            ))}
+                        </Box>
                     ) : (
                         <Typography variant="body2" color="text.secondary">
                             User didn't provide issues and wear information.
@@ -661,7 +658,60 @@ const Listing = () => {
                                     {qa.question}
                                 </Typography>
                                 <Typography variant="caption" sx={{ ml: 2, color: "text.secondary" }}>
-                                    Asked by {qa.question_user_ID?.username} on {new Date(qa.createdAt).toLocaleDateString()}
+                                    Asked by{' '}
+                                    <Tooltip
+                                        title={
+                                            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 1 }}>
+                                                <img
+                                                    src={qa.question_user_ID?.profile_picture || 'https://placehold.co/60x60?text=User'}
+                                                    alt={qa.question_user_ID?.username}
+                                                    style={{
+                                                        width: 60,
+                                                        height: 60,
+                                                        borderRadius: '50%',
+                                                        objectFit: 'cover',
+                                                        marginBottom: 8
+                                                    }}
+                                                />
+                                                <Typography variant="body2" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                                                    {qa.question_user_ID?.username}
+                                                </Typography>
+                                                <Typography variant="caption" sx={{ color: 'grey.800' }}>
+                                                    Joined: {qa.question_user_ID?.joinDate ? new Date(qa.question_user_ID.joinDate).toLocaleDateString() : 'Unknown'}
+                                                </Typography>
+                                            </Box>
+                                        }
+                                        arrow
+                                        placement="top"
+                                        enterDelay={1000}
+                                        enterNextDelay={1000}
+                                        slotProps={{
+                                            tooltip: {
+                                                sx: {
+                                                    bgcolor: 'white',
+                                                    color: 'black',
+                                                    boxShadow: 2,
+                                                    border: '1px solid #ccc'
+                                                }
+                                            }
+                                        }}
+                                    >
+                                        <Typography
+                                            component="span"
+                                            variant="caption"
+                                            sx={{
+                                                color: 'company.main',
+                                                cursor: 'pointer',
+                                                textDecoration: 'underline',
+                                                '&:hover': {
+                                                    color: 'primary.dark'
+                                                }
+                                            }}
+                                        >
+                                            {qa.question_user_ID?.username}
+                                        </Typography>
+                                    </Tooltip>
+                                    {' '}on {new Date(qa.createdAt).toLocaleDateString()}
                                 </Typography>
                                 {/* upvote and downvote buttons */}
                                 {/* // Users can upvote or downvote just once */}

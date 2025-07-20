@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Typography, Paper, Avatar } from '@mui/material';
 import { LocationOn, Verified, CalendarToday  } from '@mui/icons-material';
 
-const SellerInfoCard = ({ seller, listing, placeholderProfile }) => {
+const SellerInfoCard = ({ seller, listing, profilePicture }) => {
     return (
         <Paper elevation={2} sx={{ p: 3 }}>
             <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
@@ -10,7 +10,7 @@ const SellerInfoCard = ({ seller, listing, placeholderProfile }) => {
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                 <Avatar
-                    src={seller.profilePicture || placeholderProfile}
+                    src={seller.profilePicture || profilePicture}
                     alt={seller.username || 'Seller'}
                     sx={{ width: 64, height: 64, border: '2px solid company.main', flexShrink: 0 }}
                 />
