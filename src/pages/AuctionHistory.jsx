@@ -369,7 +369,7 @@ export default function AuctionHistory() {
           <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
             {auctionWon ? 'Winning bid:' : 'Current bid:'}
           </Typography>
-          <Typography variant="h5" color="company.primary" sx={{ fontWeight: 'bold' }}>
+          <Typography variant="h5" color="primary" sx={{ fontWeight: 'bold' }}>
             {current_high_bid ? `€${current_high_bid.toLocaleString()}` : '€-'}
           </Typography>
         </Box>
