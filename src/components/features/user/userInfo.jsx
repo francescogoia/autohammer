@@ -200,12 +200,13 @@ export default function UserInfo() {
             </Box>
           </Box>
           <Box mb={2}>
-            <Typography fontSize="14px" mb={1.5}>Username</Typography>
+            <Typography fontSize="14px" mb={1.5} >Username</Typography>
             <TextField
               fullWidth
               size="small"
               value={form.username}
-              InputProps={{ readOnly: true, sx: { backgroundColor: '#F5F5F5', borderRadius: '4px', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }}
+              
+              InputProps={{ readOnly: true, sx: { backgroundColor: '#F5F5F5', borderRadius: '4px',cursor: 'default', '& .MuiOutlinedInput-notchedOutline': { border: 'none' } } }}
             />
           </Box>
           <Box mb={2}>
@@ -295,7 +296,7 @@ export default function UserInfo() {
         <DialogActions>
           <Button onClick={() => setConfirmOpen(false)} color="inherit">Cancel</Button>
 
-          
+
           <Button onClick={handleDeleteAccount} color="error" variant="contained">Delete</Button>
         </DialogActions>
       </Dialog>
