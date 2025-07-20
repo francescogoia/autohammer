@@ -264,11 +264,14 @@ const handleRemoveProfilePic = async () => {
       if (res.ok) {
         setPwSuccess('Password changed successfully.');
         setPwForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
+        return true;
       } else {
         setPwError(data.message || 'Password change failed.');
+        return false;
       }
     } catch {
       setPwError('Server error.');
+      return false;
     }
   };
   const handleChangeLocation = (e) => {

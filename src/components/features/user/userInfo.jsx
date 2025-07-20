@@ -294,6 +294,8 @@ export default function UserInfo() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmOpen(false)} color="inherit">Cancel</Button>
+
+          
           <Button onClick={handleDeleteAccount} color="error" variant="contained">Delete</Button>
         </DialogActions>
       </Dialog>
