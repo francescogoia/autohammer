@@ -767,7 +767,17 @@ const Listing = () => {
                                                         if (!res.ok) throw new Error((await res.json()).message);
                                                         const updatedQa = await res.json();
                                                         setListing((prev) => {
-                                                            const newQa = prev.qa.map((item) => item._id === qa._id ? updatedQa : item);
+                                                            const newQa = prev.qa.map((item) => {
+                                                                if (item._id === qa._id) {
+                                                                    // Preserve the original populated data, only update vote fields
+                                                                    return {
+                                                                        ...item, // Keep original data including populated question_user_ID
+                                                                        vote_count: updatedQa.vote_count,
+                                                                        voters: updatedQa.voters
+                                                                    };
+                                                                }
+                                                                return item;
+                                                            });
                                                             return { ...prev, qa: newQa };
                                                         });
                                                     } catch (err) {
@@ -811,7 +821,17 @@ const Listing = () => {
                                                         if (!res.ok) throw new Error((await res.json()).message);
                                                         const updatedQa = await res.json();
                                                         setListing((prev) => {
-                                                            const newQa = prev.qa.map((item) => item._id === qa._id ? updatedQa : item);
+                                                                const newQa = prev.qa.map((item) => {
+                                                                if (item._id === qa._id) {
+                                                                    // Preserve the original populated data, only update vote fields
+                                                                    return {
+                                                                        ...item, // Keep original data including populated question_user_ID
+                                                                        vote_count: updatedQa.vote_count,
+                                                                        voters: updatedQa.voters
+                                                                    };
+                                                                }
+                                                                return item;
+                                                            });
                                                             return { ...prev, qa: newQa };
                                                         });
                                                     } catch (err) {
