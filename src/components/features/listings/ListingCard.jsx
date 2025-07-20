@@ -254,13 +254,6 @@ function ListingCard({listing}) {
                     </Typography>
                 </Box>
 
-                {/* Time remaining */}
-                <Box sx={{display: 'flex', alignItems: 'center', mb: 2}}>
-                    <Timer sx={{fontSize: 16, color: 'text.secondary', mr: 0.5}}/>
-                    <Typography variant="body2" color="text.secondary">
-                        {timeRemaining}
-                    </Typography>
-                </Box>
 
                 {/* Spacer to push pricing to bottom */}
                 <Box sx={{flexGrow: 1}}/>
