@@ -105,14 +105,24 @@ const Listing = () => {
             isSeller = true;
         }
     }
-    const imageCategories = [
+    const allImageCategories = [
         { key: 'exteriorImages', label: 'Exterior' },
         { key: 'interiorImages', label: 'Interior' },
         { key: 'mechanicalImages', label: 'Mechanical' },
         { key: 'serviceDocuments', label: 'Documents' },
         { key: 'otherImages', label: 'Other' }
     ];
-    const images = listing.car?.[selectedCategory] || [];
+    
+    // Filter categories to only show those with images
+    const imageCategories = allImageCategories.filter(cat => 
+        listing.car?.[cat.key] && listing.car[cat.key].length > 0
+    );
+    
+    // Auto-select first available category if current selection has no images
+    const currentCategoryHasImages = listing.car?.[selectedCategory] && listing.car[selectedCategory].length > 0;
+    const effectiveSelectedCategory = currentCategoryHasImages ? selectedCategory : (imageCategories[0]?.key || 'exteriorImages');
+    
+    const images = listing.car?.[effectiveSelectedCategory] || [];
     const companyColor = '#000'; // Replace with your actual company color
     const placeholderProfile = 'https://placehold.co/80x80?text=User';
     const seller = listing.seller || {};
@@ -309,15 +319,15 @@ const Listing = () => {
                                 {imageCategories.map(cat => (
                                     <Button
                                         key={cat.key}
-                                        variant={selectedCategory === cat.key ? 'contained' : 'outlined'}
+                                        variant={effectiveSelectedCategory === cat.key ? 'contained' : 'outlined'}
                                         color="primary"
                                         size="small"
                                         onClick={() => {
                                             setSelectedCategory(cat.key);
                                             setSelectedIndex(0);
                                         }}
-                                        sx={{ textTransform: 'none', backgroundColor: selectedCategory === cat.key ? alpha(companyColor, 0.1) : 'transparent', 
-                                            color: selectedCategory === cat.key ? companyColor : 'inherit', borderColor: selectedCategory === cat.key ? alpha(companyColor,0.8) : 'transparent' }}
+                                        sx={{ textTransform: 'none', backgroundColor: effectiveSelectedCategory === cat.key ? alpha(companyColor, 0.1) : 'transparent', 
+                                            color: effectiveSelectedCategory === cat.key ? companyColor : 'inherit', borderColor: effectiveSelectedCategory === cat.key ? alpha(companyColor,0.8) : 'transparent' }}
                                     >
                                         {cat.label} ({listing.car?.[cat.key]?.length || 0})
                                     </Button>
