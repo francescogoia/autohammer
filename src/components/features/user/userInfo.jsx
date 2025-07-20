@@ -22,8 +22,6 @@ export default function UserInfo() {
   const { logout, isAuthenticated, loading } = useAuth();
 
   
-
-
   const {
     user,
     form,
@@ -39,7 +37,6 @@ export default function UserInfo() {
     pwSuccess,
     setPwSuccess, 
     setPwError,
-    setSaveMessage,
     handleProfilePicChange,
     handleRemoveProfilePic,
     uploading,
@@ -49,19 +46,13 @@ export default function UserInfo() {
   if (!isAuthenticated) return <Navigate to="/login" />; //if token is not valid you get redirectet to login
 
   
-  //Test
-  
   
   const handleLogout = () => {
-    logout();             // isAuthenticated = false remove entfernt localStorage
-    navigate('/');   //to landing page
+    logout();             // isAuthenticated = false remove  localStorage
+    navigate('/');  
   };
 
 
-
-
-
-  //if (error) return <Typography color="error">{error}</Typography>; //otherwise error is on an empty page
   if (!user) return <Typography>Loading...</Typography>;
 
   return (
@@ -158,7 +149,7 @@ export default function UserInfo() {
         color: '#757575',
         textTransform: 'none',
         fontSize: '15px',
-        mr: 5 // before Requirements
+        mr: 5 // before requirements
       }}
     >
       remove

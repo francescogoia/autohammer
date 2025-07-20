@@ -364,7 +364,7 @@ const renderPendingCard = (car) => {
     );
   };
 
-// In Frontend/src/pages/ListingHistory.jsx - Add this complete function
+
 const handleDeleteListing = async (listingId) => {
   if (!isAuthenticated) {
     alert('You must be logged in to delete listings');
@@ -372,7 +372,7 @@ const handleDeleteListing = async (listingId) => {
   }
   
   try {
-    // ✅ Find the listing to get car details for confirmation
+    // Find the listing to get car details for confirmation
     const listing = listings.find(l => l._id === listingId);
     if (!listing) {
       alert('Listing not found');

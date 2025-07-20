@@ -1,6 +1,4 @@
 import { useState, useEffect } from 'react';
-
-//Auth
 import { useAuth } from '../../features/user/AuthContext'; 
 const API_BASE = 'http://localhost:5001/api';
 
@@ -32,11 +30,10 @@ export default function useUserInfo() {
     const formData = new FormData();
     formData.append('image', file);
     formData.append('type', 'profile'); //saves it into the profile folder
-    //loading
-    setUploading(true); // Start
+    setUploading(true); 
     setSaveMessage('Picture will be uploaded...');
 
-    try {
+    try { //upload into cloud
       const res = await fetch('http://localhost:5001/api/upload', {
         method: 'POST',
         body: formData,
@@ -69,7 +66,7 @@ export default function useUserInfo() {
     } catch (err) {
       alert('Error during upload: ' + err.message);
     } finally {
-    setUploading(false); // End
+    setUploading(false); 
     setTimeout(() => setSaveMessage(''), 3000);}
   };
 
