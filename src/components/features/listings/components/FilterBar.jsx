@@ -313,7 +313,7 @@ const FilterBar = ({
                                                 mt: 0.5
                                             }}
                                         >
-                                            <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                                            <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600 }}>
                                                 Set Location
                                             </Typography>
                                             
