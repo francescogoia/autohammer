@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Box, Typography, Paper, Button, Divider, TextField, Tooltip } from "@mui/material";
+import { Verified, Cancel } from "@mui/icons-material";
 import { alpha } from '@mui/material/styles';
 import SellerInfoCard from '../components/common/SellerInfoCard.jsx';
 
@@ -591,6 +592,26 @@ const Listing = () => {
                         </Box>
                     </>
                 )}
+                {/* Issues and Wear */}
+                <>
+                    <Divider sx={{ my: 2 }} />
+                    <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                        Issues and Wear
+                    </Typography>
+                    {issuesAndWearRaw ? (
+                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 1 }}>
+                            {issuesAndWearArray.map((issue, idx) => (
+                                <Typography key={idx} variant="body2" sx={{ mb: 0.5 }}>
+                                    • {issue}
+                                </Typography>
+                            ))}
+                        </Box>
+                    ) : (
+                        <Typography variant="body2" color="text.secondary">
+                            User didn't provide issues and wear information.
+                        </Typography>
+                    )}
+                </>
                 {/* Maintenance History */}
                 <>
                     <Divider sx={{ my: 2 }} />
@@ -613,27 +634,6 @@ const Listing = () => {
                     ) : (
                         <Typography variant="body2" color="text.secondary">
                             User didn't provide maintenance history.
-                        </Typography>
-                    )}
-                </>
-
-                {/* Issues and Wear */}
-                <>
-                    <Divider sx={{ my: 2 }} />
-                    <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
-                        Issues and Wear
-                    </Typography>
-                    {issuesAndWearRaw ? (
-                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 1 }}>
-                            {issuesAndWearArray.map((issue, idx) => (
-                                <Typography key={idx} variant="body2" sx={{ mb: 0.5 }}>
-                                    • {issue}
-                                </Typography>
-                            ))}
-                        </Box>
-                    ) : (
-                        <Typography variant="body2" color="text.secondary">
-                            User didn't provide issues and wear information.
                         </Typography>
                     )}
                 </>
@@ -676,6 +676,23 @@ const Listing = () => {
                                                 <Typography variant="body2" sx={{ fontWeight: 'bold', mb: 0.5 }}>
                                                     {qa.question_user_ID?.username}
                                                 </Typography>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+                                                    {qa.question_user_ID?.verified ? (
+                                                        <>
+                                                            <Verified sx={{ fontSize: 16, color: 'primary.main' }} />
+                                                            <Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 500 }}>
+                                                                Verified
+                                                            </Typography>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Cancel sx={{ fontSize: 16, color: 'grey.500' }} />
+                                                            <Typography variant="caption" sx={{ color: 'grey.500', fontWeight: 500 }}>
+                                                                Not Verified
+                                                            </Typography>
+                                                        </>
+                                                    )}
+                                                </Box>
                                                 <Typography variant="caption" sx={{ color: 'grey.800' }}>
                                                     Joined: {qa.question_user_ID?.joinDate ? new Date(qa.question_user_ID.joinDate).toLocaleDateString() : 'Unknown'}
                                                 </Typography>
