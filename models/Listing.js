@@ -243,9 +243,7 @@ listingSchema.virtual('end_time').get(function () {
 
 // STATIC METHODS AKA PREBUILT QUERIES
 // Static method to get card data with populated car fields
-listingSchema.statics.getCardData = function (sortBy = 'time_remaining', page = 1, limit = 20) {
-    const skip = (page - 1) * limit;
-
+listingSchema.statics.getCardData = function (sortBy = 'time_remaining') {
     // Define sort options
     const sortOptions = {
         'time_remaining': {endDate: 1},
@@ -268,8 +266,6 @@ listingSchema.statics.getCardData = function (sortBy = 'time_remaining', page = 
         })
         .select('current_high_bid endDate location vote_count is_featured starting_bid reserve_price reserve_met')
         .sort(sort)
-        .skip(skip) // paginates results according to page
-        .limit(limit) // and limit
         .lean();
 };
 
