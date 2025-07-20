@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../user/AuthContext';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box } from '@mui/material';
+import { CheckCircle } from '@mui/icons-material';
 
 // Components
 import BasicInformationSection from './components/BasicInformationSection';
@@ -59,6 +61,7 @@ function ListingWizard() {
   const [checkboxError, setCheckboxError] = useState('');
   const [isValidated, setIsValidated] = useState(false);
   const [uploadWarning, setUploadWarning] = useState('');
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   // Image state
   const [imageFiles, setImageFiles] = useState({
@@ -586,7 +589,7 @@ function ListingWizard() {
       }
 
       if (response.ok) {
-        setMessage('Car listing submitted successfully!');
+        setShowSuccessModal(true);
         // Reset all form state
         setFormData({
           title: '',
@@ -737,6 +740,58 @@ function ListingWizard() {
           />
         </form>
       </div>
+
+      {/* Success Modal */}
+      <Dialog
+        open={showSuccessModal}
+        onClose={() => {}} // Prevent closing by clicking outside
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: 2,
+            textAlign: 'center'
+          }
+        }}
+      >
+        <DialogTitle sx={{ pt: 4, pb: 2 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+            <CheckCircle sx={{ fontSize: 60, color: 'success.main' }} />
+            <Typography variant="h5" sx={{ fontWeight: 'bold', color: 'text.primary' }}>
+              Listing Submitted Successfully!
+            </Typography>
+          </Box>
+        </DialogTitle>
+        
+        <DialogContent sx={{ pb: 2 }}>
+          <Typography variant="body1" sx={{ mb: 2, color: 'text.secondary', lineHeight: 1.6 }}>
+            Thank you for submitting your car listing! Our administrators will review your listing shortly and it will be published once approved.
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary', fontStyle: 'italic' }}>
+            You'll receive an email notification when your listing goes live.
+          </Typography>
+        </DialogContent>
+        
+        <DialogActions sx={{ justifyContent: 'center', pb: 4 }}>
+          <Button 
+            variant="contained" 
+            size="large"
+            onClick={() => {
+              setShowSuccessModal(false);
+              navigate('/');
+            }}
+            sx={{ 
+              minWidth: 120,
+              bgcolor: 'primary.main',
+              '&:hover': {
+                bgcolor: 'primary.dark'
+              }
+            }}
+          >
+            OK
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }
