@@ -66,6 +66,7 @@ export default function StripeConnect({ onComplete }) {
 
     if (isSuccess) {
     return (
+      <UserNavigation>
       <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
         <Alert severity="success" sx={{ mb: 2 }}>
           Welcome back! Checking your Stripe account status...
@@ -111,8 +112,10 @@ export default function StripeConnect({ onComplete }) {
           </Button>
         )}
       </Paper>
+        </UserNavigation>
     );
   }
+  
 
   if (isRefresh) {
     return (
@@ -138,6 +141,7 @@ export default function StripeConnect({ onComplete }) {
     // Check if user is logged in
   if (!isAuthenticated) {
     return (
+      
       <Paper elevation={2} sx={{ p: 3, m: 3 }}>
       <h2>Please log in to access this page</h2>
       <p>You need to be logged in to view this content.</p>
@@ -154,13 +158,16 @@ export default function StripeConnect({ onComplete }) {
 
   if (accountStatus?.chargesEnabled && accountStatus?.detailsSubmitted) {
     return (
+      <UserNavigation>
       <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
         <Alert severity="success">
           Your Stripe account is set up and ready to receive payments!
         </Alert>
       </Paper>
+      </UserNavigation>
     );
   }
+
 
   return (
     <UserNavigation>
