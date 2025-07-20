@@ -18,7 +18,7 @@ router.post('/login', async (req, res) => {
     //2. check
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(401).json({ error: 'Wrong E-Mail or Password - Check2' });
+      return res.status(401).json({ error: 'Wrong E-Mail or Password' });
     }
  // 3. JWT generate
     const payload = { id: user._id, email: user.email };
