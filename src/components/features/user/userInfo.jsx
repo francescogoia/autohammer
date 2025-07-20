@@ -334,6 +334,7 @@ export default function UserInfo() {
         setEmailDialogOpen(false);
         setEmailPassword('');
         setPwError('');
+        setForm((prev) => ({ ...prev, email: user.email })); //form back to the prev email
       }}
     >
       Cancel
