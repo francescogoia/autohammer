@@ -170,7 +170,7 @@ const Listing = () => {
 
 
     return (
-        <Box sx={{ width: '80vw', mx: 'auto' }}>
+        <Box sx={{ width: '64vw', mx: 'auto' }}>
             {/* Title Section */}
             <Box sx={{ mb: 3, mt:2 }}>
                 <Typography variant="h4" sx={{ color: "black", fontWeight: 700, textAlign: 'left' }}>
@@ -186,7 +186,7 @@ const Listing = () => {
             {/* Image + Bidding Section */}
             <Box sx={{ display: 'flex', gap: 4, alignItems: 'flex-start', mb: 4, width: '100%' }}>
                 {/* Left: Images Section - Increased width to match overall layout */}
-                <Box sx={{ flex: 1, maxWidth: '60%',minWidth:'60%' }}>
+                <Box sx={{ flex: 1, maxWidth: '85%',minWidth:'80%' }}>
                     <Paper elevation={3} sx={{ bgcolor: '#fff', borderRadius: 2, p: 3 }}>
                             {/* Main Image */}
                             {images.length > 0 ? (
