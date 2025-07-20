@@ -39,6 +39,7 @@ export default function UserInfo() {
     pwSuccess,
     setPwSuccess, 
     setPwError,
+    setSaveMessage,
     handleProfilePicChange,
     handleRemoveProfilePic,
     uploading,
@@ -315,6 +316,11 @@ export default function UserInfo() {
       onChange={(e) => setEmailPassword(e.target.value)}
       margin="dense"
     />
+    {pwError && (
+    <Typography color="error" mt={2}>
+      {pwError}
+    </Typography>
+  )}
     {/* Successmessage Email */}
     {saveMessage && (
   <Typography color="success.main" mt={2}>
@@ -327,6 +333,7 @@ export default function UserInfo() {
       onClick={() => {
         setEmailDialogOpen(false);
         setEmailPassword('');
+        setPwError('');
       }}
     >
       Cancel
@@ -336,7 +343,7 @@ export default function UserInfo() {
       onClick={async () => {
         
         if (!isValidEmail(form.email)) {
-      setSaveMessage('Please enter a valid email address.');
+      setPwError('Please enter a valid email address.');
       return;
     }
       

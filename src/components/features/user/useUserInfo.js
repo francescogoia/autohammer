@@ -168,7 +168,8 @@ const handleRemoveProfilePic = async () => {
     setSaveMessage("You don't have any changes.");
     setTimeout(() => setSaveMessage(''),1000);
     return;
-  }
+  } 
+  
     
     setError('');
     //const token = localStorage.getItem('token');
@@ -301,6 +302,7 @@ const handleRemoveProfilePic = async () => {
     pwSuccess,
     setPwSuccess,
     setPwError,
+    setSaveMessage,
     handleProfilePicChange,
     handleRemoveProfilePic, //Upload Picture
     handleChangeLocation,
