@@ -5,6 +5,7 @@ import Listing from '../models/Listing.js';
 import User from '../models/User.js';
 import Stripe from 'stripe';
 import mongoose from 'mongoose';
+import { checkAuthentication } from '../middleware/authMiddleware.js';
 
 
 const router = express.Router();
@@ -39,7 +40,7 @@ router.post('/:carId/approve', async (req, res) => {
     const car = await Car.findById(req.params.carId);
     if (!car) return res.status(404).json({ message: 'Car not found' });
 
-    // ✅ Get seller information
+    // Get seller information
     const seller = await User.findById(car.userID);
     if (!seller) return res.status(404).json({ message: 'Seller not found' });
 
@@ -49,7 +50,7 @@ router.post('/:carId/approve', async (req, res) => {
       stripeOnboardingComplete: seller.stripeOnboardingComplete
     });
 
-    // ✅ Check if seller has completed Stripe onboarding
+    // Check if seller has completed Stripe onboarding
     if (!seller.stripeAccountId || !seller.stripeOnboardingComplete) {
       return res.status(400).json({ 
         message: 'Cannot approve listing: Seller must complete Stripe Connect setup first',
@@ -59,7 +60,7 @@ router.post('/:carId/approve', async (req, res) => {
       });
     }
 
-    // ✅ Verify Stripe account is actually ready
+    // Verify Stripe account is actually ready
     try {
       const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
       const account = await stripe.accounts.retrieve(seller.stripeAccountId);
@@ -78,7 +79,7 @@ router.post('/:carId/approve', async (req, res) => {
         });
       }
 
-      // ✅ Stripe is ready - create active listing
+      // Stripe is ready - create active listing
         car.verificationStatus = 'verified';
         await car.save();
 
@@ -138,7 +139,7 @@ router.post('/:carId/disapprove', async (req, res) => {
   try {
     const { carId } = req.params; // Extract carId from params
     
-    // ✅ Validate ObjectId format
+    // Validate ObjectId format
     if (!mongoose.Types.ObjectId.isValid(carId)) {
       return res.status(400).json({ message: 'Invalid car ID format' });
     }
@@ -188,6 +189,47 @@ router.get('/:carId', async (req, res) => {
     res.status(500).json({ message: 'Failed to fetch car', error: err.message });
   }
 });
+
+
+// Get pending cars for a specific user
+router.get('/user/:userId/pending', checkAuthentication, async (req, res) => {
+  try {
+    const requestedUserId = req.params.userId;
+    const requestingUserId = req.user.id || req.user._id;
+    
+    // Validate MongoDB ObjectId format
+    if (!mongoose.Types.ObjectId.isValid(requestedUserId)) {
+      return res.status(400).json({ message: 'Invalid user ID format' });
+    }
+    
+    // Authorization: Users can only access their own pending cars (unless admin)
+    const isAdmin = req.user.isAdmin || false;
+    if (requestedUserId !== requestingUserId.toString() && !isAdmin) {
+      return res.status(403).json({ message: 'Access denied: You can only view your own pending cars' });
+    }
+    
+    const cars = await Car.find({ 
+      userID: requestedUserId,
+      verificationStatus: 'pending' 
+    }).populate({
+      path: 'userID',
+      select: 'username email stripeAccountId stripeOnboardingComplete',
+      model: 'User'
+    }).sort({ createdAt: -1 }); // Sort by newest first
+    
+    res.json({
+      count: cars.length,
+      cars: cars
+    });
+  } catch (err) {
+    console.error('Error fetching user pending cars:', err);
+    res.status(500).json({ 
+      message: 'Failed to fetch pending cars', 
+      error: err.message 
+    });
+  }
+});
+
 
 
 export default router;

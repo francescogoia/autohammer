@@ -173,7 +173,6 @@ router.delete('/:id', async (req, res) => {
         res.status(500).json({message: 'Failed to delete listing'});
     }
 });
-//            const response = await fetch(`http://localhost:5001/api/listings/${id}/bid`, {
 
 router.post('/:id/bid', checkAuthentication, async (req, res) => {
     const {bid} = req.body;
