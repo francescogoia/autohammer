@@ -52,6 +52,10 @@ export default function ListingHistory() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [now, setNow] = useState(new Date());
+  const [pendingCars, setPendingCars] = useState([]);
+  const [pendingLoading, setPendingLoading] = useState(true);
+
+  
 
   const userId = user?._id;
   
@@ -122,6 +126,49 @@ export default function ListingHistory() {
     }
   };
 
+
+useEffect(() => {
+  const fetchData = async () => {
+    if (!authLoading && isAuthenticated && userId) {
+      try {
+        // Fetch both listings and pending cars in parallel
+        const [listingsResponse, pendingCarsResponse] = await Promise.all([
+          fetch('http://localhost:5001/api/listings/history', {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }),
+          fetch(`http://localhost:5001/api/cars/user/${userId}/pending`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          })
+        ]);
+
+        const listingsData = await listingsResponse.json();
+        setListings(listingsData);
+
+        if (pendingCarsResponse.ok) {
+          const pendingData = await pendingCarsResponse.json();
+          setPendingCars(pendingData.cars || []);
+        } else {
+          console.error('Failed to fetch pending cars');
+          setPendingCars([]);
+        }
+
+      } catch (error) {
+        console.error('Fetch error:', error);
+        setError('Failed to load data');
+      } finally {
+        setLoading(false);
+        setPendingLoading(false);
+      }
+    }
+  };
+
+  fetchData();
+}, [authLoading, isAuthenticated, token, userId]);
+
   // Render Components
   const renderCarDetails = (car) => (
     <Stack direction="row" spacing={4}>
@@ -143,6 +190,95 @@ export default function ListingHistory() {
       </Box>
     </Stack>
   );
+
+// Render pending cars
+const renderPendingCard = (car) => {
+  const { _id, make, model, title, modelyear, power, transmission, kilometers, fueltype, exteriorImages, createdAt } = car;
+
+  return (
+    <Card key={_id} sx={{ display: 'flex', flexDirection: 'row', p: 2, mb: 2 }}>
+      {/* Car Image */}
+      <Box sx={{ width: 200, mr: 2 }}>
+        <CardMedia
+          component="img"
+          height="140"
+          image={exteriorImages?.[0] || 'https://cdn.pixabay.com/photo/2012/05/29/00/43/car-49278_960_720.jpg'}
+          alt={`${make} ${model}`}
+        />
+      </Box>
+
+      {/* Car Content */}
+      <CardContent sx={{ flex: 1 }}>
+        {/* Status Chip */}
+        <Box mb={2}>
+          <Chip 
+            label="Pending Review" 
+            color="warning" 
+            sx={{ fontWeight: 'bold' }} 
+          />
+        </Box>
+
+        {/* Car Title */}
+        <Typography variant="h6" gutterBottom>
+          {make} {model} {title ? `- ${title}` : ''}
+        </Typography>
+
+        {/* Car Details */}
+        <Stack direction="row" spacing={4}>
+          <Box>
+            <Typography variant="body2" color="text.secondary">Model Year</Typography>
+            <Typography>{modelyear ?? 'N/A'}</Typography>
+            <Typography variant="body2" color="text.secondary">Power</Typography>
+            <Typography>{power ? `${power} PS` : 'N/A'}</Typography>
+          </Box>
+          <Box>
+            <Typography variant="body2" color="text.secondary">Transmission</Typography>
+            <Typography>{transmission ?? 'N/A'}</Typography>
+            <Typography variant="body2" color="text.secondary">Kilometers</Typography>
+            <Typography>{kilometers ? `${kilometers.toLocaleString()} km` : 'N/A'}</Typography>
+          </Box>
+          <Box>
+            <Typography variant="body2" color="text.secondary">Fuel Type</Typography>
+            <Typography>{fueltype ?? 'N/A'}</Typography>
+          </Box>
+        </Stack>
+
+
+      </CardContent>
+
+      {/* Right Column - Status Info */}
+      <Box 
+        sx={{ 
+          display: 'flex', 
+          flexDirection: 'column', 
+          justifyContent: 'center', 
+          alignItems: 'center',
+          minWidth: 250,
+          p: 2 
+        }}
+      >
+        <Box sx={{ textAlign: 'center' }}>
+          <Typography variant="h6" sx={{ fontWeight: 'bold', color: 'warning.main', mb: 1 }}>
+            Under Review
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Your car is being reviewed by our team. You'll be notified once it's approved.
+          </Typography>
+          
+          {/* Review progress chip */}
+          <Chip 
+            label="Review in progress" 
+            color="info" 
+            variant="outlined"
+            size="small"
+          />
+        </Box>
+      </Box>
+    </Card>
+  );
+};
+
+      
 
   const renderActionButtons = (listing) => {
     const { _id, status, payment, endDate } = listing;
@@ -507,11 +643,30 @@ const handleDeleteListing = async (listingId) => {
         )}
 
         {/* Empty State */}
-        {listings.length === 0 && !loading && (
+        {listings.length === 0 && pendingCars.length === 0 && !loading && !pendingLoading && (
           <Typography variant="body1" sx={{ fontWeight: 'bold', textAlign: 'center', mt: 4 }}>
             You don't have any listings yet. Create your first listing to see it here!
           </Typography>
         )}
+        {/* Pending Cars Section - Show first */}
+        {pendingLoading ? (
+          <Box mb={4}>
+            <Typography variant="h6" sx={{ mb: 2 }}>Loading pending cars...</Typography>
+          </Box>
+        ) : pendingCars.length > 0 ? (
+          <Box mb={4}>
+            <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold', color: 'warning.main' }}>
+              Pending Review ({pendingCars.length})
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              These cars are waiting for admin approval before going live.
+            </Typography>
+            <Stack spacing={2}>
+              {pendingCars.map(renderPendingCard)}
+            </Stack>
+          </Box>
+        ) : null}
+
 
         {/* Listing Sections - Seller perspective */}
         {renderSection('Active Auctions', 'active')}
