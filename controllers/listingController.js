@@ -10,22 +10,22 @@ import {
     transformListingCard,
     transformNearbyListingCard,
 } from '../utils/listingDataTransformer.js';
-import { buildPagination, createEmptyResponse } from '../utils/pagination.js';
-import { handleError, handleNotFound, handleBadRequest } from '../utils/errorHandler.js';
-import { getMatchingCarIds } from '../utils/carHelpers.js';
+import {buildPagination, createEmptyResponse} from '../utils/pagination.js';
+import {handleError, handleNotFound, handleBadRequest} from '../utils/errorHandler.js';
+import {getMatchingCarIds} from '../utils/carHelpers.js';
 import geonamesService from '../services/geonamesService.js';
 import GermanZipCodeValidator from '../utils/germanZipCodeValidator.js';
 
 // Constants
 const SORT_OPTIONS = {
-    ending_soonest: { endDate: 1 },
-    newly_listed: { created_at: -1 },
-    price_low_to_high: { current_high_bid: 1 },
-    price_high_to_low: { current_high_bid: -1 },
-    kilometers_low_to_high: { 'car.kilometers': 1 },
-    kilometers_high_to_low: { 'car.kilometers': -1 },
-    vote_count_desc: { vote_count: -1 },
-    default: { endDate: 1 }
+    ending_soonest: {endDate: 1},
+    newly_listed: {created_at: -1},
+    price_low_to_high: {current_high_bid: 1},
+    price_high_to_low: {current_high_bid: -1},
+    kilometers_low_to_high: {'car.kilometers': 1},
+    kilometers_high_to_low: {'car.kilometers': -1},
+    vote_count_desc: {vote_count: -1},
+    default: {endDate: 1}
 };
 
 const CAR_SELECT_FIELDS = 'make model modelyear kilometers exteriorImages interiorImages serviceDocuments mechanicalImages otherImages location';
@@ -41,7 +41,7 @@ function isKilometerSort(sortBy) {
 }
 
 async function handlePostalCodeFiltering(query) {
-    const { postalCode, radius } = query;
+    const {postalCode, radius} = query;
     if (!postalCode || !radius) return query;
 
     // Validate postal code
@@ -57,7 +57,7 @@ async function handlePostalCodeFiltering(query) {
 
     try {
         const nearbyPostalCodes = await geonamesService.getNearbyPostalCodes(postalCode, radiusNum);
-        const modifiedQuery = { ...query };
+        const modifiedQuery = {...query};
         modifiedQuery.postalCodes = nearbyPostalCodes;
         delete modifiedQuery.postalCode;
         delete modifiedQuery.radius;
@@ -96,9 +96,9 @@ function buildCarProjection() {
 
 async function executeKilometerSortQuery(listingFilter, carFilter, sortBy, skip, limitNum) {
     const sortDirection = sortBy === 'kilometers_low_to_high' ? 1 : -1;
-    
+
     const pipeline = [
-        { $match: listingFilter },
+        {$match: listingFilter},
         {
             $lookup: {
                 from: 'cars',
@@ -107,20 +107,20 @@ async function executeKilometerSortQuery(listingFilter, carFilter, sortBy, skip,
                 as: 'car'
             }
         },
-        { $unwind: '$car' },
+        {$unwind: '$car'},
         ...(Object.keys(carFilter).length > 0 ? [{
             $match: Object.keys(carFilter).reduce((acc, key) => {
                 acc[`car.${key}`] = carFilter[key];
                 return acc;
             }, {})
         }] : []),
-        { $sort: { 'car.kilometers': sortDirection } },
-        { $project: buildCarProjection() }
+        {$sort: {'car.kilometers': sortDirection}},
+        {$project: buildCarProjection()}
     ];
 
     const [results, countResult] = await Promise.all([
-        Listing.aggregate([...pipeline, { $skip: skip }, { $limit: limitNum }]),
-        Listing.aggregate([...pipeline.slice(0, -1), { $count: "total" }])
+        Listing.aggregate([...pipeline, {$skip: skip}, {$limit: limitNum}]),
+        Listing.aggregate([...pipeline.slice(0, -1), {$count: "total"}])
     ]);
 
     return {
@@ -131,10 +131,10 @@ async function executeKilometerSortQuery(listingFilter, carFilter, sortBy, skip,
 
 async function executeRegularQuery(listingFilter, sortBy, skip, limitNum) {
     const sortOptions = buildSortOptions(sortBy);
-    
+
     const [cards, totalCount] = await Promise.all([
         Listing.find(listingFilter)
-            .populate({ path: 'car', select: CAR_SELECT_FIELDS })
+            .populate({path: 'car', select: CAR_SELECT_FIELDS})
             .select(LISTING_SELECT_FIELDS)
             .sort(sortOptions)
             .skip(skip)
@@ -143,7 +143,7 @@ async function executeRegularQuery(listingFilter, sortBy, skip, limitNum) {
         Listing.countDocuments(listingFilter)
     ]);
 
-    return { cards, totalCount };
+    return {cards, totalCount};
 }
 
 function sortSearchResults(listings, sortBy) {
@@ -178,23 +178,23 @@ export async function getListingCards(req, res) {
     try {
         // Handle postal code radius filtering
         const modifiedQuery = await handlePostalCodeFiltering(req.query);
-        
+
         const carFilter = buildCarFilter(modifiedQuery);
         const listingFilter = buildListingFilter(modifiedQuery);
-        const { pageNum, limitNum, skip } = buildPagination(modifiedQuery.page, modifiedQuery.limit);
-        const { sortBy } = modifiedQuery;
+        const {pageNum, limitNum, skip} = buildPagination(modifiedQuery.page, modifiedQuery.limit);
+        const {sortBy} = modifiedQuery;
 
         // Handle car filtering if needed
         if (Object.keys(carFilter).length > 0) {
             const carIds = await getMatchingCarIds(carFilter);
             if (carIds.length === 0) {
-                return res.json(createEmptyResponse(req.query, { pageNum, limitNum }));
+                return res.json(createEmptyResponse(req.query, {pageNum, limitNum}));
             }
-            listingFilter.car = { $in: carIds };
+            listingFilter.car = {$in: carIds};
         }
 
         // Execute query based on sort type
-        const { cards, totalCount } = isKilometerSort(sortBy)
+        const {cards, totalCount} = isKilometerSort(sortBy)
             ? await executeKilometerSortQuery(listingFilter, carFilter, sortBy, skip, limitNum)
             : await executeRegularQuery(listingFilter, sortBy, skip, limitNum);
 
@@ -218,92 +218,9 @@ export async function getListingCards(req, res) {
     }
 }
 
-export async function getNearbyListingCards(req, res) {
-    try {
-        const { lat, lng, limit = '50' } = req.query;
-
-        // Validate coordinates
-        if (!lat || !lng) {
-            return handleBadRequest(res, 'Location required. Provide lat and lng query parameters');
-        }
-
-        const latitude = parseFloat(lat);
-        const longitude = parseFloat(lng);
-
-        if (isNaN(latitude) || isNaN(longitude)) {
-            return handleBadRequest(res, 'Invalid coordinates. Lat and lng must be valid numbers');
-        }
-
-        const limitNum = Math.min(100, Math.max(1, parseInt(limit) || 50));
-
-        // Build aggregation pipeline
-        const matchConditions = buildAggregationMatchConditions(req.query);
-        const carMatchConditions = buildCarMatchConditions(req.query);
-
-        const pipeline = [
-            {
-                $geoNear: {
-                    near: { type: "Point", coordinates: [longitude, latitude] },
-                    distanceField: "distance",
-                    spherical: true,
-                    maxDistance: 1000000, // 1000km in meters
-                    query: matchConditions
-                }
-            },
-            {
-                $lookup: {
-                    from: 'cars',
-                    localField: 'car',
-                    foreignField: '_id',
-                    as: 'car'
-                }
-            },
-            { $unwind: '$car' },
-            ...(Object.keys(carMatchConditions).length > 0 ? [{ $match: carMatchConditions }] : []),
-            {
-                $project: {
-                    'car.make': 1,
-                    'car.model': 1,
-                    'car.modelyear': 1,
-                    'car.kilometers': 1,
-                    'car.images': { $slice: ['$car.images', 1] },
-                    current_high_bid: 1,
-                    endDate: 1,
-                    'location.city': 1,
-                    'location.postalCode': 1,
-                    vote_count: 1,
-                    distance: 1,
-                    starting_bid: 1,
-                    reserve_price: 1,
-                    reserve_met: 1,
-                    created_at: 1,
-                    is_featured: 1
-                }
-            },
-            { $limit: limitNum }
-        ];
-
-        const cards = await Listing.aggregate(pipeline);
-        const transformedCards = cards.map(transformNearbyListingCard);
-
-        res.json({
-            cards: transformedCards,
-            total_count: transformedCards.length,
-            user_location: { lat: latitude, lng: longitude },
-            filters_applied: {
-                ...req.query,
-                sorted_by: 'geographic_distance'
-            }
-        });
-
-    } catch (err) {
-        handleError(res, err, 'Failed to fetch nearby listing cards');
-    }
-}
-
 export async function searchListings(req, res) {
     try {
-        const { q: searchQuery } = req.query;
+        const {q: searchQuery} = req.query;
 
         // Validate search query
         if (!searchQuery || searchQuery.trim() === '') {
@@ -313,8 +230,8 @@ export async function searchListings(req, res) {
         // Handle postal code radius filtering first
         const modifiedQuery = await handlePostalCodeFiltering(req.query);
 
-        const { pageNum, limitNum, skip } = buildPagination(modifiedQuery.page, modifiedQuery.limit);
-        const { textPipeline, regexPipeline } = buildSequentialSearchPipelines(searchQuery, modifiedQuery);
+        const {pageNum, limitNum, skip} = buildPagination(modifiedQuery.page, modifiedQuery.limit);
+        const {textPipeline, regexPipeline} = buildSequentialSearchPipelines(searchQuery, modifiedQuery);
 
         const Car = (await import('../models/Car.js')).default;
         let matchingCars = [];
@@ -323,27 +240,27 @@ export async function searchListings(req, res) {
         // Execute search strategy
         if (textPipeline.length > 0) {
             try {
-                const textResults = await Car.aggregate([...textPipeline, { $limit: limitNum * 2 }]);
-                
+                const textResults = await Car.aggregate([...textPipeline, {$limit: limitNum * 2}]);
+
                 if (textResults.length > 0) {
                     matchingCars = textResults;
                     searchType = 'text';
                 } else {
-                    matchingCars = await Car.aggregate([...regexPipeline, { $limit: limitNum * 2 }]);
+                    matchingCars = await Car.aggregate([...regexPipeline, {$limit: limitNum * 2}]);
                     searchType = 'regex';
                 }
             } catch (textError) {
                 console.warn('Text search failed, falling back to regex:', textError.message);
-                matchingCars = await Car.aggregate([...regexPipeline, { $limit: limitNum * 2 }]);
+                matchingCars = await Car.aggregate([...regexPipeline, {$limit: limitNum * 2}]);
                 searchType = 'regex';
             }
         } else {
-            matchingCars = await Car.aggregate([...regexPipeline, { $limit: limitNum * 2 }]);
+            matchingCars = await Car.aggregate([...regexPipeline, {$limit: limitNum * 2}]);
             searchType = 'regex';
         }
 
         if (matchingCars.length === 0) {
-            return res.json(createEmptyResponse(req.query, { pageNum, limitNum }));
+            return res.json(createEmptyResponse(req.query, {pageNum, limitNum}));
         }
 
         // Build score map and find listings
@@ -354,11 +271,11 @@ export async function searchListings(req, res) {
         }, {});
 
         const listingFilter = buildListingFilter(modifiedQuery);
-        listingFilter.car = { $in: carIds };
+        listingFilter.car = {$in: carIds};
 
         const [listings, totalCount] = await Promise.all([
             Listing.find(listingFilter)
-                .populate({ path: 'car', select: CAR_SELECT_FIELDS })
+                .populate({path: 'car', select: CAR_SELECT_FIELDS})
                 .select(LISTING_SELECT_FIELDS)
                 .lean(),
             Listing.countDocuments(listingFilter)
@@ -398,11 +315,11 @@ export async function searchListings(req, res) {
 
 export async function getFeaturedListing(req, res) {
     try {
-        const listingFilter = { is_featured: true };
+        const listingFilter = {is_featured: true};
 
         const [cards, totalCount] = await Promise.all([
             Listing.find(listingFilter)
-                .populate({ path: 'car', select: CAR_SELECT_FIELDS })
+                .populate({path: 'car', select: CAR_SELECT_FIELDS})
                 .select(LISTING_SELECT_FIELDS)
                 .lean(),
             Listing.countDocuments(listingFilter)
