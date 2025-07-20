@@ -134,7 +134,7 @@ router.get('/:id', async (req, res) => {
         const listing = await Listing.findById(req.params.id)
             .populate('car')
             .populate('seller', 'username email stripeAccountId stripeOnboardingComplete joinDate') // Populate seller with username and email
-            .populate('qa.question_user_ID', 'username'); // Populate question user ID with username
+            .populate('qa.question_user_ID', 'username joinDate profilePicture verified'); // Populate question user with username, joinDate, profilePicture and verified
 
         if (!listing) {
             return res.status(404).json({message: 'Listing not found'});
@@ -271,7 +271,7 @@ router.put('/:id/qa/:qaId', async (req, res) => {
                 // First-time vote
                 if (vote !== 0) {
                     qaEntry.vote_count += vote; // Add new vote
-                    qaEntry.voters.push({ user: userId, vote: vote });
+                    qaEntry.voters.push({user: userId, vote: vote});
                 }
             }
             // allow negative votes for Q&A
@@ -290,13 +290,13 @@ router.put('/:id/qa/:qaId', async (req, res) => {
     }
 });
 
-// GET listin Q&A
+// GET listing Q&A
 router.get('/:id/qa', async (req, res) => {
         try {
         const listing = await Listing.findById(req.params.id)
             .populate('qa.question_user_ID', 'username') // Populate question user with username
             .select('qa'); // Only select the qa field for efficiency
-        
+
         if (!listing) {
             return res.status(404).json({ message: 'Listing not found' });
         }
