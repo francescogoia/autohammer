@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Box, Typography, Paper, Button, Divider, TextField } from "@mui/material";
+import { Box, Typography, Paper, Button, Divider, TextField, Tooltip } from "@mui/material";
 import { alpha } from '@mui/material/styles';
 import SellerInfoCard from '../components/common/SellerInfoCard.jsx';
 
@@ -373,15 +373,23 @@ const Listing = () => {
                                     sx={{ mb: 2, width: '100%' }}
                                     inputProps={{ inputMode: 'decimal', pattern: '[0-9]*' }}
                                 />
-                                <Button
-                                    variant="contained"
-                                    color="primary"
-                                    sx={{ bgcolor: companyColor, width: '100%', py: 1.5 }}
-                                    onClick={handleBid}
-                                    disabled={!user || isSeller || !bid || isNaN(bid) || parseFloat(bid) <= 0}
+                                <Tooltip 
+                                    title={!user ? "Please log in to place a bid" : ""}
+                                    arrow
+                                    placement="bottom"
                                 >
-                                    Place Bid
-                                </Button>
+                                    <span>
+                                        <Button
+                                            variant="contained"
+                                            color="primary"
+                                            sx={{ bgcolor: companyColor, width: '100%', py: 1.5 }}
+                                            onClick={handleBid}
+                                            disabled={!user || isSeller || !bid || isNaN(bid) || parseFloat(bid) <= 0}
+                                        >
+                                            Place Bid
+                                        </Button>
+                                    </span>
+                                </Tooltip>
                                 {bidFeedback && (
                                     <Typography variant="body2" sx={{ mt: 2, color: bidFeedback.includes('successfully') ? 'green' : 'red' }}>
                                         {bidFeedback}
