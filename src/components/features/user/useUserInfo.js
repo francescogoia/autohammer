@@ -154,14 +154,15 @@ const handleRemoveProfilePic = async () => {
     fetchUser();
   }, []);
 
-  const handleSaveChanges = async () => {
+  const handleSaveChanges = async (currentPassword = null) => {
     //If nothing changes 
     if (
     form.firstName === user.first_name &&
     form.lastName === user.last_name &&
     form.location?.city === user.location?.city &&
     form.location?.postalCode === user.location?.postalCode &&
-    form.location?.country === user.location?.country
+    form.location?.country === user.location?.country &&
+    form.email === user.email
   ) {
     setSaveMessage("You don't have any changes.");
     setTimeout(() => setSaveMessage(''),1000);
@@ -182,15 +183,23 @@ const handleRemoveProfilePic = async () => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          first_name: form.firstName,
-          last_name: form.lastName,
-          location: form.location //add location
-        }),
+       body: JSON.stringify({
+  first_name: form.firstName,
+  last_name: form.lastName,
+  email: form.email,
+  location: {
+    city: form.location.city,
+    postal_code: form.location.postalCode,
+    country: form.location.country,
+  },
+  ...(form.email !== user.email && currentPassword //if then creates curretpassword from dialog
+    ? { current_password: currentPassword }
+    : {})
+}),
       });
       const data = await res.json();
       if (res.ok) {
-        setUser({ ...user, first_name: form.firstName, last_name: form.lastName, location: form.location }); //update the side without refresh
+        setUser({ ...user, first_name: form.firstName, last_name: form.lastName, email: form.email, location: form.location }); //update the side without refresh
         setSaveMessage('Changes saved successfully.');
         setTimeout(() => setSaveMessage(''), 2000);
       } else {
