@@ -1,0 +1,39 @@
+#one general docker compose file for both backend and frontend
+services:
+  backend:
+    build: .
+    volumes:
+      - .:/app
+      - /app/node_modules  # <-- Prevents local overwrite of installed modules
+    ports:
+      - "5001:5001"
+    working_dir: /app
+    command: npm start
+    env_file:
+      - .env
+
+  frontend:
+    build:
+      context: ../Frontend
+      #dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - ../Frontend:/app
+      - /app/node_modules
+    working_dir: /app
+    command: npm run dev
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - backend
+
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+volumes:
+  mongo_data:
+    driver: local
