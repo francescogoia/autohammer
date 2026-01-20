@@ -25,3 +25,5 @@ dist-ssr
 
 # keep secrets save
 .env
+Backend/.env
+Frontend/.env
