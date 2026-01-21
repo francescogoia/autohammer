@@ -85,11 +85,11 @@ export default function ListingHistory() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleSellerConfirm = async (listingId) => {
+  const handleBuyerConfirm = async (listingId) => {
     if (!isAuthenticated) return alert('Not logged in');
     
     try {
-      const response = await fetch('http://localhost:5001/api/payment/seller-confirm', {
+      const response = await fetch('http://localhost:5001/api/payment/confirm-deal', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -293,7 +293,7 @@ const renderPendingCard = (car) => {
           <Button
             variant="contained"
             color="success"
-            onClick={() => handleSellerConfirm(_id)}
+            onClick={() => handleBuyerConfirm(_id)}
             sx={{ mb: 1 }}
           >
             Confirm Delivery

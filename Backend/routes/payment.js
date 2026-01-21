@@ -7,44 +7,6 @@ const router = express.Router();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 
-//Here we need to access the from the bidding
-router.post('/create-payment-intent', async (req, res) => {
-  const { amount, currency, listingId, buyerId  } = req.body;
-  console.log('Incoming payment intent request:', req.body); 
-
-  try {
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount, // Amount in cents
-      currency,
-      capture_method: 'manual', //only reserve the amount
-      automatic_payment_methods: { enabled: true },
-    });
-
-    //Write into the listing
-    const updated = await Listing.findByIdAndUpdate(listingId, {
-    payment: {
-    paymentIntentId: paymentIntent.id,
-    amount,
-    buyer: buyerId,
-    status: 'authorized',
-    buyerConfirmed: false, //deal not accepted yet
-    sellerConfirmed: false, //TODO: remove
-  },
-});
-
-    if (!updated) {
-  console.error('Listing not found or not updated:', listingId);
-  return res.status(404).json({ error: 'Listing not found' });
-}
-
-    res.send({ clientSecret: paymentIntent.client_secret,
-        paymentIntentId: paymentIntent.id, // Return the payment intent ID for future reference
-     });
-  } catch (err) {
-    console.error('Stripe or DB error:', err);
-    res.status(500).json({ error: err.message });
-  }
-});
 
 
 // Confirm the deal: Buyer or Seller confirms
@@ -93,53 +55,6 @@ router.post('/confirm-deal',checkAuthentication, async (req, res) => {
   }
 });
 
-// In Backend/routes/payment.js - Add seller-confirm endpoint
-router.post('/seller-confirm', checkAuthentication, async (req, res) => {
-  const { listingId } = req.body;
-  const userId = req.user.id || req.user._id;
-  
-  try {
-    const listing = await Listing.findById(listingId);
-    if (!listing) return res.status(404).json({ error: 'Listing not found' });
-
-    // Check if user is the seller
-    if (userId !== String(listing.seller)) {
-      return res.status(403).json({ error: 'Only the seller can confirm delivery' });
-    }
-
-    // Check if payment was made by buyer
-    if (!listing.payment?.buyerConfirmed) {
-      return res.status(400).json({ error: 'Buyer has not confirmed payment yet' });
-    }
-
-    // Update seller confirmation
-    listing.payment.sellerConfirmed = true;
-    listing.payment.confirmedAt = new Date();
-    
-    // Update listing status to 'sold'
-    listing.status = 'sold';
-
-    // If payment was only authorized, capture it now
-    if (listing.payment.status === 'authorized') {
-      const captured = await stripe.paymentIntents.capture(listing.payment.paymentIntentId);
-      listing.payment.status = 'captured';
-      console.log('Payment captured on seller confirmation:', captured.id);
-    }
-
-    await listing.save();
-    
-    res.json({ 
-      message: 'Delivery confirmed successfully. Transaction completed!',
-      listing: {
-        status: listing.status,
-        payment: listing.payment
-      }
-    });
-  } catch (err) {
-    console.error('Seller confirmation error:', err);
-    res.status(500).json({ error: err.message });
-  }
-});
 
 export default router;
 

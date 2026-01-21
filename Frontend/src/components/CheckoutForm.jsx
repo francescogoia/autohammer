@@ -50,7 +50,13 @@ useEffect(() => {
         }
         
         // Check Stripe account status
-        const statusRes = await fetch(`http://localhost:5001/api/stripe/account-status/${listing.seller.stripeAccountId}`);
+        const statusRes = await fetch(`http://localhost:5001/api/stripe/account-status/${listing.seller.stripeAccountId}`, {
+          method: 'GET',
+          headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+        });
         const statusData = await statusRes.json();
         
         if (statusData.chargesEnabled && statusData.detailsSubmitted) {
@@ -74,7 +80,13 @@ useEffect(() => {
         }
 
         // Check if the Stripe account is fully set up
-        const statusRes = await fetch(`http://localhost:5001/api/stripe/account-status/${sellerData.stripeAccountId}`);
+        const statusRes = await fetch(`http://localhost:5001/api/stripe/account-status/${sellerData.stripeAccountId}`, {
+          method: 'GET',
+          headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+        });
         const statusData = await statusRes.json();
         
         if (statusData.chargesEnabled && statusData.detailsSubmitted) {
